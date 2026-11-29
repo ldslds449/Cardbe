@@ -89,8 +89,8 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "12.8.1",
-      "onFail": "download"
+      "version": "12.23.0",
+      "onFail": "error"
     }
   },
   "imports": {
