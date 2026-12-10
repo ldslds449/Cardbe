@@ -90,13 +90,13 @@
     <HoverCard.Content
       sideOffset={6}
       collisionPadding={12}
-      class="bg-popover text-popover-foreground z-[100] w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border shadow-md outline-hidden"
+      class="bg-popover text-popover-foreground z-[100] w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-foreground/15 shadow-lg outline-hidden"
     >
       {#if image}
         <img
           src={image}
           alt=""
-          class="h-36 w-full object-cover"
+          class="h-36 w-full border-b object-cover"
           onerror={() => {
             image = null;
           }}
