@@ -7,6 +7,7 @@
   import RichTextSurface from "./rich-text-surface.svelte";
   import PlainTextSurface from "./plain-text-surface.svelte";
   import { editorMode } from "./mode";
+  import { waitFor } from "./wait-for";
   import Markdown from "../../../routes/components/markdown.svelte";
   import type { RichTextEditorHandle } from "./rich-text-surface.svelte";
 
@@ -97,8 +98,8 @@
       if (offset === undefined) {
         return;
       }
-      void tick().then(() =>
-        (mode === "rich" ? richRef : plainRef)?.setSourceOffset?.(offset),
+      void waitFor(() => (mode === "rich" ? richRef : plainRef)).then((next) =>
+        next?.setSourceOffset?.(offset),
       );
     });
   });

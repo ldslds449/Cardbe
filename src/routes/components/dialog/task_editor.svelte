@@ -33,6 +33,7 @@
   import LayoutTemplateIcon from "@lucide/svelte/icons/layout-template";
   import CardReferencePicker from "#lib/components/editor/card-reference-picker.svelte";
   import { editorMode } from "#lib/components/editor/mode.js";
+  import { waitFor } from "#lib/components/editor/wait-for.js";
   import { SplitScrollSync } from "#lib/components/editor/split-scroll-sync.js";
 
   import { tick, untrack, type Snippet } from "svelte";
@@ -217,8 +218,7 @@
     to: () => RichTextEditorHandle | null,
   ) {
     const selection = from?.getSelection();
-    await tick();
-    const editor = to();
+    const editor = await waitFor(to);
     if (selection && editor?.setSelection) {
       editor.setSelection(selection);
     } else {
