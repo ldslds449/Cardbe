@@ -523,6 +523,28 @@ describe("Markdown editor serialization", () => {
     }
   });
 
+  it.each([
+    ["1. snake_case", "1. snake\\_case"],
+    ["3. a_b\n4. c\\*d", "3. a\\_b\n4. c\\*d"],
+    ["- a\n  1. b_c\n     - d_e", "- a\n  1. b\\_c\n     - d\\_e"],
+  ])(
+    "does not add escapes to ordered list items on reload: %s",
+    (source, saved) => {
+      let markdown = source;
+      for (let pass = 0; pass < 3; pass++) {
+        const editor = new Editor({
+          element: null,
+          extensions: createEditorExtensions(),
+          content: markdown,
+          contentType: "markdown",
+        });
+        editors.push(editor);
+        markdown = serializeMarkdown(editor);
+        expect(markdown).toBe(saved);
+      }
+    },
+  );
+
   it("keeps table cells to one line", () => {
     const editor = new Editor({
       element: null,

@@ -11,7 +11,7 @@ import { isInTable, selectedRect } from "@tiptap/pm/tables";
 import TaskItem from "@tiptap/extension-task-item";
 import TaskList from "@tiptap/extension-task-list";
 import { Markdown } from "@tiptap/markdown";
-import { Extension, InputRule, Mark } from "@tiptap/core";
+import { Extension, InputRule, Mark, type NodeConfig } from "@tiptap/core";
 import StarterKit from "@tiptap/starter-kit";
 import { CodeHighlight } from "./code-highlight";
 import { CodeScroll } from "./code-scroll";
@@ -221,6 +221,24 @@ const COMMONMARK_ORDERED_LIST = {
   tokenize: () => undefined,
 };
 
+// Tiptap builds ordered items from the raw text of Marked's item tokens, which
+// keeps escapes such as `\_` as literal backslashes; each save then escapes
+// them again. Parse items through the list item extension, as bullet lists do.
+const parseCommonMarkOrderedList: NonNullable<NodeConfig["parseMarkdown"]> = (
+  token,
+  helpers,
+) => {
+  if (token.type !== "list" || !token.ordered) {
+    return [];
+  }
+  const start = Number(token.start) || 1;
+  return {
+    type: "orderedList",
+    ...(start === 1 ? {} : { attrs: { start } }),
+    content: token.items ? helpers.parseChildren(token.items) : [],
+  };
+};
+
 export function createEditorExtensions(
   placeholder: string | (() => string) = "Start writing…",
   cardReferenceSuggestion: CardReferenceSuggestion | null = null,
@@ -233,7 +251,10 @@ export function createEditorExtensions(
           extension instanceof Mark
             ? withMathMarks(extension)
             : extension.name === "orderedList"
-              ? extension.extend({ markdownTokenizer: COMMONMARK_ORDERED_LIST })
+              ? extension.extend({
+                  markdownTokenizer: COMMONMARK_ORDERED_LIST,
+                  parseMarkdown: parseCommonMarkOrderedList,
+                })
               : extension,
         );
       },
