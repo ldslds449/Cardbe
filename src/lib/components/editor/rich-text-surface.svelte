@@ -509,6 +509,45 @@
     }
   });
 
+  // Clicks in the padding around the document, or below its last line, miss
+  // ProseMirror and would leave the caret where it was (the start when the
+  // editor was not focused). Place it on the nearest line instead.
+  function placeCaretFromPadding(event: MouseEvent) {
+    const instance = editor;
+    if (
+      !instance ||
+      event.button !== 0 ||
+      event.shiftKey ||
+      !instance.isEditable ||
+      !(event.target instanceof Element) ||
+      instance.view.dom.contains(event.target) ||
+      event.target.closest("[data-slot='scroll-area-scrollbar']")
+    ) {
+      return;
+    }
+    const rect = instance.view.dom.getBoundingClientRect();
+    const clamp = (value: number, min: number, max: number) =>
+      Math.min(Math.max(value, min), Math.max(min, max));
+    const found = instance.view.posAtCoords({
+      left: clamp(event.clientX, rect.left + 2, rect.right - 2),
+      top: clamp(event.clientY, rect.top + 2, rect.bottom - 2),
+    });
+    if (!found) {
+      return;
+    }
+    event.preventDefault();
+    // A click past a block's padding resolves after its text; search back
+    // to the end of that line, or forward from the left side.
+    const bias = event.clientX > rect.left + rect.width / 2 ? -1 : 1;
+    const { state } = instance;
+    instance.view.dispatch(
+      state.tr.setSelection(
+        TextSelection.near(state.doc.resolve(found.pos), bias),
+      ),
+    );
+    instance.view.focus();
+  }
+
   $effect(() => {
     const instance = editor;
     if (!instance || value === lastValue) {
@@ -553,6 +592,7 @@
     type="auto"
     {style}
     class={cn(className, "editor-scroll-area overflow-hidden")}
+    onmousedown={placeCaretFromPadding}
   >
     <div
       bind:this={editor_host}
