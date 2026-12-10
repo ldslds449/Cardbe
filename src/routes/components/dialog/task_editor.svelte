@@ -8,6 +8,7 @@
   import "#lib/i18n/locale.svelte.js";
   import * as Dialog from "#lib/components/ui/dialog/index.js";
   import * as Field from "#lib/components/ui/field/index.js";
+  import * as AlertDialog from "#lib/components/ui/alert-dialog/index.js";
   import * as Popover from "#lib/components/ui/popover/index.js";
   import * as ColorPicker from "#lib/components/ui/color-picker/index.js";
   import * as Command from "#lib/components/ui/command/index.js";
@@ -28,14 +29,13 @@
   import Minimize2Icon from "@lucide/svelte/icons/minimize-2";
   import CircleHelpIcon from "@lucide/svelte/icons/circle-help";
   import CheckIcon from "@lucide/svelte/icons/check";
-  import ArrowLeftIcon from "@lucide/svelte/icons/arrow-left";
-  import FilePlus2Icon from "@lucide/svelte/icons/file-plus-2";
+  import XIcon from "@lucide/svelte/icons/x";
   import LayoutTemplateIcon from "@lucide/svelte/icons/layout-template";
   import CardReferencePicker from "#lib/components/editor/card-reference-picker.svelte";
   import { editorMode } from "#lib/components/editor/mode.js";
   import { SplitScrollSync } from "#lib/components/editor/split-scroll-sync.js";
 
-  import { tick, type Snippet } from "svelte";
+  import { tick, untrack, type Snippet } from "svelte";
   import { Checkbox } from "#lib/components/ui/checkbox/index.js";
 
   import PlusIcon from "@lucide/svelte/icons/plus";
@@ -133,13 +133,11 @@
   const split_layout = $derived(
     task_dialog_is_split(layout_widths.task_dialog_width, viewport_width),
   );
-  let template_mode_active = $state(false);
-  $effect(() => {
-    if (selected_template_id !== "none") {
-      template_mode_active = true;
-    }
-  });
-  let template_browser_open = $state(false);
+  let template_picker_open = $state(false);
+  // Applying or removing a template replaces the card, so confirm once the
+  // user has changed it since it was opened or last replaced.
+  let template_baseline = "";
+  let pending_template_id = $state<string | null>(null);
   let card_reference_picker_open = $state(false);
   let title_ref = $state<HTMLInputElement | null>(null);
   let label_input_ref = $state<TagInput | null>(null);
@@ -266,24 +264,34 @@
     ),
   );
 
-  function choose_blank_card() {
-    template_mode_active = false;
-    template_browser_open = false;
-    selected_template_id = "none";
-    on_template_change(selected_template_id);
+  function task_snapshot() {
+    return JSON.stringify($state.snapshot(task));
   }
 
-  function choose_template(template_id: number) {
-    selected_template_id = template_id.toString();
-    template_browser_open = false;
-    on_template_change(selected_template_id);
-  }
-
-  function close_template_browser() {
-    template_browser_open = false;
-    if (!selected_template) {
-      template_mode_active = false;
+  $effect(() => {
+    if (show_template_picker) {
+      template_baseline = untrack(task_snapshot);
     }
+  });
+
+  function request_template(template_id: string) {
+    template_picker_open = false;
+    if (template_id === selected_template_id) {
+      return;
+    }
+    if (task_snapshot() === template_baseline) {
+      void apply_template(template_id);
+    } else {
+      pending_template_id = template_id;
+    }
+  }
+
+  async function apply_template(template_id: string) {
+    pending_template_id = null;
+    selected_template_id = template_id;
+    on_template_change(template_id);
+    await tick();
+    template_baseline = task_snapshot();
   }
 
   function handle_description_change() {
@@ -402,18 +410,9 @@
     }
   });
 
-  $effect(() => {
-    if (template_browser_open) {
-      template_mode_active = true;
-    }
-  });
-
   const submit_disabled = $derived(
     task.title.length == 0 ||
       (show_template_name && !template_name.trim()) ||
-      (show_template_picker &&
-        template_mode_active &&
-        selected_template_id === "none") ||
       submitting,
   );
 
@@ -428,7 +427,7 @@
       return;
     }
     event.preventDefault();
-    if (!template_browser_open && !submit_disabled) {
+    if (!submit_disabled) {
       void try_submit();
     }
   }
@@ -476,14 +475,14 @@
 <div
   class={[
     "flex max-h-[85vh] min-h-0 flex-col overflow-hidden",
-    ((split_layout && !template_browser_open) || description_expanded) &&
-      "h-[min(85vh,56rem)]",
+    (split_layout || description_expanded) && "h-[min(85vh,56rem)]",
   ]}
   onkeydown={handle_submit_shortcut}
 >
   <Dialog.Header>
     <div class="flex items-center gap-3 pe-8">
       <Dialog.Title class="min-w-0 flex-1">{dialog_title}</Dialog.Title>
+      {@render template_picker()}
       {@render header_actions?.()}
     </div>
     <Dialog.Description class="sr-only"
@@ -503,14 +502,13 @@
       {@render expanded_description()}
     {/if}
     <div class={description_expanded ? "hidden" : "contents"}>
-      {#if split_layout && !template_browser_open}
+      {#if split_layout}
         <div class="flex min-h-0 flex-1 gap-6">
           <ScrollArea
             orientation="vertical"
             class="min-h-0 w-80 shrink-0 border-e"
           >
             <div class="py-4 ps-1 pe-6">
-              {@render template_method()}
               <Field.Group>
                 {@render property_fields()}
               </Field.Group>
@@ -524,97 +522,28 @@
       {:else}
         <ScrollArea orientation="vertical" class="min-h-0 flex-1 rounded-md">
           <div class="w-full py-4 ps-1 pe-4">
-            {#if show_template_picker && template_browser_open}
-              <section class="space-y-4" aria-label={m.task_template_choose()}>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  class="-ml-2"
-                  onclick={close_template_browser}
-                >
-                  <ArrowLeftIcon />
-                  {m.task_template_back()}
-                </Button>
-                <div>
-                  <div class="text-base font-semibold">
-                    {m.task_template_choose_title()}
-                  </div>
-                  <div class="text-sm text-muted-foreground">
-                    {m.task_template_search_description()}
-                  </div>
-                </div>
-                <Command.Root class="rounded-lg border">
-                  <Command.Input
-                    placeholder={m.task_template_search_placeholder()}
-                    aria-label={m.task_template_search()}
-                  />
-                  <Command.List class="max-h-[50vh]">
-                    <Command.Empty>{m.task_template_empty()}</Command.Empty>
-                    <Command.Group value="templates">
-                      {#each templates as template (template.id)}
-                        <Command.Item
-                          value={template.id.toString()}
-                          keywords={[
-                            template.name,
-                            template.task.title,
-                            ...template.task.labels,
-                          ]}
-                          class="py-3"
-                          onSelect={() => choose_template(template.id)}
-                        >
-                          <CheckIcon
-                            class={selected_template_id ===
-                            template.id.toString()
-                              ? ""
-                              : "text-transparent"}
-                          />
-                          <div class="min-w-0 flex-1">
-                            <div class="truncate text-sm font-medium">
-                              {template.name}
-                            </div>
-                            <div class="truncate text-xs text-muted-foreground">
-                              {template.task.title ||
-                                m.task_template_untitled()}
-                              ·
-                              {m.task_checklist_count({
-                                count: template.task.items.length,
-                              })}
-                            </div>
-                          </div>
-                        </Command.Item>
-                      {/each}
-                    </Command.Group>
-                  </Command.List>
-                </Command.Root>
-              </section>
-            {:else}
-              {@render template_method()}
-              <Field.Set>
-                <Field.Group>
-                  {@render title_fields()}
-                  {@render property_fields()}
-                  {@render description_field(false)}
-                </Field.Group>
-              </Field.Set>
-            {/if}
+            <Field.Set>
+              <Field.Group>
+                {@render title_fields()}
+                {@render property_fields()}
+                {@render description_field(false)}
+              </Field.Group>
+            </Field.Set>
           </div>
         </ScrollArea>
       {/if}
     </div>
-    {#if !template_browser_open}
-      <Dialog.Footer
-        class="mt-auto shrink-0 justify-center border-t bg-background/95 px-1 py-3 shadow-[0_-8px_16px_-16px_rgb(0_0_0_/_0.45)] backdrop-blur-sm sm:justify-center"
+    <Dialog.Footer
+      class="mt-auto shrink-0 justify-center border-t bg-background/95 px-1 py-3 shadow-[0_-8px_16px_-16px_rgb(0_0_0_/_0.45)] backdrop-blur-sm sm:justify-center"
+    >
+      <Button
+        class="min-w-40"
+        disabled={submit_disabled}
+        type="button"
+        onclick={() => void try_submit()}
+        >{show_saving ? m.common_saving() : submit_button_text}</Button
       >
-        <Button
-          class="min-w-40"
-          disabled={submit_disabled}
-          type="button"
-          onclick={() => void try_submit()}
-          >{show_saving ? m.common_saving() : submit_button_text}</Button
-        >
-      </Dialog.Footer>
-    {/if}
+    </Dialog.Footer>
   </form>
 </div>
 
@@ -721,71 +650,117 @@
   </div>
 {/snippet}
 
-{#snippet template_method()}
+{#snippet template_picker()}
   {#if show_template_picker && templates.length > 0}
-    <section
-      class="mb-5 space-y-3 border-b pb-5"
-      aria-label={m.task_template_method()}
-    >
-      <div class="grid grid-cols-2 gap-2 rounded-lg bg-muted/60 p-1">
-        <Button
-          type="button"
-          variant={!template_mode_active ? "default" : "ghost"}
-          class="justify-start"
-          onclick={choose_blank_card}
-        >
-          <FilePlus2Icon />
-          {m.task_template_blank_title()}
-        </Button>
-        <Button
-          type="button"
-          variant={template_mode_active ? "default" : "ghost"}
-          class="justify-start"
-          onclick={() => {
-            template_mode_active = true;
-            template_browser_open = true;
-          }}
-        >
-          <LayoutTemplateIcon />
-          {m.task_template_from()}
-        </Button>
-      </div>
-      {#if template_mode_active}
-        {#if selected_template}
-          <div
-            class="flex items-center gap-3 rounded-lg border border-primary/40 bg-primary/5 p-3"
+    <Popover.Root bind:open={template_picker_open}>
+      <Popover.Trigger>
+        {#snippet child({ props })}
+          <Button
+            {...props}
+            type="button"
+            variant="outline"
+            size="sm"
+            class="max-w-56 shrink-0"
           >
-            <div
-              class="flex size-9 shrink-0 items-center justify-center rounded-md bg-primary/10 text-primary"
+            <LayoutTemplateIcon />
+            <span class="truncate"
+              >{selected_template
+                ? selected_template.name
+                : m.task_template_apply()}</span
             >
-              <LayoutTemplateIcon class="size-4" />
-            </div>
-            <div class="min-w-0 flex-1">
-              <div class="truncate text-sm font-medium">
-                {selected_template.name}
-              </div>
-              <div class="truncate text-xs text-muted-foreground">
-                {selected_template.task.title || m.task_template_untitled()}
-                ·
-                {m.task_checklist_count({
-                  count: selected_template.task.items.length,
-                })}
-              </div>
-            </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onclick={() => {
-                template_browser_open = true;
-              }}
-            >
-              {m.common_change()}
-            </Button>
-          </div>
-        {/if}
-      {/if}
-    </section>
+          </Button>
+        {/snippet}
+      </Popover.Trigger>
+      <Popover.Content class="w-80 p-0" align="end">
+        <Command.Root>
+          <Command.Input
+            placeholder={m.task_template_search_placeholder()}
+            aria-label={m.task_template_search()}
+          />
+          <Command.List class="max-h-80" aria-label={m.task_template_choose()}>
+            <Command.Empty>{m.task_template_empty()}</Command.Empty>
+            <Command.Group value="templates">
+              {#each templates as template (template.id)}
+                <Command.Item
+                  value={template.id.toString()}
+                  keywords={[
+                    template.name,
+                    template.task.title,
+                    ...template.task.labels,
+                  ]}
+                  onSelect={() => request_template(template.id.toString())}
+                >
+                  <CheckIcon
+                    class={selected_template_id === template.id.toString()
+                      ? ""
+                      : "text-transparent"}
+                  />
+                  <div class="min-w-0 flex-1">
+                    <div class="truncate text-sm font-medium">
+                      {template.name}
+                    </div>
+                    <div class="truncate text-xs text-muted-foreground">
+                      {template.task.title || m.task_template_untitled()}
+                      ·
+                      {m.task_checklist_count({
+                        count: template.task.items.length,
+                      })}
+                    </div>
+                  </div>
+                </Command.Item>
+              {/each}
+            </Command.Group>
+            {#if selected_template}
+              <Command.Separator />
+              <Command.Group value="actions">
+                <Command.Item
+                  value="remove-template"
+                  onSelect={() => request_template("none")}
+                >
+                  <XIcon />
+                  {m.task_template_remove()}
+                </Command.Item>
+              </Command.Group>
+            {/if}
+          </Command.List>
+        </Command.Root>
+      </Popover.Content>
+    </Popover.Root>
+    <AlertDialog.Root
+      open={pending_template_id !== null}
+      onOpenChange={(value) => {
+        if (!value) {
+          pending_template_id = null;
+        }
+      }}
+    >
+      <AlertDialog.Content>
+        <AlertDialog.Header>
+          <AlertDialog.Title
+            >{m.task_template_replace_title()}</AlertDialog.Title
+          >
+          <AlertDialog.Description>
+            {pending_template_id === "none"
+              ? m.task_template_remove_description()
+              : m.task_template_replace_description()}
+          </AlertDialog.Description>
+        </AlertDialog.Header>
+        <AlertDialog.Footer>
+          <AlertDialog.Cancel>{m.common_cancel()}</AlertDialog.Cancel>
+          <AlertDialog.Action
+            onclick={() => {
+              if (pending_template_id !== null) {
+                void apply_template(pending_template_id);
+              }
+            }}
+          >
+            {pending_template_id === "none"
+              ? m.task_template_remove()
+              : m.task_template_replace_confirm()}
+          </AlertDialog.Action>
+        </AlertDialog.Footer>
+      </AlertDialog.Content>
+    </AlertDialog.Root>
   {/if}
 {/snippet}
 
