@@ -3,6 +3,7 @@ import { Editor } from "@tiptap/core";
 
 import { createEditorExtensions } from "./extensions";
 import { documentPosition, sourceOffset } from "./source-position";
+import { serializeMarkdown } from "./serialization/markdown";
 
 const markdown = [
   "# 任務說明",
@@ -54,6 +55,61 @@ describe("source positions", () => {
       expect(doc.textBetween(position, position + text.length)).toBe(text);
       expect(sourceOffset(doc, markdown, position)).toBe(offset);
     });
+  });
+
+  it("keeps the cursor near an empty paragraph in a long document", () => {
+    const filler = Array.from({ length: 40 }, (_, i) => `Line ${i}.`);
+    const editor = new Editor({
+      element: null,
+      extensions: createEditorExtensions(),
+      content: {
+        type: "doc",
+        content: [
+          // Links make the Markdown much longer than the document text, so a
+          // proportional estimate lands far from the empty paragraph.
+          ...filler.map((text, index) => ({
+            type: "paragraph",
+            content: [
+              {
+                type: "text",
+                text,
+                marks: [
+                  {
+                    type: "link",
+                    attrs: {
+                      href: `https://example.com/${"long-path/".repeat(8)}${index}`,
+                    },
+                  },
+                ],
+              },
+            ],
+          })),
+          { type: "paragraph" },
+          { type: "paragraph", content: [{ type: "text", text: "After" }] },
+          ...filler.map((text) => ({
+            type: "paragraph",
+            content: [{ type: "text", text: `${text} tail` }],
+          })),
+        ],
+      },
+    });
+    try {
+      const { doc } = editor.state;
+      const source = serializeMarkdown(editor);
+      let empty = 0;
+      doc.forEach((node, offset) => {
+        if (!node.content.size && !empty) {
+          empty = offset + 1;
+        }
+      });
+      const offset = sourceOffset(doc, source, empty);
+      // The blank line between `Line 39.` and `After`.
+      expect(source.slice(0, offset).trimEnd()).toMatch(/\/39\)$/);
+      expect(source.slice(offset).trimStart().startsWith("After")).toBe(true);
+      expect(documentPosition(doc, source, offset)).toBe(empty);
+    } finally {
+      editor.destroy();
+    }
   });
 
   it("maps the end of a text block to the end of its line", () => {
