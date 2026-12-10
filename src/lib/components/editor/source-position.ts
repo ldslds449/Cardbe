@@ -87,7 +87,7 @@ function previousTextEnd(
   doc: ProseMirrorNode,
   position: number,
 ): { end: number; empties: number } | null {
-  let found: { end: number; empties: number } | null = null;
+  let found: { end: number } | null = null;
   let empties = 0;
   doc.nodesBetween(0, position, (node, start) => {
     if (!node.isTextblock) {
@@ -97,14 +97,16 @@ function previousTextEnd(
       return false;
     }
     if (node.textContent.trim()) {
-      found = { end: start + node.nodeSize - 1, empties: 0 };
+      found = { end: start + node.nodeSize - 1 };
       empties = 0;
     } else {
       empties += 1;
     }
     return false;
   });
-  return found ? { ...(found as { end: number }), empties } : null;
+  // The callback's assignment is invisible to narrowing here.
+  const last = found as { end: number } | null;
+  return last ? { end: last.end, empties } : null;
 }
 
 /** Maps a rich-text document position to an offset in its Markdown source. */

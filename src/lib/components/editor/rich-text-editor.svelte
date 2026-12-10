@@ -83,6 +83,10 @@
   // Switching modes from this editor's controls keeps the cursor at the same
   // place in the Markdown source. The controls hold focus when they switch.
   let shownMode = untrack(() => $editorMode);
+  // A quick second switch supersedes a handoff still waiting for its editor,
+  // which may not have mounted yet to report the cursor itself.
+  let handoff = 0;
+  let pendingOffset: number | undefined;
   $effect.pre(() => {
     const mode = $editorMode;
     untrack(() => {
@@ -91,15 +95,24 @@
         return;
       }
       shownMode = mode;
-      if (!container?.contains(document.activeElement)) {
+      const generation = ++handoff;
+      const offset = pendingOffset ?? previous?.getSourceOffset?.();
+      pendingOffset = undefined;
+      if (
+        offset === undefined ||
+        !container?.contains(document.activeElement)
+      ) {
         return;
       }
-      const offset = previous?.getSourceOffset?.();
-      if (offset === undefined) {
-        return;
-      }
-      void waitFor(() => (mode === "rich" ? richRef : plainRef)).then((next) =>
-        next?.setSourceOffset?.(offset),
+      pendingOffset = offset;
+      void waitFor(() => (mode === "rich" ? richRef : plainRef)).then(
+        (next) => {
+          if (generation !== handoff) {
+            return;
+          }
+          pendingOffset = undefined;
+          next?.setSourceOffset?.(offset);
+        },
       );
     });
   });

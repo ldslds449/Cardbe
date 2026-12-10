@@ -53,6 +53,10 @@
     getSourceOffset?: () => number;
     /** Focuses and places the cursor at a Markdown source offset. */
     setSourceOffset?: (offset: number) => void;
+    /** Suppresses the plain-text `[[` picker for a trigger the user closed. */
+    dismissReference?: (from: number) => void;
+    /** Whether a plain-text `[[` trigger at this offset was closed. */
+    isReferenceDismissed?: (from: number) => boolean;
   };
 
   type CursorAnchor = { getBoundingClientRect: () => DOMRect };
@@ -110,9 +114,9 @@
   let slashIndex = $state(0);
   let reference = $state<ReferenceState | null>(null);
   let referenceOpen = $state(false);
-  // The `[[` whose picker the user closed. Typing after it would otherwise
-  // reopen the picker and move focus out of the editor again.
-  let dismissedReference: number | null = null;
+  // The `[[` triggers whose picker the user closed. Typing after one would
+  // otherwise reopen the picker and move focus out of the editor again.
+  let dismissedReferences = new Set<number>();
   let revision = $state(0);
   let lastValue = value;
   // Markdown re-serialization can rewrite equivalent input (for example bare
@@ -268,7 +272,7 @@
     query,
     clientRect,
   }: SuggestionProps) {
-    if (range.from === dismissedReference) {
+    if (dismissedReferences.has(range.from)) {
       return;
     }
     referenceOpen = true;
@@ -384,10 +388,10 @@
           .run();
       },
       getTextBeforeCursor: (length) => {
-        const { from } = instance.state.selection;
+        const { head } = instance.state.selection;
         return instance.state.doc.textBetween(
-          Math.max(0, from - length),
-          from,
+          Math.max(0, head - length),
+          head,
           "\n",
           "\ufffc",
         );
@@ -457,9 +461,15 @@
       },
       onTransaction: ({ transaction }) => {
         revision += 1;
-        if (dismissedReference !== null && transaction.docChanged) {
-          const mapped = transaction.mapping.mapResult(dismissedReference);
-          dismissedReference = mapped.deletedAfter ? null : mapped.pos;
+        if (dismissedReferences.size > 0 && transaction.docChanged) {
+          const mapped = new Set<number>();
+          for (const position of dismissedReferences) {
+            const result = transaction.mapping.mapResult(position);
+            if (!result.deletedAfter) {
+              mapped.add(result.pos);
+            }
+          }
+          dismissedReferences = mapped;
         }
       },
       onFocus: ({ editor: focusedEditor }) => updateSlashMenu(focusedEditor),
@@ -704,12 +714,13 @@
       if (editor) {
         const from = reference?.from;
         // Inserting a card replaces the `[[`; only a dismissed one remains.
-        dismissedReference =
+        if (
           from !== undefined &&
           from + 2 <= editor.state.doc.content.size &&
           editor.state.doc.textBetween(from, from + 2) === "[["
-            ? from
-            : null;
+        ) {
+          dismissedReferences.add(from);
+        }
         exitSuggestion(editor.view, CardReferenceSuggestionKey);
       }
     }}

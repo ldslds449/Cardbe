@@ -213,12 +213,18 @@
 
   // The inline and expanded editors share the editor mode and therefore the
   // same position space, so the caret carries between them.
+  let selection_generation = 0;
   async function move_selection(
     from: RichTextEditorHandle | null,
     to: () => RichTextEditorHandle | null,
   ) {
+    const generation = ++selection_generation;
     const selection = from?.getSelection();
     const editor = await waitFor(to);
+    // A later expand or collapse owns the caret now.
+    if (generation !== selection_generation) {
+      return;
+    }
     if (selection && editor?.setSelection) {
       editor.setSelection(selection);
     } else {
@@ -305,7 +311,8 @@
     // The rich editor opens its own picker at the cursor.
     if (
       $editorMode === "plain" &&
-      editor_ref?.getTextBeforeCursor(2) === "[["
+      editor_ref?.getTextBeforeCursor(2) === "[[" &&
+      !editor_ref.isReferenceDismissed?.(selection.from - 2)
     ) {
       reference_trigger_start = selection.from - 2;
       card_reference_picker_open = true;

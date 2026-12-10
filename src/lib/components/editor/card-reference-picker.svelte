@@ -53,8 +53,9 @@
       create_card_reference(option.task.title, option.task.id),
       { from: triggerStart ?? selection.from, to: selection.to },
     );
-    open = false;
+    // Clear the trigger first: the inserted reference is not a dismissal.
     triggerStart = undefined;
+    open = false;
     onclose?.();
     await tick();
     handle.focus();
@@ -65,6 +66,9 @@
   bind:open
   onOpenChange={(isOpen) => {
     if (!isOpen) {
+      if (triggerStart !== undefined) {
+        editor?.dismissReference?.(triggerStart);
+      }
       triggerStart = undefined;
       onclose?.();
     }

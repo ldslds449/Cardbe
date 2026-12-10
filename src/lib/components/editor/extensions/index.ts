@@ -240,7 +240,7 @@ const parseCommonMarkOrderedList: NonNullable<NodeConfig["parseMarkdown"]> = (
 };
 
 export function createEditorExtensions(
-  placeholder: string | (() => string) = "Start writing…",
+  placeholder: string | (() => string) = "",
   cardReferenceSuggestion: CardReferenceSuggestion | null = null,
 ) {
   return [

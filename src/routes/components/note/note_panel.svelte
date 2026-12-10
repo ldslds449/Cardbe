@@ -132,7 +132,11 @@
     queue_save(selected_note);
     const handle = note_ref;
     // The rich editor opens its own picker at the cursor.
-    if ($editorMode === "plain" && handle?.getTextBeforeCursor(2) === "[[") {
+    if (
+      $editorMode === "plain" &&
+      handle?.getTextBeforeCursor(2) === "[[" &&
+      !handle.isReferenceDismissed?.(handle.getSelection().from - 2)
+    ) {
       reference_start = handle.getSelection().from - 2;
       reference_open = true;
     }
