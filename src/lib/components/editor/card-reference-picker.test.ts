@@ -21,9 +21,14 @@ it("binds rich suggestion visibility so closing one picker does not suppress the
   )! as unknown as { start: number; end: number };
   const picker = new Function(
     transpile(`
-    let referenceOpen = false, reference = null;
+    let referenceOpen = false, reference = null, dismissedReference = null;
     ${richSource.slice(show.start, show.end)}
-    return { showReference, close() { referenceOpen = false; }, isOpen() { return referenceOpen; } };
+    return {
+      showReference,
+      close() { referenceOpen = false; },
+      dismiss(from) { referenceOpen = false; dismissedReference = from; },
+      isOpen() { return referenceOpen; },
+    };
   `),
   )();
   for (const from of [1, 5, 9]) {
@@ -32,6 +37,14 @@ it("binds rich suggestion visibility so closing one picker does not suppress the
     picker.close();
     expect(picker.isOpen()).toBe(false);
   }
+  // Typing after a dismissed `[[` must not reopen it and take focus again,
+  // while a new `[[` elsewhere still opens the picker.
+  picker.showReference({ range: { from: 5, to: 7 }, query: "" });
+  picker.dismiss(5);
+  picker.showReference({ range: { from: 5, to: 8 }, query: "a" });
+  expect(picker.isOpen()).toBe(false);
+  picker.showReference({ range: { from: 12, to: 14 }, query: "" });
+  expect(picker.isOpen()).toBe(true);
 });
 const node = parse(source, { modern: true }).instance!.content.body.find(
   (node) =>

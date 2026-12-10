@@ -86,9 +86,10 @@
     ];
   }
 
-  function createState(doc: string) {
+  function createState(doc: string, cursor = 0) {
     return EditorState.create({
       doc,
+      selection: { anchor: Math.min(cursor, doc.length) },
       extensions: [
         history(),
         keymap.of([...keys, ...historyKeymap]),
@@ -150,7 +151,10 @@
     const next = value;
     if (view && next !== lastValue) {
       lastValue = next;
-      view.setState(createState(next));
+      // Keep a focused cursor at the same source offset; otherwise start at
+      // the top, as when the editor opens.
+      const cursor = view.hasFocus ? view.state.selection.main.head : 0;
+      view.setState(createState(next, cursor));
     }
   });
 

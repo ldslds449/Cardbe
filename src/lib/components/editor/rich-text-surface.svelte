@@ -110,6 +110,9 @@
   let slashIndex = $state(0);
   let reference = $state<ReferenceState | null>(null);
   let referenceOpen = $state(false);
+  // The `[[` whose picker the user closed. Typing after it would otherwise
+  // reopen the picker and move focus out of the editor again.
+  let dismissedReference: number | null = null;
   let revision = $state(0);
   let lastValue = value;
   // Markdown re-serialization can rewrite equivalent input (for example bare
@@ -265,6 +268,9 @@
     query,
     clientRect,
   }: SuggestionProps) {
+    if (range.from === dismissedReference) {
+      return;
+    }
     referenceOpen = true;
     reference = {
       ...range,
@@ -449,8 +455,12 @@
       onSelectionUpdate: ({ editor: updatedEditor }) => {
         updateSlashMenu(updatedEditor);
       },
-      onTransaction: () => {
+      onTransaction: ({ transaction }) => {
         revision += 1;
+        if (dismissedReference !== null && transaction.docChanged) {
+          const mapped = transaction.mapping.mapResult(dismissedReference);
+          dismissedReference = mapped.deletedAfter ? null : mapped.pos;
+        }
       },
       onFocus: ({ editor: focusedEditor }) => updateSlashMenu(focusedEditor),
       onBlur: () => {
@@ -554,8 +564,19 @@
       return;
     }
     const content = value;
+    const previous = lastValue;
     lastValue = content;
     untrack(() => {
+      // Replacing the whole document leaves the mapped selection undefined.
+      // Keep a focused cursor at the same Markdown source offset; otherwise
+      // start at the top, as when the editor opens.
+      const offset = instance.isFocused
+        ? sourceOffset(
+            instance.state.doc,
+            previous,
+            instance.state.selection.head,
+          )
+        : null;
       instance.commands.setContent(content, {
         contentType: "markdown",
         emitUpdate: false,
@@ -563,11 +584,18 @@
       // Text replaced by the caller starts a new undo history, as in plain
       // text; undoing must not restore what the caller replaced.
       const { state } = instance;
+      const position =
+        offset === null
+          ? 0
+          : Math.min(
+              documentPosition(state.doc, content, offset),
+              state.doc.content.size,
+            );
       instance.view.updateState(
         EditorState.create({
           schema: state.schema,
           doc: state.doc,
-          selection: state.selection,
+          selection: Selection.near(state.doc.resolve(position)),
           plugins: state.plugins,
         }),
       );
@@ -674,6 +702,14 @@
     query={reference?.query ?? ""}
     onclose={() => {
       if (editor) {
+        const from = reference?.from;
+        // Inserting a card replaces the `[[`; only a dismissed one remains.
+        dismissedReference =
+          from !== undefined &&
+          from + 2 <= editor.state.doc.content.size &&
+          editor.state.doc.textBetween(from, from + 2) === "[["
+            ? from
+            : null;
         exitSuggestion(editor.view, CardReferenceSuggestionKey);
       }
     }}
