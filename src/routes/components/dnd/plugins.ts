@@ -5,6 +5,10 @@ import {
   Feedback,
   type DragDropManager,
 } from "@dnd-kit/dom";
+import { Plugin } from "@dnd-kit/abstract";
+import { RestrictToElement } from "@dnd-kit/dom/modifiers";
+
+const SCROLL_VIEWPORT = "[data-slot='scroll-area-viewport']";
 
 /**
  * Replaces dnd-kit's Cursor and PreventSelection plugins. Each inserts a
@@ -46,10 +50,100 @@ class DragSelectionGuard extends Cursor {
   }
 }
 
+/**
+ * Feedback keeps the dragged element in the top layer until its drop animation
+ * ends, so it paints over the workspace tabs and toolbars when it returns to a
+ * slot scrolled out of view. Clip it to the scroll area it came from.
+ */
+class ScrollAreaClip extends Plugin<DragDropManager> {
+  constructor(manager: DragDropManager) {
+    super(manager);
+    let frame = 0;
+    let clipped: HTMLElement | null = null;
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      clipped?.style.removeProperty("clip-path");
+      clipped = null;
+    };
+    const start = () => {
+      stop();
+      let viewport: HTMLElement | null = null;
+      const clip = () => {
+        // Svelte may replace the dragged element while it moves between
+        // lists, so follow the current source on every frame.
+        const source = manager.dragOperation.source?.element;
+        if (
+          source instanceof HTMLElement &&
+          source !== clipped &&
+          source.isConnected
+        ) {
+          clipped?.style.removeProperty("clip-path");
+          clipped = source;
+          viewport = source.closest<HTMLElement>(SCROLL_VIEWPORT) ?? viewport;
+        }
+        const element = clipped;
+        if (
+          !element ||
+          !viewport ||
+          !element.isConnected ||
+          (manager.dragOperation.status.idle &&
+            !element.hasAttribute("popover"))
+        ) {
+          stop();
+          return;
+        }
+        const box = element.getBoundingClientRect();
+        const view = viewport.getBoundingClientRect();
+        const top = Math.max(0, view.top - box.top);
+        const right = Math.max(0, box.right - view.right);
+        const bottom = Math.max(0, box.bottom - view.bottom);
+        const left = Math.max(0, view.left - box.left);
+        if (top || right || bottom || left) {
+          element.style.clipPath = `inset(${top}px ${right}px ${bottom}px ${left}px)`;
+        } else {
+          element.style.removeProperty("clip-path");
+        }
+        frame = requestAnimationFrame(clip);
+      };
+      clip();
+    };
+    const unsubscribe = manager.monitor.addEventListener("dragstart", start);
+    this.destroy = () => {
+      unsubscribe();
+      stop();
+    };
+  }
+}
+
 /** dnd-kit's default plugins, without the document-wide drag styles. */
 export const drag_plugins = [
   Accessibility,
   AutoScroller,
   Feedback,
   DragSelectionGuard,
+  ScrollAreaClip,
+];
+
+/**
+ * Feedback lifts the dragged element into the top layer, above the workspace
+ * tabs and toolbars. Keep it inside the scroll area it was picked up from.
+ * Elements larger than that area (such as long columns) would snap to its
+ * edge, so they move freely.
+ */
+export const drag_modifiers = [
+  RestrictToElement.configure({
+    element: (operation) => {
+      const source = operation.source?.element;
+      const viewport = source?.closest(SCROLL_VIEWPORT);
+      if (!source || !viewport) {
+        return null;
+      }
+      const rect = source.getBoundingClientRect();
+      return rect.height <= viewport.clientHeight &&
+        rect.width <= viewport.clientWidth
+        ? viewport
+        : null;
+    },
+  }),
 ];

@@ -16,7 +16,7 @@
     distance_activation_constraint,
     prevent_drag_activation,
   } from "../dnd/activation";
-  import { drag_plugins } from "../dnd/plugins";
+  import { drag_modifiers, drag_plugins } from "../dnd/plugins";
   import type { Task } from "../../type/task.svelte";
   import { done_column } from "../../type/column.svelte";
   import CardColumn from "../task/card_column.svelte";
@@ -445,6 +445,7 @@
   <DragDropProvider
     sensors={dnd_sensors}
     plugins={drag_plugins}
+    modifiers={drag_modifiers}
     onDragStart={handle_drag_start}
     onDragEnd={handle_drag_end}
     onDragOver={handle_drag_over}
