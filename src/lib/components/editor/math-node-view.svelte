@@ -9,7 +9,7 @@
   import { renderMath } from "./math";
   import { onMount } from "svelte";
   let {
-    source,
+    source: initialSource,
     display,
     autoOpen = false,
     editable,
@@ -26,6 +26,12 @@
     focus: () => void;
   } = $props();
   const id = $props.id();
+  // The node view updates the formula in place after the document changes.
+  let updatedSource = $state<string | null>(null);
+  const source = $derived(updatedSource ?? initialSource);
+  export function setSource(value: string) {
+    updatedSource = value;
+  }
   let open = $state(false);
   let draft = $state("");
   const html = $derived(renderMath(source, display));

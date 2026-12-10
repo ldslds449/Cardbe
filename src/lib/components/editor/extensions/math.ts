@@ -41,7 +41,8 @@ export function withMathMarks(mark: Mark) {
   });
 }
 
-const mathView: NodeViewRenderer = ({ node, editor, getPos }) => {
+const mathView: NodeViewRenderer = ({ node: initialNode, editor, getPos }) => {
+  let node = initialNode;
   const dom = document.createElement(node.isInline ? "span" : "div");
   const current = () => {
     const pos = getPos();
@@ -92,6 +93,19 @@ const mathView: NodeViewRenderer = ({ node, editor, getPos }) => {
     dom,
     stopEvent: () => true,
     ignoreMutation: () => true,
+    // Update the formula in place. Recreating the view on save would unmount
+    // its dialog before it closes and returns focus to the editor.
+    update: (updated) => {
+      if (
+        updated.type !== node.type ||
+        updated.attrs.display !== node.attrs.display
+      ) {
+        return false;
+      }
+      node = updated;
+      component.setSource(String(updated.attrs.latex ?? ""));
+      return true;
+    },
     destroy: () => {
       void unmount(component);
     },
