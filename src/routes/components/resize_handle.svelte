@@ -102,6 +102,12 @@
     }
 
     const stop = (event: Event) => event.stopPropagation();
+    // Stopping propagation also skips the document-level handler that hides the
+    // WebView's native menu, so suppress it here as well.
+    const block_menu = (event: Event) => {
+      event.preventDefault();
+      event.stopPropagation();
+    };
 
     node.addEventListener("keydown", handle_keydown);
     node.addEventListener("pointerdown", on_down);
@@ -109,7 +115,7 @@
     node.addEventListener("pointercancel", finish);
     node.addEventListener("dblclick", on_double_click);
     node.addEventListener("click", stop);
-    node.addEventListener("contextmenu", stop);
+    node.addEventListener("contextmenu", block_menu);
     return () => {
       node.removeEventListener("keydown", handle_keydown);
       node.removeEventListener("pointerdown", on_down);
@@ -118,7 +124,7 @@
       node.removeEventListener("pointermove", on_move);
       node.removeEventListener("dblclick", on_double_click);
       node.removeEventListener("click", stop);
-      node.removeEventListener("contextmenu", stop);
+      node.removeEventListener("contextmenu", block_menu);
     };
   }
 
