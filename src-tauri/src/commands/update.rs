@@ -181,7 +181,9 @@ fn compare_versions(left: &ParsedVersion, right: &ParsedVersion) -> Ordering {
 }
 
 fn is_valid_github_segment(value: &str) -> bool {
+    // URL parsing would resolve `.` and `..` as path segments.
     !value.is_empty()
+        && value.chars().any(|character| character != '.')
         && value
             .chars()
             .all(|character| character.is_ascii_alphanumeric() || "-_.".contains(character))
@@ -202,6 +204,8 @@ mod tests {
         assert!(!is_valid_github_segment(""));
         assert!(!is_valid_github_segment("owner/repository"));
         assert!(!is_valid_github_segment("github.com?next="));
+        assert!(!is_valid_github_segment("."));
+        assert!(!is_valid_github_segment(".."));
     }
 
     #[test]
