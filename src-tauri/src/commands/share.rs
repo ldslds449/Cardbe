@@ -19,7 +19,10 @@ use sha2::{Digest, Sha256};
 use std::{
     collections::{HashMap, HashSet},
     net::{IpAddr, TcpListener as StdTcpListener},
-    sync::{Arc, Mutex, RwLock},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        Arc, Mutex, RwLock,
+    },
     thread,
 };
 use tauri::{AppHandle, State};
@@ -61,6 +64,18 @@ pub struct LanShareState {
 struct LanServer {
     port: u16,
     host: String,
+    /// Set once the server thread exits, so the next publish starts a new one
+    /// instead of handing out a URL nobody listens on.
+    stopped: Arc<AtomicBool>,
+}
+
+/// Marks the server stopped when its thread exits, including by panic.
+struct StoppedOnDrop(Arc<AtomicBool>);
+
+impl Drop for StoppedOnDrop {
+    fn drop(&mut self) {
+        self.0.store(true, Ordering::Release);
+    }
 }
 
 #[derive(Clone)]
@@ -270,7 +285,11 @@ impl LanShareState {
             .lock()
             .map_err(|_| "LAN share server lock is poisoned".to_string())?;
         if let Some(server) = server_guard.as_ref() {
-            return Ok((server.host.clone(), server.port));
+            if !server.stopped.load(Ordering::Acquire) {
+                return Ok((server.host.clone(), server.port));
+            }
+            log::warn!(target: "share", "Restarting the stopped LAN sharing server");
+            *server_guard = None;
         }
 
         let ip = local_ip_address::local_ip()
@@ -324,9 +343,12 @@ impl LanShareState {
             .thread_name("cardbe-lan-share-worker")
             .build()
             .map_err(|error| format!("Could not initialize LAN sharing: {error}"))?;
+        let stopped = Arc::new(AtomicBool::new(false));
+        let thread_stopped = Arc::clone(&stopped);
         thread::Builder::new()
             .name("cardbe-lan-share".into())
             .spawn(move || {
+                let _stopped = StoppedOnDrop(thread_stopped);
                 runtime.block_on(async move {
                     let listener = match tokio::net::TcpListener::from_std(listener) {
                         Ok(listener) => listener,
@@ -347,6 +369,7 @@ impl LanShareState {
         *server_guard = Some(LanServer {
             port,
             host: host.clone(),
+            stopped,
         });
         Ok((host, port))
     }
