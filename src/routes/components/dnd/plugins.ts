@@ -129,7 +129,8 @@ export const drag_plugins = [
  * Feedback lifts the dragged element into the top layer, above the workspace
  * tabs and toolbars. Keep it inside the scroll area it was picked up from.
  * Elements larger than that area (such as long columns) would snap to its
- * edge, so they move freely.
+ * edge, and so would elements partly scrolled out of it when picked up, so
+ * those move freely.
  */
 export const drag_modifiers = [
   RestrictToElement.configure({
@@ -139,9 +140,13 @@ export const drag_modifiers = [
       if (!source || !viewport) {
         return null;
       }
+      // Evaluated once when the drag starts, before the element moves.
       const rect = source.getBoundingClientRect();
-      return rect.height <= viewport.clientHeight &&
-        rect.width <= viewport.clientWidth
+      const view = viewport.getBoundingClientRect();
+      return rect.top >= view.top &&
+        rect.left >= view.left &&
+        rect.bottom <= view.bottom &&
+        rect.right <= view.right
         ? viewport
         : null;
     },
