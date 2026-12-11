@@ -112,6 +112,25 @@ describe("source positions", () => {
     }
   });
 
+  it("keeps the cursor on a blank line inside a code block", () => {
+    const source = "```js\nfoo()\n\nbar()\n```\n\nNext para";
+    const editor = new Editor({
+      element: null,
+      extensions: createEditorExtensions(),
+      content: source,
+      contentType: "markdown",
+    });
+    try {
+      const { doc } = editor.state;
+      const position = documentPosition(doc, source, source.indexOf("\nbar"));
+      expect(doc.resolve(position).parent.type.name).toBe("codeBlock");
+      expect(doc.textBetween(position - 6, position)).toBe("foo()\n");
+      expect(doc.textBetween(position, position + 4)).toBe("\nbar");
+    } finally {
+      editor.destroy();
+    }
+  });
+
   it("maps the end of a text block to the end of its line", () => {
     const offset = markdown.indexOf("\n\n- first");
     withEditor((editor) => {

@@ -27,6 +27,7 @@
     "aria-label": ariaLabel,
     "aria-describedby": ariaDescribedby,
     onvaluechange,
+    referenceDismissals,
   }: {
     ref?: RichTextEditorHandle | null;
     value?: string;
@@ -38,15 +39,20 @@
     "aria-label"?: string;
     "aria-describedby"?: string;
     onvaluechange?: (value: string) => void;
+    /**
+     * The `[[` triggers whose picker the user closed. Typing after one would
+     * otherwise reopen the picker and move focus out of the editor again.
+     * Editors showing the same text can share them.
+     */
+    referenceDismissals?: Set<number>;
   } = $props();
 
   let host = $state<HTMLDivElement | null>(null);
   let view = $state.raw<EditorView | null>(null);
   let lastValue = value;
   const settings = new Compartment();
-  // The `[[` triggers whose picker the user closed. Typing after one would
-  // otherwise reopen the picker and move focus out of the editor again.
-  let dismissedReferences = new Set<number>();
+  const ownDismissals = new Set<number>();
+  const dismissals = () => referenceDismissals ?? ownDismissals;
 
   // Keys behave as in the former textarea: Enter only breaks the line, and
   // Ctrl+Enter submits the surrounding dialog.
@@ -103,18 +109,21 @@
           if (!update.docChanged) {
             return;
           }
-          if (dismissedReferences.size > 0) {
-            const mapped = new Set<number>();
-            for (const position of dismissedReferences) {
+          if (dismissals().size > 0) {
+            const mapped: number[] = [];
+            for (const position of dismissals()) {
               const next = update.changes.mapPos(position, 1, MapMode.TrackDel);
               if (
                 next !== null &&
                 update.state.sliceDoc(next, next + 2) === "[["
               ) {
-                mapped.add(next);
+                mapped.push(next);
               }
             }
-            dismissedReferences = mapped;
+            dismissals().clear();
+            for (const position of mapped) {
+              dismissals().add(position);
+            }
           }
           lastValue = update.state.doc.toString();
           value = lastValue;
@@ -170,7 +179,12 @@
       // Keep a focused cursor at the same source offset; otherwise start at
       // the top, as when the editor opens.
       const cursor = view.hasFocus ? view.state.selection.main.head : 0;
-      dismissedReferences = new Set();
+      // Another editor of the same text may have moved the triggers.
+      for (const position of dismissals()) {
+        if (next.slice(position, position + 2) !== "[[") {
+          dismissals().delete(position);
+        }
+      }
       view.setState(createState(next, cursor));
     }
   });
@@ -224,7 +238,7 @@
       setSourceOffset: (offset) => select(offset),
       dismissReference: (from) => {
         if (current.state.sliceDoc(from, from + 2) === "[[") {
-          dismissedReferences.add(from);
+          dismissals().add(from);
         }
       },
       isReferenceDismissed: (from) => {
@@ -234,7 +248,7 @@
           start -= 1;
         }
         for (let position = start; position <= from; position += 1) {
-          if (dismissedReferences.has(position)) {
+          if (dismissals().has(position)) {
             return true;
           }
         }

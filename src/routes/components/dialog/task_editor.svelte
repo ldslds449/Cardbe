@@ -46,10 +46,12 @@
     type Task,
     type TaskTemplate,
     type RecurrenceFrequency,
+    clone_task,
     create_task,
     create_task_item,
     is_task_priority,
     priority_label,
+    reset_task,
     TASK_PRIORITIES,
   } from "../../type/task.svelte";
   import {
@@ -136,14 +138,19 @@
   );
   let template_picker_open = $state(false);
   // Applying or removing a template replaces the card, so confirm once the
-  // user has changed it since it was opened or last replaced.
+  // user has changed it since it was opened or last replaced, or when it
+  // opened with content of its own, such as an imported card.
   let template_baseline = "";
+  let template_baseline_replaceable = false;
   let pending_template_id = $state<string | null>(null);
   let card_reference_picker_open = $state(false);
   let title_ref = $state<HTMLInputElement | null>(null);
   let label_input_ref = $state<TagInput | null>(null);
   let description_ref = $state<RichTextEditorHandle | null>(null);
   let expanded_description_ref = $state<RichTextEditorHandle | null>(null);
+  // Both description editors show the same text, so a `[[` picker closed in
+  // one stays closed in the other.
+  const description_reference_dismissals = new Set<number>();
   let reference_trigger_start = $state<number | undefined>(undefined);
   let split_editor_pane = $state<HTMLDivElement | null>(null);
   let split_preview_viewport = $state<HTMLDivElement | null>(null);
@@ -274,9 +281,25 @@
     return JSON.stringify($state.snapshot(task));
   }
 
+  // A blank new card keeps only the due time it was opened with.
+  function is_blank_task() {
+    const blank = clone_task($state.snapshot(task));
+    reset_task(blank);
+    blank.id = task.id;
+    blank.due_time = $state.snapshot(task.due_time);
+    return JSON.stringify(blank) === task_snapshot();
+  }
+
+  // The parent may hand over another card, or reset this one, while the
+  // picker stays shown.
   $effect(() => {
+    void task;
+    void task.id;
     if (show_template_picker) {
-      template_baseline = untrack(task_snapshot);
+      untrack(() => {
+        template_baseline = task_snapshot();
+        template_baseline_replaceable = is_blank_task();
+      });
     }
   });
 
@@ -285,7 +308,10 @@
     if (template_id === selected_template_id) {
       return;
     }
-    if (task_snapshot() === template_baseline) {
+    if (
+      template_baseline_replaceable &&
+      task_snapshot() === template_baseline
+    ) {
       void apply_template(template_id);
     } else {
       pending_template_id = template_id;
@@ -298,6 +324,7 @@
     on_template_change(template_id);
     await tick();
     template_baseline = task_snapshot();
+    template_baseline_replaceable = true;
   }
 
   function handle_description_change() {
@@ -609,6 +636,7 @@
           cardReferenceOptions={card_reference_options}
           cardReferenceExcludeId={task.id}
           value={task.description}
+          referenceDismissals={description_reference_dismissals}
           onvaluechange={(content) => {
             task.description = content;
             handle_description_change();
@@ -1186,6 +1214,7 @@
         cardReferenceOptions={card_reference_options}
         cardReferenceExcludeId={task.id}
         value={inline_description}
+        referenceDismissals={description_reference_dismissals}
         onvaluechange={(content) => {
           task.description = content;
           handle_description_change();

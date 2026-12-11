@@ -20,12 +20,15 @@
     splitPreview = $bindable(),
     language = $bindable<string | null>(null),
     showControls = true,
+    referenceDismissals,
     ...props
   }: ComponentProps<typeof RichTextSurface> & {
     previewing?: boolean;
     /** Plain-text side-by-side preview, rendered by the caller. */
     splitPreview?: boolean;
     showControls?: boolean;
+    /** Dismissed plain-text `[[` triggers shared with other editors. */
+    referenceDismissals?: Set<number>;
   } = $props();
   let container = $state<HTMLDivElement | null>(null);
   let richRef = $state<RichTextEditorHandle | null>(null);
@@ -190,6 +193,7 @@
         aria-label={props["aria-label"]}
         aria-describedby={props["aria-describedby"]}
         {onvaluechange}
+        {referenceDismissals}
       />
     </ScrollArea>
   {/if}

@@ -462,11 +462,16 @@
       onTransaction: ({ transaction }) => {
         revision += 1;
         if (dismissedReferences.size > 0 && transaction.docChanged) {
+          const { doc } = transaction;
           const mapped = new Set<number>();
           for (const position of dismissedReferences) {
-            const result = transaction.mapping.mapResult(position);
-            if (!result.deletedAfter) {
-              mapped.add(result.pos);
+            // A trigger that lost a bracket is gone, even if retyped later.
+            const { pos } = transaction.mapping.mapResult(position);
+            if (
+              pos + 2 <= doc.content.size &&
+              doc.textBetween(pos, pos + 2) === "[["
+            ) {
+              mapped.add(pos);
             }
           }
           dismissedReferences = mapped;

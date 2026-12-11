@@ -208,9 +208,22 @@ export function documentPosition(
         before.slice(previousStart).trimStart().length),
   ]) {
     const anchor = probeDocumentPosition(doc, markdown, anchorOffset);
-    if (anchor !== null) {
-      return firstTextblockAfter(doc, anchor) ?? anchor;
+    if (anchor === null) {
+      continue;
     }
+    // Blank lines inside a code block are part of its text.
+    const $anchor = doc.resolve(anchor);
+    if ($anchor.parent.type.spec.code) {
+      const gap = markdown.slice(anchorOffset, offset);
+      const end = $anchor.parentOffset + gap.length;
+      if (
+        end <= $anchor.parent.content.size &&
+        $anchor.parent.textBetween($anchor.parentOffset, end) === gap
+      ) {
+        return anchor + gap.length;
+      }
+    }
+    return firstTextblockAfter(doc, anchor) ?? anchor;
   }
   if (lineEnd !== -1) {
     const rest = markdown.slice(lineEnd);
