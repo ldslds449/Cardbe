@@ -626,9 +626,10 @@ async fn direct_transport_exchanges_loro_updates_and_rejects_invalid_responses()
             loro_board::project(&merged).unwrap().templates,
             edited.templates
         );
-        assert!(
-            matches!(exchange_sync_request(&client, address, &network, &request).await, Err(crate::errors::ShareError::Internal(error)) if error.contains("invalid response"))
-        );
+        assert!(matches!(
+            exchange_sync_request(&client, address, &network, &request).await,
+            Err(crate::errors::ShareError::InvalidResponse)
+        ));
     };
     tokio::time::timeout(std::time::Duration::from_secs(15), async {
         tokio::join!(server, exchanges);
@@ -1429,6 +1430,10 @@ fn owner_sync_classifies_transport_failures_as_unreachable() {
     );
     assert_eq!(
         exchange_failure(&DomainError::ShareLimitExceeded.into()),
+        IrohDeviceSyncFailure::Failed
+    );
+    assert_eq!(
+        exchange_failure(&ShareError::InvalidResponse),
         IrohDeviceSyncFailure::Failed
     );
 }

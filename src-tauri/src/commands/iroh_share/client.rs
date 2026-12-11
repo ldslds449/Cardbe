@@ -308,12 +308,12 @@ pub(super) async fn exchange_sync_request(
     })
     .await
     .map_err(|_| "Shared-board sync timed out after 60 seconds".to_string())??;
-    serde_json::from_slice(&bytes).map_err(|_| "Owner sent an invalid response".into())
+    serde_json::from_slice(&bytes).map_err(|_| ShareError::InvalidResponse)
 }
 
 /// Connection, transfer, and timeout failures carry internal detail and mean
-/// the device is offline or has no usable path; other errors are reported as
-/// a generic failure.
+/// the device is offline or has no usable path; other errors, including a
+/// response that could not be decoded, are reported as a generic failure.
 pub(super) fn exchange_failure(error: &ShareError) -> IrohDeviceSyncFailure {
     match error {
         ShareError::Internal(_) => IrohDeviceSyncFailure::Unreachable,

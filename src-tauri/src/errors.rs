@@ -209,12 +209,16 @@ pub enum CommandError {
 #[derive(Debug)]
 pub enum ShareError {
     IrohDisabled,
-    ApprovalRequired { device_id: String },
+    ApprovalRequired {
+        device_id: String,
+    },
     AccessRevoked,
     AccessTerminated,
     InvitationDeleted,
     InvitationDisabled,
     SyncConflict,
+    /// The peer answered, but its response could not be decoded.
+    InvalidResponse,
     Domain(DomainError),
     Internal(String),
 }
@@ -222,6 +226,7 @@ impl fmt::Display for ShareError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Internal(source) => f.write_str(source),
+            Self::InvalidResponse => f.write_str("Owner sent an invalid response"),
             _ => write!(f, "{self:?}"),
         }
     }
@@ -251,6 +256,7 @@ impl From<ShareError> for CommandError {
             ShareError::InvitationDeleted => Self::ShareInvitationDeleted,
             ShareError::InvitationDisabled => Self::InviteDisabled,
             ShareError::SyncConflict => Self::ShareSyncConflict,
+            ShareError::InvalidResponse => Self::internal(ShareError::InvalidResponse),
             ShareError::Domain(error) => error.into(),
             ShareError::Internal(source) => Self::internal(source),
         }
