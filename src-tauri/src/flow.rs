@@ -95,6 +95,10 @@ fn connections<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> Result<HashMap<String, FlowConnection>, D::Error> {
     let stored = HashMap::<String, FlowConnection>::deserialize(deserializer)?;
+    // Several keys can name one pair; keep the current-format key, otherwise
+    // the first legacy key in order, regardless of map iteration order.
+    let mut stored: Vec<_> = stored.into_iter().collect();
+    stored.sort_by(|(a, _), (b, _)| (a.matches(':').count(), a).cmp(&(b.matches(':').count(), b)));
     let mut result = HashMap::new();
     for (key, mut connection) in stored {
         let parts: Vec<_> = key.split(':').collect();
@@ -164,11 +168,12 @@ pub fn initialize(tx: &Transaction<'_>) -> FlowResult<()> {
     )?;
     if legacy {
         // A dependency pointed from its source to its target; merge both kinds per pair.
+        // Links to the same card cannot be stored, so they are dropped.
         tx.execute_batch(
             "INSERT INTO cardbe_task_links(board_id,source,target,source_arrow,target_arrow)
              SELECT board_id, MIN(source,target), MAX(source,target),
                 kind='depends_on' AND target<source, kind='depends_on' AND target>source
-             FROM cardbe_task_relationships WHERE true
+             FROM cardbe_task_relationships WHERE source<>target
              ON CONFLICT(board_id,source,target) DO UPDATE SET
                 source_arrow=source_arrow OR excluded.source_arrow,
                 target_arrow=target_arrow OR excluded.target_arrow;
@@ -837,6 +842,21 @@ mod tests {
         layout.connections.clear();
         let legacy: FlowLayout = serde_json::from_str(r#"{"nodes":[],"viewport":null}"#).unwrap();
         assert!(legacy.connections.is_empty());
+        // Keys naming the same pair resolve the same way every time.
+        let colliding: FlowLayout = serde_json::from_str(
+            r#"{"nodes":[],"viewport":null,"connections":{
+                "related_to:2:1":{"source_handle":"left","target_handle":"top"},
+                "depends_on:1:2":{"source_handle":"right","target_handle":"bottom"}}}"#,
+        )
+        .unwrap();
+        assert_eq!(colliding.connections["1:2"].source_handle, "right");
+        let current: FlowLayout = serde_json::from_str(
+            r#"{"nodes":[],"viewport":null,"connections":{
+                "depends_on:1:2":{"source_handle":"right","target_handle":"bottom"},
+                "1:2":{"source_handle":"top","target_handle":"left"}}}"#,
+        )
+        .unwrap();
+        assert_eq!(current.connections["1:2"].source_handle, "top");
         layout.nodes.push(layout.nodes[0].clone());
         assert!(matches!(
             validate_layout(&layout, &ids),
@@ -1380,7 +1400,7 @@ mod tests {
         )
         .unwrap();
         tx.execute(
-            "INSERT INTO cardbe_task_relationships VALUES(?1,2,1,'depends_on'),(?1,1,2,'related_to'),(?1,1,3,'related_to'),(?1,2,3,'depends_on')",
+            "INSERT INTO cardbe_task_relationships VALUES(?1,2,1,'depends_on'),(?1,1,2,'related_to'),(?1,1,3,'related_to'),(?1,2,3,'depends_on'),(?1,3,3,'related_to')",
             [board_id],
         )
         .unwrap();
