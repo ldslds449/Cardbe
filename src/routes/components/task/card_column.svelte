@@ -143,6 +143,7 @@
               <EditableLabel
                 value={column.name}
                 placeholder={m.common_name()}
+                edit_label={m.column_rename_hint({ name: column.name })}
                 disabled={read_only}
                 onupdate={(new_value: string) => {
                   onUpdateColumnName?.(new_value);

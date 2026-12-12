@@ -31,10 +31,12 @@ describe("core messages", () => {
         expect(m.focus_float_count({ count }, options)).toBe(
           chinese ? `任務數：${count}` : `Tasks: ${count}`,
         );
+        expect(m.focus_float_count_partial({ count }, options)).toBe(
+          chinese
+            ? `任務數：${count}（已載入的任務）`
+            : `Tasks: ${count} (loaded tasks)`,
+        );
       }
-      expect(m.focus_float_partial({}, options)).toBe(
-        chinese ? "（已載入的任務）" : " (loaded tasks)",
-      );
     }
   });
 

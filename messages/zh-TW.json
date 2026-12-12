@@ -551,6 +551,11 @@
   "task_label_type_help": "使用 {example} 設定任務類別。",
   "task_label_status_help": "使用 {example} 設定狀態。",
   "task_label_effort_help": "使用 {example} 設定工作量。",
+  "task_label_owner_value": "負責人：{value}",
+  "task_label_category_value": "類別：{value}",
+  "task_label_status_value": "狀態：{value}",
+  "task_label_effort_value": "工作量：{value}",
+  "column_rename_hint": "重新命名欄位「{name}」",
   "task_reference_hint": "輸入 [[ 可搜尋並引用其他卡片。",
   "task_repeat_day_count": [
     {
@@ -2549,7 +2554,7 @@
   "floating_window_collapse": "收合視窗",
   "floating_window_restore": "展開視窗",
   "focus_float_count": "任務數：{count}",
-  "focus_float_partial": "（已載入的任務）",
+  "focus_float_count_partial": "任務數：{count}（已載入的任務）",
   "daily_plan_title": "今天要做",
   "daily_plan_help": "挑選今天想做的事，沒有到期日也能加入。清單保留在這台裝置，直到你移除項目；封存、刪除或移至其他看板的任務會隱藏。",
   "daily_plan_empty": "還沒安排今天要做的事，先挑幾項任務吧。",

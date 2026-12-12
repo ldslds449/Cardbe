@@ -4,6 +4,7 @@
   import CircleDotDashedIcon from "@lucide/svelte/icons/circle-dot-dashed";
   import WeightIcon from "@lucide/svelte/icons/weight";
 
+  import { m } from "#lib/paraglide/messages.js";
   import { Badge } from "#lib/components/ui/badge/index.js";
   import { cn } from "#lib/utils.js";
   import { parse_label } from "../utils/label";
@@ -17,16 +18,21 @@
   } = $props();
 
   let parsed = $derived(parse_label(label));
-  let kind_name = $derived(
-    parsed.kind === "category"
-      ? "Category"
-      : parsed.kind === "general"
-        ? null
-        : parsed.kind.charAt(0).toUpperCase() + parsed.kind.slice(1),
-  );
-  let accessible_label = $derived(
-    kind_name ? `${kind_name}: ${parsed.value}` : parsed.value,
-  );
+  let accessible_label = $derived.by(() => {
+    const value = parsed.value;
+    switch (parsed.kind) {
+      case "owner":
+        return m.task_label_owner_value({ value });
+      case "category":
+        return m.task_label_category_value({ value });
+      case "status":
+        return m.task_label_status_value({ value });
+      case "effort":
+        return m.task_label_effort_value({ value });
+      default:
+        return value;
+    }
+  });
 </script>
 
 <Badge

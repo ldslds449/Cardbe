@@ -674,6 +674,11 @@
   "task_label_type_help": "Use {example} for a task category.",
   "task_label_status_help": "Use {example} for status.",
   "task_label_effort_help": "Use {example} for effort.",
+  "task_label_owner_value": "Owner: {value}",
+  "task_label_category_value": "Category: {value}",
+  "task_label_status_value": "Status: {value}",
+  "task_label_effort_value": "Effort: {value}",
+  "column_rename_hint": "Rename column {name}",
   "task_reference_hint": "Type [[ to search for and reference another card.",
   "task_repeat_day_count": [
     {
@@ -2877,7 +2882,7 @@
   "floating_window_collapse": "Collapse window",
   "floating_window_restore": "Restore window",
   "focus_float_count": "Tasks: {count}",
-  "focus_float_partial": " (loaded tasks)",
+  "focus_float_count_partial": "Tasks: {count} (loaded tasks)",
   "daily_plan_title": "Today's plan",
   "daily_plan_help": "Choose what you want to work on, even without a due date. Your list stays on this device until you remove items. Archived, deleted or transferred tasks leave the list.",
   "daily_plan_empty": "Nothing planned yet. Choose a few tasks for today.",

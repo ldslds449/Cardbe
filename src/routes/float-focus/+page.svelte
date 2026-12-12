@@ -324,7 +324,9 @@
     {#if view && task_count !== null}
       <span
         class="shrink-0 text-xs text-muted-foreground tabular-nums"
-        title={`${m.focus_float_count({ count: formatNumber(task_count) })}${has_more ? m.focus_float_partial() : ""}`}
+        title={has_more
+          ? m.focus_float_count_partial({ count: formatNumber(task_count) })
+          : m.focus_float_count({ count: formatNumber(task_count) })}
         >{formatNumber(task_count)}{has_more ? "+" : ""}</span
       >
     {/if}
