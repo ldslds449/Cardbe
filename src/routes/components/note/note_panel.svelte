@@ -316,7 +316,8 @@
     );
   }
 
-  async function save_note(note: Note, version: number) {
+  /** Resolves to whether the note was saved. */
+  async function save_note(note: Note, version: number): Promise<boolean> {
     try {
       const snapshot = {
         id: note.id,
@@ -338,9 +339,11 @@
           void load_notes();
         }
       }
+      return true;
     } catch (error) {
       logger.error("note.save.failed", error);
       toast.error(translateCommandError(error));
+      return false;
     }
   }
 
@@ -366,7 +369,9 @@
     deleting_id = note.id;
     try {
       // Persist pending edits first so a failed delete cannot discard them.
-      await save_note(note, save_versions.get(note.id) ?? 0);
+      if (!(await save_note(note, save_versions.get(note.id) ?? 0))) {
+        return;
+      }
       await enqueue(() => invoke("delete_note", { id: note.id }));
       onNotesChanged?.();
       save_versions.delete(note.id);
@@ -772,6 +777,8 @@
         variant="destructive"
         disabled={deleting_id !== null || !note_to_delete}
         onclick={() => {
+          // Unlike Cancel, Action does not close the dialog itself.
+          delete_confirm_open = false;
           if (note_to_delete) {
             void delete_note(note_to_delete);
           }
