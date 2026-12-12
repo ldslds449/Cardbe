@@ -271,6 +271,35 @@ mod tests {
         assert_eq!(data.columns[0].tasks.len(), 2);
     }
 
+    #[test]
+    fn archiving_a_completed_recurring_task_does_not_repeat_it_again() {
+        for archive_all in [false, true] {
+            let mut data = board();
+            data.columns[0].tasks[1].recurrence = data_recurrence();
+            data.columns[0].tasks[1].due_time = Some(NOW - DAY / 2);
+            apply(&mut data, |d| move_tasks(d, &[11], 2, None));
+            assert_eq!(data.columns[0].tasks.len(), 2);
+            apply(&mut data, |d| {
+                if archive_all {
+                    crate::commands::archive::archive_all_tasks_in(d, 2, NOW)
+                } else {
+                    archive_task_in(d, 11, NOW).map(|_| ())
+                }
+            });
+            assert!(data.columns[1].tasks.is_empty());
+            assert_eq!(data.columns[0].tasks.len(), 2);
+            assert_eq!(data.archives.len(), 1);
+        }
+
+        // An open recurring task still continues when archived.
+        let mut data = board();
+        data.columns[0].tasks[1].recurrence = data_recurrence();
+        data.columns[0].tasks[1].due_time = Some(NOW - DAY / 2);
+        apply(&mut data, |d| archive_task_in(d, 11, NOW).map(|_| ()));
+        assert_eq!(data.columns[0].tasks.len(), 2);
+        assert_ne!(data.columns[0].tasks[1].id, 11);
+    }
+
     fn data_recurrence() -> Option<Recurrence> {
         Some(Recurrence {
             frequency: RecurrenceFrequency::Weekly,

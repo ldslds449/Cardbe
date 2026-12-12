@@ -185,6 +185,20 @@ pub fn archive_tasks(
     .map_err(CommandError::from)
 }
 
+/// The next occurrence of a recurring task being archived. A completed task
+/// already left its next occurrence behind when it entered the done column.
+fn archive_continuation(
+    data: &mut StoredData,
+    task: &Task,
+    time: u128,
+) -> Result<Option<Task>, DomainError> {
+    if task.recurrence.is_none() || task.due_time.is_none() || task.completed_at.is_some() {
+        return Ok(None);
+    }
+    let next_id = data.allocate_task_id()?;
+    next_recurring_task(task, time, next_id)
+}
+
 /// Recurring tasks are replaced in place by their next occurrence, whose ID is returned.
 pub(crate) fn archive_task_in(
     data: &mut StoredData,
@@ -194,12 +208,9 @@ pub(crate) fn archive_task_in(
     let (column, task_index) = task_position(data, task_id)?;
     let task = data.columns[column].tasks.remove(task_index);
     let mut next_task_id = None;
-    if task.recurrence.is_some() && task.due_time.is_some() {
-        let next_id = data.allocate_task_id()?;
-        if let Some(next) = next_recurring_task(&task, time, next_id)? {
-            data.columns[column].tasks.insert(task_index, next);
-            next_task_id = Some(next_id);
-        }
+    if let Some(next) = archive_continuation(data, &task, time)? {
+        next_task_id = Some(next.id);
+        data.columns[column].tasks.insert(task_index, next);
     }
     data.archives.push(Archive { time, task });
     Ok(next_task_id)
@@ -213,24 +224,31 @@ pub fn archive_all_tasks(
 ) -> Result<(), CommandError> {
     let time = current_time_millis()?;
     update_stored_with_archives_for_board(&state, expected_board_id, |data| {
-        let column = column_index(data, column_id)?;
-        let tasks = std::mem::take(&mut data.columns[column].tasks);
-        let mut next_tasks = Vec::new();
-        let mut archives = Vec::with_capacity(tasks.len());
-        for task in tasks {
-            if task.recurrence.is_some() && task.due_time.is_some() {
-                let next_id = data.allocate_task_id()?;
-                if let Some(next) = next_recurring_task(&task, time, next_id)? {
-                    next_tasks.push(next);
-                }
-            }
-            archives.push(Archive { time, task });
-        }
-        data.columns[column].tasks = next_tasks;
-        data.archives.extend(archives);
-        Ok(())
+        archive_all_tasks_in(data, column_id, time)
     })
     .map_err(CommandError::from)
+}
+
+/// Archives every task in a column, leaving the next occurrences of recurring
+/// tasks in their place.
+pub(crate) fn archive_all_tasks_in(
+    data: &mut StoredData,
+    column_id: i64,
+    time: u128,
+) -> Result<(), DomainError> {
+    let column = column_index(data, column_id)?;
+    let tasks = std::mem::take(&mut data.columns[column].tasks);
+    let mut next_tasks = Vec::new();
+    let mut archives = Vec::with_capacity(tasks.len());
+    for task in tasks {
+        if let Some(next) = archive_continuation(data, &task, time)? {
+            next_tasks.push(next);
+        }
+        archives.push(Archive { time, task });
+    }
+    data.columns[column].tasks = next_tasks;
+    data.archives.extend(archives);
+    Ok(())
 }
 
 #[cfg(test)]
