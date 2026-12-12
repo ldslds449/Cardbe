@@ -239,7 +239,7 @@ fn hybrid_search(
     filter: &TaskExplorerQuery,
     options: crate::search::SearchOptions,
 ) -> StorageResult<Vec<i64>> {
-    use crate::search::{fuse, title_priority, FuzzySearch};
+    use crate::search::{contains_folded, fuse, title_priority, FuzzySearch};
     let query = filter.query.trim();
     if !options.valid() {
         return Err(DomainError::InvalidArgument.into());
@@ -249,37 +249,53 @@ fn hybrid_search(
     }
     let started = std::time::Instant::now();
     let lowercase_query = query.to_lowercase();
-    let mut values = search_params(filter)?;
-    values.push(rusqlite::types::Value::Text(if query.chars().count() < 3 {
-        query.to_owned()
+    let fts = if query.chars().count() < 3 {
+        // SQLite's lower() folds only ASCII, so match non-ASCII case here.
+        let sql = format!(
+            "{TASK_SEARCH_CTE} SELECT e.search_id,e.title,s.body FROM eligible e
+            JOIN cardbe_task_search s ON s.rowid=e.search_id ORDER BY e.search_id"
+        );
+        let mut statement = connection.prepare(&sql)?;
+        let values = search_params(filter)?;
+        let mut rows = statement.query(rusqlite::params_from_iter(&values))?;
+        let mut found = Vec::new();
+        while found.len() < options.candidate_limit {
+            let Some(row) = rows.next()? else {
+                break;
+            };
+            if contains_folded(&row.get::<_, String>(2)?, &lowercase_query) {
+                found.push((
+                    row.get::<_, i64>(0)?,
+                    title_priority(&row.get::<_, String>(1)?, &lowercase_query),
+                ));
+            }
+        }
+        found
     } else {
-        format!("\"{}\"", query.replace('"', "\"\""))
-    }));
-    values.push(rusqlite::types::Value::Integer(i64::try_from(
-        options.candidate_limit,
-    )?));
-    let sql = if query.chars().count() < 3 {
-        format!(
-            "{TASK_SEARCH_CTE} SELECT e.search_id,e.title FROM eligible e
-            JOIN cardbe_task_search s ON s.rowid=e.search_id
-            WHERE instr(lower(s.body),lower(?14))>0 ORDER BY e.search_id LIMIT ?15"
-        )
-    } else {
-        format!(
+        let mut values = search_params(filter)?;
+        values.push(rusqlite::types::Value::Text(format!(
+            "\"{}\"",
+            query.replace('"', "\"\"")
+        )));
+        values.push(rusqlite::types::Value::Integer(i64::try_from(
+            options.candidate_limit,
+        )?));
+        let sql = format!(
             "{TASK_SEARCH_CTE} SELECT e.search_id,e.title FROM cardbe_task_fts
             JOIN eligible e ON e.search_id=cardbe_task_fts.rowid
             WHERE cardbe_task_fts MATCH ?14 ORDER BY bm25(cardbe_task_fts),e.search_id LIMIT ?15"
-        )
+        );
+        let mut statement = connection.prepare(&sql)?;
+        let found = statement
+            .query_map(rusqlite::params_from_iter(&values), |row| {
+                Ok((
+                    row.get::<_, i64>(0)?,
+                    title_priority(&row.get::<_, String>(1)?, &lowercase_query),
+                ))
+            })?
+            .collect::<Result<Vec<_>, _>>()?;
+        found
     };
-    let mut statement = connection.prepare(&sql)?;
-    let fts = statement
-        .query_map(rusqlite::params_from_iter(&values), |row| {
-            Ok((
-                row.get::<_, i64>(0)?,
-                title_priority(&row.get::<_, String>(1)?, &lowercase_query),
-            ))
-        })?
-        .collect::<Result<Vec<_>, _>>()?;
     let fts_elapsed = started.elapsed();
     let fuzzy_started = std::time::Instant::now();
     // ponytail: large scopes scan every title; add a cache only after release profiling justifies it.

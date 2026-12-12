@@ -828,7 +828,7 @@ fn task_search_finds_title_description_labels_and_checklist_text() {
                 id: 2,
                 title: "Write release notes".into(),
                 description: "Prepare the public changelog".into(),
-                labels: vec!["launch".into()],
+                labels: vec!["launch".into(), "Übersicht".into()],
                 items: vec![TaskItem {
                     id: "item_1".into(),
                     text: "Add screenshots".into(),
@@ -859,7 +859,14 @@ fn task_search_finds_title_description_labels_and_checklist_text() {
     assert_eq!(all_tasks[0].column_name.as_deref(), Some("Todo"));
     assert_eq!(all_tasks[0].task.title, "Write release notes");
 
-    for query in ["RELEASE NOTES", "public changelog", "launch", "screenshots"] {
+    // Short queries fall back to substrings, folding case beyond ASCII.
+    for query in [
+        "RELEASE NOTES",
+        "public changelog",
+        "launch",
+        "screenshots",
+        "üb",
+    ] {
         assert_eq!(
             loaded.database.search_tasks(board_id, query).unwrap(),
             vec![2]
@@ -2808,6 +2815,7 @@ fn note_search_fuses_content_and_fuzzy_title_matches() {
     let prefix = note("Release notes", "");
     let exact = note("release", "");
     let chinese = note("會議紀錄", "討論 🚀 上線時程");
+    let accented = note("Plan", "Über alles");
     let search = |database: &Database, query: &str| {
         database
             .search_notes(query, SearchOptions::default())
@@ -2820,6 +2828,7 @@ fn note_search_fuses_content_and_fuzzy_title_matches() {
     assert_eq!(search(&database, "上線時程"), vec![chinese]);
     assert_eq!(search(&database, "🚀"), vec![chinese]);
     assert_eq!(search(&database, "ch"), vec![body]);
+    assert_eq!(search(&database, "üb"), vec![accented]);
     assert!(search(&database, "  ").is_empty());
     assert!(search(&database, "missing-xyz").is_empty());
 

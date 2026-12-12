@@ -1,4 +1,5 @@
 use nucleo_matcher::{
+    chars,
     pattern::{Atom, AtomKind, CaseMatching, Normalization},
     Config, Matcher, Utf32Str,
 };
@@ -32,8 +33,23 @@ impl SearchOptions {
     }
 }
 
+/// Whether `text` contains a query already lowercased with `to_lowercase`,
+/// ignoring case beyond ASCII.
+pub fn contains_folded(text: &str, lowercase_query: &str) -> bool {
+    text.to_lowercase().contains(lowercase_query)
+}
+
+/// Groups titles equal to or starting with the query, compared as Nucleo
+/// compares them: simple case folding, and with an ASCII-only-normalizable
+/// query (`Normalization::Smart`), titles without their diacritics.
 pub fn title_priority(title: &str, lowercase_query: &str) -> u8 {
-    let title = title.to_lowercase();
+    let query: String = lowercase_query.chars().map(chars::to_lower_case).collect();
+    let normalize = query.chars().all(|c| chars::normalize(c) == c);
+    let title: String = title
+        .chars()
+        .map(|c| chars::to_lower_case(if normalize { chars::normalize(c) } else { c }))
+        .collect();
+    let lowercase_query = query.as_str();
     if title == lowercase_query {
         2
     } else if title.starts_with(lowercase_query) {
@@ -262,6 +278,15 @@ mod tests {
             search.push(id, title);
         }
         assert_eq!(search.finish(), vec![(1, 2), (2, 2)]);
+    }
+
+    #[test]
+    fn title_groups_fold_case_and_accents_like_the_fuzzy_matcher() {
+        assert_eq!(title_priority("Résumé", "resume"), 2);
+        assert_eq!(title_priority("ÜBERSICHT", "über"), 1);
+        assert_eq!(title_priority("Ubersicht", "über"), 0);
+        assert_eq!(title_priority("會議紀錄", "會議"), 1);
+        assert_eq!(title_priority("Plan", "résumé"), 0);
     }
 
     #[test]

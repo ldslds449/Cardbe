@@ -42,7 +42,7 @@ impl Database {
         query: &str,
         options: crate::search::SearchOptions,
     ) -> StorageResult<Vec<i64>> {
-        use crate::search::{fuse, title_priority, FuzzySearch};
+        use crate::search::{contains_folded, fuse, title_priority, FuzzySearch};
         let query = query.trim();
         if !options.valid() {
             return Err(DomainError::InvalidArgument.into());
@@ -51,30 +51,43 @@ impl Database {
             return Ok(Vec::new());
         }
         let lowercase_query = query.to_lowercase();
-        let limit = i64::try_from(options.candidate_limit)?;
-        let (sql, pattern) = if query.chars().count() < 3 {
-            (
-                "SELECT id,title FROM notes
-                 WHERE instr(lower(title || ' ' || content),lower(?1))>0 ORDER BY id LIMIT ?2",
-                query.to_owned(),
-            )
+        let fts = if query.chars().count() < 3 {
+            // SQLite's lower() folds only ASCII, so match non-ASCII case here.
+            let mut statement = self
+                .connection
+                .prepare("SELECT id,title,content FROM notes ORDER BY id")?;
+            let mut rows = statement.query([])?;
+            let mut found = Vec::new();
+            while found.len() < options.candidate_limit {
+                let Some(row) = rows.next()? else {
+                    break;
+                };
+                let title = row.get::<_, String>(1)?;
+                let text = format!("{title} {}", row.get::<_, String>(2)?);
+                if contains_folded(&text, &lowercase_query) {
+                    found.push((
+                        row.get::<_, i64>(0)?,
+                        title_priority(&title, &lowercase_query),
+                    ));
+                }
+            }
+            found
         } else {
-            (
-                "SELECT n.id,n.title FROM cardbe_note_fts JOIN notes n ON n.id=cardbe_note_fts.rowid
-                 WHERE cardbe_note_fts MATCH ?1 ORDER BY bm25(cardbe_note_fts),n.id LIMIT ?2",
-                format!("\"{}\"", query.replace('"', "\"\"")),
-            )
+            let limit = i64::try_from(options.candidate_limit)?;
+            let pattern = format!("\"{}\"", query.replace('"', "\"\""));
+            self.connection
+                .prepare(
+                    "SELECT n.id,n.title FROM cardbe_note_fts JOIN notes n ON n.id=cardbe_note_fts.rowid
+                     WHERE cardbe_note_fts MATCH ?1 ORDER BY bm25(cardbe_note_fts),n.id LIMIT ?2",
+                )?
+                .query_map(params![pattern, limit], |row| {
+                    Ok((
+                        row.get::<_, i64>(0)?,
+                        title_priority(&row.get::<_, String>(1)?, &lowercase_query),
+                    ))
+                })?
+                .collect::<Result<Vec<_>, _>>()?
         };
-        let fts = self
-            .connection
-            .prepare(sql)?
-            .query_map(params![pattern, limit], |row| {
-                Ok((
-                    row.get::<_, i64>(0)?,
-                    title_priority(&row.get::<_, String>(1)?, &lowercase_query),
-                ))
-            })?
-            .collect::<Result<Vec<_>, _>>()?;
         let mut statement = self.connection.prepare("SELECT id,title FROM notes")?;
         let mut rows = statement.query([])?;
         let mut fuzzy = FuzzySearch::new(query, options.candidate_limit);
