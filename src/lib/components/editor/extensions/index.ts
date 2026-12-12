@@ -23,6 +23,11 @@ import {
   RawHtmlBlock,
   RawHtmlInline,
 } from "./raw-markdown";
+import {
+  lineStart,
+  markdownDestination,
+  markdownTitle,
+} from "./markdown-syntax";
 import CheckIcon from "@lucide/svelte/icons/check";
 import { mount, unmount } from "svelte";
 import { m } from "#lib/paraglide/messages.js";
@@ -93,6 +98,43 @@ const StyledTaskItem = TaskItem.extend({
   },
 });
 
+// Tiptap writes link destinations and titles as they are, so a space,
+// unbalanced parenthesis or quote breaks the link when it is parsed again.
+const MarkdownLink = Link.extend({
+  renderMarkdown: (node, helpers) => {
+    const text = helpers.renderChildren(node);
+    const href = markdownDestination(String(node.attrs?.href ?? ""));
+    const title = node.attrs?.title
+      ? ` ${markdownTitle(node.attrs.title)}`
+      : "";
+    return `[${text}](${href}${title})`;
+  },
+});
+
+const taskListTokenizer = TaskList.config.markdownTokenizer!;
+const LineStartTaskList = TaskList.extend({
+  markdownTokenizer: {
+    ...taskListTokenizer,
+    start: lineStart(/[ \t]*[-+*][ \t]+\[[ xX]\][ \t]+/),
+  },
+});
+
+// Tiptap always fences code with three backticks, which a line of three
+// backticks in the code would close early.
+const renderFencedCode: NonNullable<NodeConfig["renderMarkdown"]> = (
+  node,
+  helpers,
+) => {
+  const language = String(node.attrs?.language ?? "");
+  const code = node.content ? helpers.renderChildren(node.content) : "";
+  const longest = (code.match(/`+/g) ?? []).reduce(
+    (max, run) => Math.max(max, run.length),
+    2,
+  );
+  const fence = "`".repeat(longest + 1);
+  return `${fence}${language}\n${code}\n${fence}`;
+};
+
 // GFM table cells hold one line of inline content; block content would be
 // flattened into raw `<br>` HTML that the Markdown preview strips.
 const InlineTableCell = TableCell.extend({ content: "paragraph" });
@@ -102,7 +144,7 @@ const InlineTableHeader = TableHeader.extend({ content: "paragraph" });
 // would otherwise be parsed into a bare image at block level, which an inline
 // image cannot occupy; keep it inside its paragraph.
 const IMAGE_PARAGRAPH =
-  /^ {0,3}!\[(?:\\.|[^\]\\\n])*\]\((?:[^()\s]|\([^()\s]*\))*(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\)[ \t]*(?:\n[ \t]*(?:\n|$)|$)/;
+  /^ {0,3}!\[(?:\\.|[^\]\\\n])*\]\((?:<(?:\\.|[^\n<>\\])*>|(?:[^()\s]|\([^()\s]*\))*)(?:\s+(?:"[^"\n]*"|'[^'\n]*'))?\)[ \t]*(?:\n[ \t]*(?:\n|$)|$)/;
 
 const ImageParagraph = Extension.create({
   name: "imageParagraph",
@@ -255,7 +297,9 @@ export function createEditorExtensions(
                   markdownTokenizer: COMMONMARK_ORDERED_LIST,
                   parseMarkdown: parseCommonMarkOrderedList,
                 })
-              : extension,
+              : extension.name === "codeBlock"
+                ? extension.extend({ renderMarkdown: renderFencedCode })
+                : extension,
         );
       },
     }).configure({
@@ -276,12 +320,12 @@ export function createEditorExtensions(
     TableRow,
     InlineTableCell,
     InlineTableHeader,
-    TaskList,
+    LineStartTaskList,
     StyledTaskItem.configure({
       nested: true,
       HTMLAttributes: { "data-type": "taskItem" },
     }),
-    withMathMarks(Link).configure({
+    withMathMarks(MarkdownLink).configure({
       autolink: true,
       linkOnPaste: true,
       markdownLinks: true,

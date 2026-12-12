@@ -33,15 +33,92 @@ function escapeLineStarts(text: string, atLineStart: boolean): string {
     .join("\n");
 }
 
+// GFM turns bare URLs into links and takes every character up to a space,
+// backslashes included, before trimming trailing punctuation; escapes written
+// there would become part of the address. Marked's rule finds them, and the
+// whole run is written verbatim. A `>` is left out: it is written as `&gt;`,
+// which Marked trims from a URL.
+const BARE_URL =
+  /(?:(?:[hH][tT][tT][pP][sS]?|[fF][tT][pP]):\/\/|www\.)(?:[a-zA-Z0-9-]+\.?)+[^\s<>]*/g;
+
+type Verbatim = { marker: string; values: string[] };
+
+function verbatim(text: string, kept: Verbatim) {
+  const placeholder = `${kept.marker}${kept.values.length}\uE002`;
+  kept.values.push(text);
+  return placeholder;
+}
+
+function escapeText(text: string, kept: Verbatim, linked: boolean): string {
+  const escapeDollars = (part: string) =>
+    part.replaceAll("$", `${ESCAPE_MARK}$`);
+  // Link text is never autolinked again.
+  if (linked) {
+    return escapeDollars(text);
+  }
+  let result = "";
+  let index = 0;
+  for (const match of text.matchAll(BARE_URL)) {
+    result +=
+      escapeDollars(text.slice(index, match.index)) + verbatim(match[0], kept);
+    index = match.index + match[0].length;
+  }
+  return result + escapeDollars(text.slice(index));
+}
+
+// A heading's closing sequence (`## a #`) is dropped when it is parsed, so a
+// trailing run of `#` in the text is escaped.
+function escapeHeadingEnd(node: JSONContent): JSONContent {
+  const last = node.content?.at(-1);
+  if (last?.type !== "text" || !last.text || last.marks?.length) {
+    return node;
+  }
+  const text = last.text.replace(/(^|[ \t])(#+[ \t]*)$/, `$1${ESCAPE_MARK}$2`);
+  return {
+    ...node,
+    content: [...node.content!.slice(0, -1), { ...last, text }],
+  };
+}
+
+// Tiptap writes an empty list item as `- ` with a trailing space, which Marked
+// then reads as paragraph text; a bare marker stays an empty item. Lines in
+// fenced code are left alone.
+function trimEmptyListItems(markdown: string) {
+  let fence: RegExp | undefined;
+  return markdown
+    .split("\n")
+    .map((line) => {
+      const opener =
+        /^[ \t]*(?:(?:[-+*]|\d{1,9}[.)]|>)[ \t]+)*(`{3,}|~{3,})/.exec(line);
+      if (fence) {
+        if (fence.test(line)) {
+          fence = undefined;
+        }
+        return line;
+      }
+      if (opener) {
+        const [, run] = opener;
+        fence = new RegExp(
+          `^[ \\t]*${run[0] === "`" ? "`" : "~"}{${run.length},}[ \\t]*$`,
+        );
+        return line;
+      }
+      return line.replace(
+        /^([ \t]*(?:>[ \t]?)*[ \t]*(?:[-+*]|\d{1,9}[.)]))[ \t]+$/,
+        "$1",
+      );
+    })
+    .join("\n");
+}
+
 function markParagraphs(
   node: JSONContent,
   editor: Editor,
-  formulas: { marker: string; values: string[] },
+  formulas: Verbatim,
 ): JSONContent {
   if (node.type === "inlineMath") {
-    const placeholder = `${formulas.marker}${formulas.values.length}\uE002`;
-    formulas.values.push(editor.markdown!.serialize(node));
-    return { type: "text", text: placeholder, marks: node.marks };
+    const text = verbatim(editor.markdown!.serialize(node), formulas);
+    return { type: "text", text, marks: node.marks };
   }
   if (node.type === "codeBlock") {
     return node;
@@ -51,7 +128,22 @@ function markParagraphs(
     node.text &&
     !node.marks?.some((mark) => mark.type === "code")
   ) {
-    return { ...node, text: node.text.replaceAll("$", `${ESCAPE_MARK}$`) };
+    return {
+      ...node,
+      text: escapeText(
+        node.text,
+        formulas,
+        node.marks?.some((mark) => mark.type === "link") ?? false,
+      ),
+    };
+  }
+  if (node.type === "heading" && node.content) {
+    return escapeHeadingEnd({
+      ...node,
+      content: node.content.map((child) =>
+        markParagraphs(child, editor, formulas),
+      ),
+    });
   }
   if (node.type !== "paragraph" || !node.content) {
     return node.content
@@ -92,6 +184,7 @@ function markParagraphs(
 }
 
 // shortcut: Tiptap 3.32 skips atom mark spans; serialize formulas as marked text until fixed upstream.
+// Bare URLs use the same placeholders to stay verbatim.
 function markFormulas(
   node: JSONContent,
   editor: Editor,
@@ -103,7 +196,7 @@ function markFormulas(
     marker += "\uE001";
   }
   const formulas = { marker, values: [] as string[] };
-  return render(markParagraphs(node, editor, formulas))
+  return trimEmptyListItems(render(markParagraphs(node, editor, formulas)))
     .replaceAll(ESCAPE_MARK, "\\")
     .replace(
       new RegExp(`${marker}(\\d+)\uE002`, "g"),

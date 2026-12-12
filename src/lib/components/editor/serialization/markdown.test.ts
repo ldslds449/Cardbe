@@ -6,7 +6,7 @@ import path from "node:path";
 import { createServer as createNetServer } from "node:net";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vite-plus/test";
-import { Editor } from "@tiptap/core";
+import { Editor, type JSONContent } from "@tiptap/core";
 import type { Transaction } from "@tiptap/pm/state";
 
 import { createEditorExtensions } from "../extensions";
@@ -427,6 +427,147 @@ describe("Markdown editor serialization", () => {
       content: [{ type: "text", text: "Edited" }],
     });
     expect(serializeMarkdown(editor).trim()).toBe(`${source}\n\nEdited`);
+  });
+
+  const text = (value: string, marks?: JSONContent["marks"]): JSONContent =>
+    marks
+      ? { type: "text", text: value, marks }
+      : { type: "text", text: value };
+  const paragraph = (...content: JSONContent[]): JSONContent => ({
+    type: "paragraph",
+    content,
+  });
+  const link = (href: string, title: string | null = null) => [
+    { type: "link", attrs: { href, title } },
+  ];
+  const listItem = (...content: JSONContent[]): JSONContent => ({
+    type: "listItem",
+    content,
+  });
+
+  it.each<[string, JSONContent[], string]>([
+    [
+      "a link destination with spaces",
+      [paragraph(text("file", link("file:///C:/My Docs/a.pdf")))],
+      "[file](<file:///C:/My Docs/a.pdf>)",
+    ],
+    [
+      "a link destination with an unbalanced parenthesis",
+      [paragraph(text("x", link("https://example.com/a)b")))],
+      "[x](<https://example.com/a)b>)",
+    ],
+    [
+      "a link title with quotes",
+      [paragraph(text("x", link("https://example.com", 'say "hi"')))],
+      '[x](https://example.com "say \\"hi\\"")',
+    ],
+    [
+      "an image with a bracket in its alt and a space in its source",
+      [paragraph({ type: "image", attrs: { src: "a b.png", alt: "x]y" } })],
+      "![x\\]y](<a b.png>)",
+    ],
+    [
+      "inline code that starts like a task item",
+      [paragraph(text("- [ ] t", [{ type: "code" }]))],
+      "`- [ ] t`",
+    ],
+    [
+      "inline code that starts like a footnote",
+      [paragraph(text("[^1]: note", [{ type: "code" }]))],
+      "`[^1]: note`",
+    ],
+    [
+      "inline code that starts like a formula block",
+      [paragraph(text("$$x", [{ type: "code" }]))],
+      "`$$x`",
+    ],
+    [
+      "a heading ending in #",
+      [
+        {
+          type: "heading",
+          attrs: { level: 2 },
+          content: [text("Issue #")],
+        },
+      ],
+      "## Issue \\#",
+    ],
+    [
+      "a code block containing a fence",
+      [{ type: "codeBlock", content: [text("a\n```\nb")] }],
+      "````\na\n```\nb\n````",
+    ],
+    [
+      "an empty first bullet item",
+      [
+        {
+          type: "bulletList",
+          content: [listItem(paragraph()), listItem(paragraph(text("x")))],
+        },
+      ],
+      "-\n- x",
+    ],
+    [
+      "an empty first ordered item",
+      [
+        {
+          type: "orderedList",
+          content: [listItem(paragraph()), listItem(paragraph(text("x")))],
+        },
+      ],
+      "1.\n2. x",
+    ],
+  ])("round-trips %s", (_, content, expected) => {
+    const editor = new Editor({
+      element: null,
+      extensions: createEditorExtensions(),
+      content: { type: "doc", content },
+    });
+    editors.push(editor);
+    const markdown = serializeMarkdown(editor);
+    expect(markdown).toBe(expected);
+    const reloaded = new Editor({
+      element: null,
+      extensions: createEditorExtensions(),
+      content: markdown,
+      contentType: "markdown",
+    });
+    editors.push(reloaded);
+    expect(reloaded.getJSON()).toEqual(editor.getJSON());
+    expect(serializeMarkdown(reloaded)).toBe(markdown);
+  });
+
+  it.each([
+    "See https://example.com/a_b_c?x=1&y=*2* now.",
+    "www.example.com/snake_case_path",
+  ])("keeps the address of a bare URL in %s", (value) => {
+    const editor = new Editor({
+      element: null,
+      extensions: createEditorExtensions(),
+      content: { type: "doc", content: [paragraph(text(value))] },
+    });
+    editors.push(editor);
+    const markdown = serializeMarkdown(editor);
+    // GFM links the URL when it is parsed again; its text stays the same.
+    expect(markdown).toBe(value);
+    const reloaded = new Editor({
+      element: null,
+      extensions: createEditorExtensions(),
+      content: markdown,
+      contentType: "markdown",
+    });
+    editors.push(reloaded);
+    expect(reloaded.getText()).toBe(value);
+    const hrefs: string[] = [];
+    reloaded.state.doc.descendants((node) => {
+      for (const mark of node.marks) {
+        if (mark.type.name === "link") {
+          hrefs.push(String(mark.attrs.href));
+        }
+      }
+    });
+    expect(hrefs.every((href) => !href.includes("\\"))).toBe(true);
+    expect(hrefs.length).toBeGreaterThan(0);
   });
 
   it("keeps ordinary text containing block characters unescaped", () => {

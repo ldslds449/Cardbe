@@ -7,6 +7,7 @@ import {
 import { InlineMath, BlockMath } from "@tiptap/extension-mathematics";
 import { mount, unmount } from "svelte";
 import MathNodeView from "../math-node-view.svelte";
+import { lineStart } from "./markdown-syntax";
 import { Plugin, PluginKey } from "@tiptap/pm/state";
 
 export const mathPasteKey = new PluginKey("display-math-paste");
@@ -267,10 +268,7 @@ export const MathBlock = BlockMath.extend({
   markdownTokenizer: {
     name: "blockMath",
     level: "block",
-    start: (source) => {
-      const match = /(?:^|\n) {0,3}\${2,}(?!\$)/.exec(source);
-      return match ? match.index + (match[0].startsWith("\n") ? 1 : 0) : -1;
-    },
+    start: lineStart(/ {0,3}\${2,}(?!\$)/),
     tokenize(source) {
       const match =
         /^ {0,3}(\${2,})[^\S\n]*\n([\s\S]*?)\n {0,3}\1\$*[^\S\n]*(?:\n|$)/.exec(

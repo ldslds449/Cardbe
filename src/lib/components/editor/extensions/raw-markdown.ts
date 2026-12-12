@@ -1,4 +1,5 @@
 import { Node } from "@tiptap/core";
+import { lineStart } from "./markdown-syntax";
 
 // Syntax the editor cannot edit but the Markdown preview understands (raw
 // HTML, footnotes) is kept as uneditable atoms that serialize verbatim, so
@@ -140,10 +141,7 @@ export const FootnoteDefinition = Node.create({
   markdownTokenizer: {
     name: "footnoteDefinition",
     level: "block",
-    start: (source) => {
-      const match = /(?:^|\n)\[\^[^\]\s]+\]:/.exec(source);
-      return match ? match.index + (match[0].startsWith("\n") ? 1 : 0) : -1;
-    },
+    start: lineStart(/\[\^[^\]\s]+\]:/),
     tokenize(source) {
       const match = FOOTNOTE_DEFINITION.exec(source);
       return match
