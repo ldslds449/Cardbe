@@ -116,8 +116,11 @@ impl Database {
         if self.board_role(board_id)? != crate::models::BoardRole::Owner {
             return Err(DomainError::BoardLinkUnavailable.into());
         }
+        // Only the public half of a throwaway key is published; it is random
+        // without exposing secret key material.
         let reference: String = iroh::SecretKey::generate()
-            .to_bytes()
+            .public()
+            .as_bytes()
             .iter()
             .map(|b| format!("{b:02x}"))
             .collect();
