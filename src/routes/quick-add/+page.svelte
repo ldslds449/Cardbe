@@ -218,6 +218,14 @@
     };
     const handle_keydown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
+        // Escape in an open list closes only that list.
+        if (
+          event.defaultPrevented ||
+          (event.target instanceof Element &&
+            event.target.closest("[data-slot='select-content']"))
+        ) {
+          return;
+        }
         event.preventDefault();
         void close_quick_window();
         return;
