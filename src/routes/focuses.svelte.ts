@@ -12,12 +12,15 @@ export class FocusStore {
   views = $state<Focus[]>([]);
   loaded = $state(false);
   private saving: Promise<void> = Promise.resolve();
+  // The views the backend last accepted, restored when a save fails.
+  private persisted: Focus[] = [];
 
   async load(): Promise<void> {
     try {
       const views = await invoke<Focus[] | null>("get_focuses");
       // Null before any view was saved.
       this.views = views ?? [];
+      this.persisted = this.views;
     } catch (error) {
       toast.error(translateCommandError(error));
     } finally {
@@ -43,15 +46,12 @@ export class FocusStore {
         : previous.map((candidate, i) =>
             i === index ? clone_focus(view) : candidate,
           );
-    return this.replace(next, previous);
+    return this.replace(next);
   }
 
   remove(id: string): Promise<boolean> {
     const previous = this.views;
-    return this.replace(
-      previous.filter((view) => view.id !== id),
-      previous,
-    );
+    return this.replace(previous.filter((view) => view.id !== id));
   }
 
   /** Moves a view to `index` in the list. */
@@ -63,22 +63,27 @@ export class FocusStore {
     }
     const next = previous.filter((candidate) => candidate !== view);
     next.splice(Math.max(0, Math.min(index, next.length)), 0, view);
-    return this.replace(next, previous);
+    return this.replace(next);
   }
 
-  private replace(next: Focus[], previous: Focus[]): Promise<boolean> {
+  private replace(next: Focus[]): Promise<boolean> {
     this.views = next;
-    return this.persist(next, previous);
+    return this.persist(next);
   }
 
   // Saves run in order so a slow earlier save cannot overwrite a later one.
-  private persist(next: Focus[], previous: Focus[]): Promise<boolean> {
+  private persist(next: Focus[]): Promise<boolean> {
     const result = this.saving.then(() =>
       invoke("set_focuses", { views: $state.snapshot(next) }).then(
-        () => true,
+        () => {
+          this.persisted = next;
+          return true;
+        },
         (error) => {
+          // An earlier change in this chain may also have failed, so return
+          // to what was last saved rather than to the state before this one.
           if (this.views === next) {
-            this.views = previous;
+            this.views = this.persisted;
           }
           toast.error(translateCommandError(error));
           return false;
