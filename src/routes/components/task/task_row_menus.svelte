@@ -81,6 +81,9 @@
   function pick_context_item(event: MouseEvent) {
     context_item = find_item(event.target);
     if (!context_item) {
+      // Stopping propagation also skips the document-level handler that hides
+      // the WebView's native menu, so suppress it here as well.
+      event.preventDefault();
       event.stopPropagation();
     }
   }
