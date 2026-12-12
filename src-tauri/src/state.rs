@@ -403,7 +403,7 @@ fn update_locked_with_events<R, E: From<String>>(
         .map_err(|error| error.to_string())?;
 
     let previous = std::mem::replace(&mut guard.stored, candidate);
-    refresh_active_board_summary(guard)?;
+    refresh_active_board_summary(guard);
     if board_changed {
         guard.record_board_undo(previous, stats.event_op);
     }
@@ -430,18 +430,23 @@ impl AppData {
     }
 }
 
-fn refresh_active_board_summary(guard: &mut AppData) -> Result<(), String> {
-    let (revision, status) = guard
-        .database
-        .board_sync_state(guard.active_board_id)
-        .map_err(|e| e.to_string())?;
+/// Runs after the change is committed, so a failure must not report the change
+/// as failed (a retry would apply it twice) or skip its Undo entry; the
+/// summary is only stale until the next refresh.
+fn refresh_active_board_summary(guard: &mut AppData) {
+    let sync_state = guard.database.board_sync_state(guard.active_board_id);
+    if let Err(error) = &sync_state {
+        log::warn!(target: "storage", "Could not refresh the board summary: {error}");
+    }
     if let Some(board) = guard
         .boards
         .iter_mut()
         .find(|board| board.id == guard.active_board_id)
     {
-        board.sync_revision = revision;
-        board.sync_status = status;
+        if let Ok((revision, status)) = sync_state {
+            board.sync_revision = revision;
+            board.sync_status = status;
+        }
         board.task_count = guard
             .stored
             .columns
@@ -449,7 +454,6 @@ fn refresh_active_board_summary(guard: &mut AppData) -> Result<(), String> {
             .map(|column| column.tasks.len() as i64)
             .sum();
     }
-    Ok(())
 }
 
 // Backend enforcement matters: a client must not bypass the disabled UI by
@@ -566,7 +570,7 @@ fn restore_locked(
 }
 
 fn finish_restore(guard: &mut AppData) -> Result<(), DomainError> {
-    refresh_active_board_summary(guard)?;
+    refresh_active_board_summary(guard);
     guard.refresh_labels();
     Ok(())
 }
