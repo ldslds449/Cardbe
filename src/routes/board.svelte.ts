@@ -629,7 +629,7 @@ export class BoardStore extends TaskBoardStore {
       await this.get_boards();
       this.board_generation++;
       this.column_fetch_finish = false;
-      this.archives_loaded = false;
+      this.reset_archives();
       this.get_columns();
       this.update_labels();
       this.get_task_templates();
@@ -690,7 +690,7 @@ export class BoardStore extends TaskBoardStore {
       this.active_board_id = created.id;
       this.board_generation++;
       this.column_fetch_finish = false;
-      this.archives_loaded = false;
+      this.reset_archives();
       this.get_columns();
       this.update_labels();
       this.get_task_templates();

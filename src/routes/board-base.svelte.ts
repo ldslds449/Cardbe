@@ -411,6 +411,17 @@ export abstract class BoardStoreBase {
     }, 160);
   }
 
+  /**
+   * Forgets loaded archives after the board changes. A request still in
+   * flight belongs to the old generation and never clears its own state.
+   */
+  protected reset_archives() {
+    this.archives = [];
+    this.archives_loaded = false;
+    this.archives_loading = false;
+    this.archives_request = undefined;
+  }
+
   get_archives() {
     if (this.archives_request) {
       return this.archives_request;
@@ -484,6 +495,15 @@ export abstract class BoardStoreBase {
       return Promise.resolve();
     }
     return this.get_archives();
+  }
+
+  /**
+   * Reloads what a write outside this window (MCP, plugins, quick add) can
+   * change on the open board, including archived tasks once they are shown.
+   */
+  reload_after_external_change() {
+    this.get_columns();
+    this.refresh_archives_if_loaded();
   }
 
   protected refresh_archives_if_loaded() {
@@ -692,10 +712,7 @@ export abstract class BoardStoreBase {
       this.column_fetch_finish = false;
       this.column_fetch_error = false;
       this.active_board_id = id;
-      this.archives = [];
-      this.archives_loaded = false;
-      this.archives_loading = false;
-      this.archives_request = undefined;
+      this.reset_archives();
       this.templates = [];
       this.labels = [];
       this.can_undo = false;

@@ -616,22 +616,24 @@
     }
   });
 
-  async function switch_board(id: number) {
+  async function switch_board(id: number): Promise<boolean> {
     if (id === board.active_board_id) {
-      return;
+      return true;
     }
     if (!(await confirmUnsavedChanges())) {
-      return;
+      return false;
     }
     try {
       await share_sync.flush_active_board();
       if (await board.switch_board(id)) {
         reset_board_scoped_ui();
+        return true;
       }
     } catch (error) {
       logger.error("board.switch_share_sync.failed", error);
       toast.error(translateCommandError(error));
     }
+    return false;
   }
 
   async function delete_board(id: number): Promise<boolean> {
@@ -1046,7 +1048,7 @@
         }
         const changed_board_id = event.payload.boardId!;
         if (changed_board_id === board.active_board_id) {
-          board.get_columns();
+          board.reload_after_external_change();
           return;
         }
         void invoke<ColumnSerialized[]>("get_board_columns", {
@@ -1070,7 +1072,8 @@
         if (!Number.isInteger(boardId) || !Number.isInteger(taskId)) {
           return;
         }
-        if (!(await board.switch_board(boardId!))) {
+        // Leaving the board confirms unsaved edits and flushes its shares.
+        if (!(await switch_board(boardId!))) {
           return;
         }
         const task = await board.get_expired_task_detail(`task_${taskId}`);
