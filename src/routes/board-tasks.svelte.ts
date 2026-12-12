@@ -1072,6 +1072,8 @@ export abstract class TaskBoardStore extends IrohBoardStore {
   // ============ Column Operations ============
 
   add_column(name: string) {
+    // The backend stores the trimmed name.
+    name = name.trim();
     const board = this;
     const expectedBoardId = this.active_board_id;
     const generation = this.board_generation;
@@ -1150,6 +1152,8 @@ export abstract class TaskBoardStore extends IrohBoardStore {
   }
 
   update_column(column_id: string, name: string, sort_rules?: SortRule[]) {
+    // The backend stores the trimmed name.
+    name = name.trim();
     const board = this;
     const expectedBoardId = this.active_board_id;
     const generation = this.board_generation;

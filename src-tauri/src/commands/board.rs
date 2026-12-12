@@ -119,7 +119,8 @@ pub fn add_column(
     expected_board_id: i64,
 ) -> Result<i64, CommandError> {
     update_stored_for_board(&state, expected_board_id, |data| {
-        crate::board_mutations::add_column(data, name, color)
+        // The same validation as MCP and plugin column writes.
+        crate::operations::columns::create_column(data, name.trim().to_owned(), color)
     })
     .map_err(CommandError::from)
 }
@@ -133,7 +134,13 @@ pub fn update_column(
     sort_rules: Vec<SortRule>,
     expected_board_id: i64,
 ) -> Result<(), CommandError> {
+    let name = name.trim().to_owned();
     update_stored_for_board(&state, expected_board_id, |data| {
+        // An older blank name may stay while only the sort changes.
+        let current = &data.columns[column_index(data, column_id)?].name;
+        if !crate::operations::columns::valid_column(&name, &color) && name != current.trim() {
+            return Err(crate::errors::DomainError::InvalidArgument);
+        }
         crate::board_mutations::update_column(data, column_id, name, color, sort_rules)
     })
     .map_err(CommandError::from)
