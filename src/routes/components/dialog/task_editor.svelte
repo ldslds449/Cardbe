@@ -155,6 +155,8 @@
   let split_editor_pane = $state<HTMLDivElement | null>(null);
   let split_preview_viewport = $state<HTMLDivElement | null>(null);
   let split_preview_height = $state(0);
+  // Width changes rewrap both panes even when the preview height stays.
+  let split_preview_width = $state(0);
   const split_scroll = new SplitScrollSync(
     () => split_editor_pane,
     () => split_preview_viewport,
@@ -169,6 +171,7 @@
   $effect(() => {
     void live_preview;
     void split_preview_height;
+    void split_preview_width;
     void split_preview_viewport;
     split_scroll.invalidate();
     void tick().then(() => split_scroll.sync());
@@ -664,6 +667,7 @@
             <div
               class="px-3 py-4 sm:px-6"
               bind:clientHeight={split_preview_height}
+              bind:clientWidth={split_preview_width}
             >
               {#if live_preview.trim()}
                 {#each live_preview_sections as section, index (index)}
