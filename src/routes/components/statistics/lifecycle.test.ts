@@ -68,6 +68,20 @@ describe("task lifecycle", () => {
     expect(result.unknown_created).toBe(1);
   });
 
+  it("orders tasks of the same age by their numeric ID", () => {
+    const created_time = ago(3);
+    const columns = [
+      column(
+        ["task_10", "task_9", "task_100"].map((id) =>
+          task(id, { created_time }),
+        ),
+      ),
+    ];
+    expect(
+      task_lifecycle([], columns, 30, now).aging.map((item) => item.task.id),
+    ).toEqual(["task_9", "task_10", "task_100"]);
+  });
+
   it("orders aging tasks and counts overdue ones without creation times", () => {
     const columns = [
       column([

@@ -128,7 +128,12 @@ export function task_lifecycle(
       age: end - task.created_time!.getTime(),
       overdue: overdue_time(task),
     }))
-    .sort((a, b) => b.age - a.age || Number(a.task.id) - Number(b.task.id));
+    // IDs such as `task_42` order numerically, so equal ages stay stable.
+    .sort(
+      (a, b) =>
+        b.age - a.age ||
+        a.task.id.localeCompare(b.task.id, "en", { numeric: true }),
+    );
 
   // A task with several labels counts once under each of them.
   const labels = new Map<string, LabelLifecycle & { times: number[] }>();
