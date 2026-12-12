@@ -111,7 +111,7 @@
   "task_repeat_days_label": "天",
   "task_repeat_weeks_label": "週",
   "task_repeat_months_label": "月",
-  "task_repeat_description": "封存此任務時會建立下一次任務。",
+  "task_repeat_description": "完成或封存此任務時會建立下一次任務，只會建立一次。",
   "task_priority": "優先度",
   "task_priority_none": "未設定",
   "task_priority_low": "低",

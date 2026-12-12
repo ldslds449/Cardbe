@@ -117,7 +117,7 @@
   "task_repeat_days_label": "day(s)",
   "task_repeat_weeks_label": "week(s)",
   "task_repeat_months_label": "month(s)",
-  "task_repeat_description": "Archiving this task creates the next occurrence.",
+  "task_repeat_description": "Completing or archiving this task creates the next occurrence, once.",
   "task_priority": "Priority",
   "task_priority_none": "No priority",
   "task_priority_low": "Low",

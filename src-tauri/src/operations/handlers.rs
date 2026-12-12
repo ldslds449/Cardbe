@@ -825,7 +825,7 @@ pub struct TaskInput {
 pub struct ArchiveTask;
 impl Operation for ArchiveTask {
     const NAME: &'static str = "task.archive";
-    const DESCRIPTION: &'static str = "Archive an active task; task.restore brings it back. A recurring task is replaced by its next occurrence.";
+    const DESCRIPTION: &'static str = "Archive an active task; task.restore brings it back. A recurring task that is not done is replaced by its next occurrence; a done one already left it when completed.";
     const ACCESS: Access = Access::Write;
     type Input = TaskInput;
     type Output = dto::ArchiveResult;

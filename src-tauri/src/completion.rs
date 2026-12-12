@@ -11,15 +11,19 @@ use crate::{
 use std::collections::HashMap;
 
 /// Stamps `completed_at` on tasks that are in the done column and clears it
-/// elsewhere. A recurring task moved into the done column leaves its next
-/// occurrence where it came from, as archiving does. Runs on local writes only,
-/// so received snapshots are never rewritten.
+/// elsewhere. A recurring task that becomes done this way leaves its next
+/// occurrence once: where it came from when moved from an open column,
+/// otherwise in the first open column. Archiving then adds none. Tasks that
+/// already sat in the done column before this write (older data, received
+/// snapshots) are stamped without repeating. Runs on local writes only, so
+/// received snapshots are never rewritten.
 pub fn reconcile(
     before: &StoredData,
     after: &mut StoredData,
     now: u128,
 ) -> Result<(), DomainError> {
     let done = after.done_column_id();
+    let was_done = before.done_column_id();
     let previous: HashMap<i64, (i64, usize)> = before
         .columns
         .iter()
@@ -39,35 +43,39 @@ pub fn reconcile(
                 task.completed_at = None;
             } else if task.completed_at.is_none() {
                 task.completed_at = Some(now);
-                if let Some(&(from, index)) = previous.get(&task.id) {
-                    if from != column.id && task.recurrence.is_some() && task.due_time.is_some() {
-                        continued.push((task.clone(), from, index));
-                    }
+                let origin = previous.get(&task.id).copied();
+                let already_done = origin.is_some_and(|(from, _)| Some(from) == was_done);
+                if !already_done && task.recurrence.is_some() && task.due_time.is_some() {
+                    continued.push((task.clone(), origin));
                 }
             }
         }
     }
-    for (task, from, index) in continued {
+    for (task, origin) in continued {
         let id = after.allocate_task_id()?;
         let Some(mut next) = next_recurring_task(&task, now, id)? else {
             continue;
         };
         next.completed_at = None;
-        // The original column may have been deleted in the same write.
-        let Some(column) = after
-            .columns
-            .iter()
-            .position(|column| column.id == from)
-            .or_else(|| {
-                after
-                    .columns
-                    .iter()
-                    .position(|column| Some(column.id) != done)
-            })
-            .map(|index| &mut after.columns[index])
-        else {
+        // Never in the done column, where it would complete at once. The
+        // original column may also have been deleted in the same write.
+        let original = origin.and_then(|(from, index)| {
+            after
+                .columns
+                .iter()
+                .position(|column| column.id == from && Some(column.id) != done)
+                .map(|column| (column, index))
+        });
+        let Some((column, index)) = original.or_else(|| {
+            after
+                .columns
+                .iter()
+                .position(|column| Some(column.id) != done)
+                .map(|column| (column, usize::MAX))
+        }) else {
             continue;
         };
+        let column = &mut after.columns[column];
         let index = index.min(column.tasks.len());
         column.tasks.insert(index, next);
     }
@@ -263,11 +271,44 @@ mod tests {
         assert_eq!(next.completed_at, None);
         assert!(next.due_time.unwrap() > NOW - DAY / 2);
 
-        // Flagging the column it already sits in does not repeat it.
+        // Flagging the column it sits in completes it; the next occurrence
+        // goes to the first open column, never the done one.
         let mut data = board();
         data.columns[0].tasks[0].recurrence = data_recurrence();
         data.columns[0].tasks[0].due_time = Some(NOW);
         apply(&mut data, |d| set_done_column(d, Some(1)));
+        assert_eq!(data.columns[0].tasks.len(), 2);
+        assert_eq!(data.columns[1].tasks.len(), 1);
+        assert_eq!(data.columns[1].tasks[0].title, "Task 10");
+        assert_eq!(data.columns[1].tasks[0].completed_at, None);
+        // Archiving it later adds no second one.
+        apply(&mut data, |d| archive_task_in(d, 10, NOW).map(|_| ()));
+        assert_eq!(data.columns[1].tasks.len(), 1);
+    }
+
+    #[test]
+    fn recurring_tasks_created_done_continue_in_the_first_open_column() {
+        let mut data = board();
+        let mut created = task(12);
+        created.recurrence = data_recurrence();
+        created.due_time = Some(NOW);
+        apply(&mut data, |d| {
+            d.columns[1].tasks.push(created);
+            Ok(())
+        });
+        assert_eq!(find(&data, 12).1.completed_at, Some(NOW));
+        assert_eq!(data.columns[0].tasks.len(), 3);
+        assert_eq!(data.columns[0].tasks[2].title, "Task 12");
+
+        // A task that already sat unstamped in the done column, as in older
+        // data or a received snapshot, is stamped without repeating.
+        let mut data = board();
+        let mut stale = task(13);
+        stale.recurrence = data_recurrence();
+        stale.due_time = Some(NOW);
+        data.columns[1].tasks.push(stale);
+        apply(&mut data, |d| move_tasks(d, &[10], 1, None));
+        assert_eq!(find(&data, 13).1.completed_at, Some(NOW));
         assert_eq!(data.columns[0].tasks.len(), 2);
     }
 
