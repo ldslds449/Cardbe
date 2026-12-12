@@ -302,6 +302,25 @@ async fn requests_without_a_current_token_or_from_web_origins_are_rejected() {
         assert_eq!(response.status(), 401);
         assert_eq!(response.headers()["www-authenticate"], "Bearer");
     }
+    // The authentication scheme is case-insensitive; the token is not.
+    for (authorization, status) in [
+        (format!("bearer {WRITER}"), 200),
+        (format!("BEARER  {WRITER}"), 200),
+        (format!("Bearer {}", WRITER.to_uppercase()), 401),
+        (format!("Basic {WRITER}"), 401),
+    ] {
+        let response = fixture
+            .http
+            .post(endpoint(port))
+            .header("Authorization", &authorization)
+            .header("Content-Type", "application/json")
+            .header("Accept", "application/json, text/event-stream")
+            .body(body.to_string())
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(response.status(), status, "{authorization}");
+    }
     for origin in ["https://example.com", "http://localhost:1420", "null"] {
         let response = fixture
             .post(port, Some(WRITER), Some(origin), body.clone())

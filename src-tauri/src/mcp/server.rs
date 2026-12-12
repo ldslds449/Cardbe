@@ -128,8 +128,8 @@ async fn authenticate(
         .headers()
         .get(header::AUTHORIZATION)
         .and_then(|value| value.to_str().ok())
-        .and_then(|value| value.strip_prefix("Bearer "))
-        .and_then(|token| shared.identify(token.trim()));
+        .and_then(bearer_token)
+        .and_then(|token| shared.identify(token));
     match identity {
         Some(client_id) => {
             request.extensions_mut().insert(Identity(client_id));
@@ -141,6 +141,12 @@ async fn authenticate(
         )
             .into_response(),
     }
+}
+
+/// The token of a `Bearer` credential; the scheme is case-insensitive.
+fn bearer_token(value: &str) -> Option<&str> {
+    let (scheme, token) = value.trim().split_once(' ')?;
+    scheme.eq_ignore_ascii_case("Bearer").then(|| token.trim())
 }
 
 #[derive(Clone)]
