@@ -37,7 +37,7 @@ function page(daily_plan: boolean) {
   const actions = new Function(
     ...Object.keys(scope),
     transpile(`
-    let load_generation = 0, loaded_snapshot = '', loading = false;
+    let load_generation = 0, loaded_snapshot = '', loading = false, closing = false;
     let view = null, boards = [], items = [], has_more = false, now, error = null;
     const PAGE_SIZE = 100;
     ${source.slice(position.start, position.end)}

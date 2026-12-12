@@ -104,6 +104,8 @@
   let now = $state(new Date());
   let busy_ids = $state(new Set<string>());
   let load_generation = 0;
+  // Set once the view is gone and the window is closing; it is never shown.
+  let closing = false;
   // Unchanged reads keep the rendered list, so writes elsewhere do not
   // re-render it.
   let loaded_snapshot = "";
@@ -148,6 +150,7 @@
         : views?.find((candidate) => candidate.id === view_id);
       if (!found) {
         // The view was deleted, here or by restoring a backup.
+        closing = true;
         void close_floating_window();
         return;
       }
@@ -179,7 +182,7 @@
         error = parseCommandError(caught) ?? { code: "INTERNAL_ERROR" };
       }
     } finally {
-      if (generation === load_generation && loading) {
+      if (generation === load_generation && loading && !closing) {
         loading = false;
         // The window opens hidden and is shown once the first read settles.
         // A hidden window may not paint frames, so this does not wait for one.
