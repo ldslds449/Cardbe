@@ -12,6 +12,7 @@ import {
   task_from_template,
   priority_label,
   recurrence_label,
+  with_checklist_item,
   type TaskSerialized,
 } from "./task.svelte";
 
@@ -85,6 +86,29 @@ describe("task serialization", () => {
     expect(cloned.labels).toEqual(["one", "two"]);
     expect(task.items[0].text).toBe("First");
     expect(cloned.items[0].text).toBe("Changed");
+  });
+
+  it("checks one checklist item in a copy", () => {
+    const first = create_task_item("First");
+    const second = create_task_item("Second");
+    const task = create_task(
+      "task_3",
+      "Task",
+      "",
+      "",
+      undefined,
+      undefined,
+      [],
+      [first, second],
+    );
+
+    const checked = with_checklist_item(task, second.id, true);
+
+    expect(checked.items.map((item) => item.completed)).toEqual([false, true]);
+    expect(task.items.map((item) => item.completed)).toEqual([false, false]);
+    expect(with_checklist_item(checked, "missing", false).items).toEqual(
+      checked.items,
+    );
   });
 
   it("duplicates task content with fresh task and checklist ids", () => {

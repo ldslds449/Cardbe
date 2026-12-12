@@ -17,7 +17,7 @@
     prevent_drag_activation,
   } from "../dnd/activation";
   import { drag_modifiers, drag_plugins } from "../dnd/plugins";
-  import type { Task } from "../../type/task.svelte";
+  import { with_checklist_item, type Task } from "../../type/task.svelte";
   import { done_column } from "../../type/column.svelte";
   import CardColumn from "../task/card_column.svelte";
   import { layout_widths } from "../../layout-widths.svelte";
@@ -554,6 +554,11 @@
                     ...task,
                     pinned: !task.pinned,
                   })}
+                onToggleChecklistItem={(item_id, completed) =>
+                  void board.update_task(
+                    task.id,
+                    with_checklist_item(task, item_id, completed),
+                  )}
                 {read_only}
                 attach={lazy_cards.item(board.task_render_key(task.id))}
               />

@@ -75,6 +75,8 @@
     onDeleteTask: () => void;
     onArchiveTask: () => void;
     onTogglePin?: () => void;
+    /** Checks a checklist item from the card; omit when it is read-only. */
+    onToggleChecklistItem?: (item_id: string, completed: boolean) => void;
     onFloatTask?: () => void;
     onDesktopTask?: () => void;
     onLoadFlowTabs?: () => Promise<FlowTab[] | null>;
@@ -113,6 +115,7 @@
     onDeleteTask = () => {},
     onArchiveTask = () => {},
     onTogglePin,
+    onToggleChecklistItem,
     onFloatTask,
     onDesktopTask,
     onLoadFlowTabs,
@@ -423,6 +426,7 @@
               items={task.items}
               show_items={expand_content || content_open}
               preview_limit={5}
+              onToggleItem={read_only ? undefined : onToggleChecklistItem}
             />
           {/if}
           <!-- Not a Collapsible: it measures each card on mount, with no animation to size. -->

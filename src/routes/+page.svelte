@@ -31,6 +31,7 @@
     clone_task,
     task_from_template,
     get_task_id,
+    with_checklist_item,
     type Task,
     type TaskTemplate,
   } from "./type/task.svelte";
@@ -511,6 +512,23 @@
       view_task = task;
     }
     task_dialog_mode = "view";
+  }
+
+  // Editable details follow the board, so a checklist item checked there
+  // shows the saved state, and a failed write reverts it.
+  const view_board_task = $derived(
+    view_task && view_task_edit_callback && !active_board_read_only
+      ? find_board_task(view_task.id)
+      : undefined,
+  );
+
+  function toggle_view_task_item(item_id: string, completed: boolean) {
+    if (view_board_task) {
+      void board.update_task(
+        view_board_task.id,
+        with_checklist_item(view_board_task, item_id, completed),
+      );
+    }
   }
 
   function find_board_task(task_id: string): Task | undefined {
@@ -2116,7 +2134,10 @@
         <TaskDialog
           bind:open={task_dialog_open}
           mode={task_dialog_mode}
-          {view_task}
+          view_task={view_board_task ?? view_task}
+          onToggleChecklistItem={view_board_task
+            ? toggle_view_task_item
+            : undefined}
           onEdit={active_board_read_only ? undefined : view_task_edit_callback}
           onView={view_task ? show_task_details : undefined}
           onViewTask={(task) => view_task_by_id(task)}

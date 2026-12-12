@@ -196,6 +196,21 @@ export function clone_task(task: Task): Task {
   };
 }
 
+/** A copy of `task` with one checklist item checked or unchecked. */
+export function with_checklist_item(
+  task: Task,
+  item_id: string,
+  completed: boolean,
+): Task {
+  const result = clone_task(task);
+  for (const item of result.items) {
+    if (item.id === item_id) {
+      item.completed = completed;
+    }
+  }
+  return result;
+}
+
 export function duplicate_task(task: Task): Task {
   return {
     ...clone_task(task),

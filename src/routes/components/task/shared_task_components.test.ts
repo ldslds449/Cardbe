@@ -72,6 +72,35 @@ it.each(["en", "zh-TW"] as const)(
   },
 );
 
+it.each(["en", "zh-TW"] as const)(
+  "offers checklist checkboxes only where items can be checked in %s",
+  (locale) => {
+    setLocale(locale);
+    try {
+      const items = [
+        { id: "1", text: "Pending", completed: false },
+        { id: "2", text: "", completed: false },
+      ];
+      const read_only = render(ChecklistDisplay, { props: { items } }).body;
+      expect(read_only).not.toContain('role="checkbox"');
+
+      const editable = render(ChecklistDisplay, {
+        props: { items, preview_limit: 5, onToggleItem: () => {} },
+      }).body;
+      expect(editable.match(/role="checkbox"/g)).toHaveLength(2);
+      expect(editable).toContain('aria-checked="false"');
+      expect(editable).toContain(
+        m.task_item_mark_complete({ name: "Pending" }),
+      );
+      expect(editable).toContain(
+        m.task_item_mark_complete({ name: m.task_item() }),
+      );
+    } finally {
+      setLocale("en");
+    }
+  },
+);
+
 it.each([false, true])(
   "uses the correct menu primitives (context: %s) and hides unavailable actions",
   (context) => {

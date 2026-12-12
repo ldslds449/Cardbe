@@ -913,6 +913,108 @@ mod tests {
     }
 
     #[test]
+    fn checklist_items_are_set_on_any_editable_board() {
+        use crate::commands::board::set_checklist_item_completed_locked as set_item;
+        use crate::errors::CommandError;
+        use crate::models::{BoardRole, Column, SyncStatus, TaskItem};
+
+        let dir = std::env::temp_dir().join(format!(
+            "cardbe-checklist-item-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        let board_data = StoredData {
+            columns: vec![Column {
+                id: 1,
+                name: "Todo".into(),
+                color: String::new(),
+                sort_order: Default::default(),
+                sort_rules: Vec::new(),
+                done: false,
+                tasks: vec![Task {
+                    id: 1,
+                    items: vec![
+                        TaskItem {
+                            id: "a".into(),
+                            text: "First".into(),
+                            completed: false,
+                        },
+                        TaskItem {
+                            id: "b".into(),
+                            text: "Second".into(),
+                            completed: false,
+                        },
+                    ],
+                    ..Task::default()
+                }],
+            }],
+            next_task_id: 2,
+            ..StoredData::default()
+        };
+        let mut app = app_data(&dir, board_data.clone());
+        let active = app.active_board_id;
+        let other = app
+            .database
+            .create_board_with_data("Other", &board_data)
+            .unwrap()
+            .id;
+        let items = |app: &AppData, board_id: i64| {
+            app.database.read_board_complete(board_id).unwrap().columns[0].tasks[0]
+                .items
+                .iter()
+                .map(|item| item.completed)
+                .collect::<Vec<_>>()
+        };
+
+        // The active board updates its contents and can undo the change.
+        set_item(&mut app, active, 1, "b", true).unwrap();
+        assert_eq!(items(&app, active), [false, true]);
+        assert!(app.stored.columns[0].tasks[0].items[1].completed);
+        assert_eq!(app.undo_history.len(), 1);
+        // Setting the current state writes nothing.
+        set_item(&mut app, active, 1, "b", true).unwrap();
+        assert_eq!(app.undo_history.len(), 1);
+        assert!(!undo_locked(&mut app, active).unwrap());
+        assert_eq!(items(&app, active), [false, false]);
+
+        // Another board changes on disk only, outside this board's history.
+        set_item(&mut app, other, 1, "a", true).unwrap();
+        assert_eq!(items(&app, other), [true, false]);
+        assert_eq!(items(&app, active), [false, false]);
+        assert!(app.undo_history.is_empty());
+        assert!(!app.stored.columns[0].tasks[0].items[0].completed);
+
+        // A removed item is left alone; missing tasks and boards are errors.
+        set_item(&mut app, other, 1, "missing", true).unwrap();
+        assert_eq!(items(&app, other), [true, false]);
+        assert!(matches!(
+            set_item(&mut app, other, 99, "a", true),
+            Err(CommandError::TaskNotFound)
+        ));
+        assert!(matches!(
+            set_item(&mut app, other + 100, 1, "a", true),
+            Err(CommandError::BoardNotFound)
+        ));
+
+        // Read-only shared boards reject the change.
+        app.database
+            .set_shared_board(other, BoardRole::Viewer, SyncStatus::Synced, 1)
+            .unwrap();
+        assert!(matches!(
+            set_item(&mut app, other, 1, "a", false),
+            Err(CommandError::PermissionDenied)
+        ));
+        assert_eq!(items(&app, other), [true, false]);
+
+        drop(app);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
     fn undo_entries_keep_only_the_archives_a_change_replaced() {
         let dir = std::env::temp_dir().join(format!(
             "cardbe-undo-archives-{}-{}",

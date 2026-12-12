@@ -552,6 +552,7 @@ pub fn run() {
             board::reopen_tasks,
             board::add_task,
             board::add_task_to_board,
+            board::set_checklist_item_completed,
             board::delete_task,
             board::delete_tasks,
             board::update_task,

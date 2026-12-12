@@ -330,6 +330,74 @@ pub(crate) fn add_task_to_board_locked(
     Ok(id)
 }
 
+/// Checks or unchecks one checklist item of a task on any board, for windows
+/// that show a task outside the main board view. It sets rather than toggles,
+/// so a stale copy cannot flip an item the other way. An item removed in the
+/// meantime is left alone; the caller reloads to show the current checklist.
+#[tauri::command]
+pub fn set_checklist_item_completed(
+    state: State<'_, SharedAppData>,
+    board_id: i64,
+    task_id: i64,
+    item_id: String,
+    completed: bool,
+) -> Result<(), CommandError> {
+    let mut guard = lock_app(&state)?;
+    set_checklist_item_completed_locked(&mut guard, board_id, task_id, &item_id, completed)
+}
+
+pub(crate) fn set_checklist_item_completed_locked(
+    guard: &mut crate::state::AppData,
+    board_id: i64,
+    task_id: i64,
+    item_id: &str,
+    completed: bool,
+) -> Result<(), CommandError> {
+    if !guard
+        .database
+        .board_exists(board_id)
+        .map_err(CommandError::repository)?
+    {
+        return Err(CommandError::BoardNotFound);
+    }
+    let mut data = guard
+        .database
+        .read_board_complete(board_id)
+        .map_err(CommandError::repository)?;
+    let before = data.clone();
+    let (column, task) = task_position(&data, task_id)?;
+    let Some(item) = data.columns[column].tasks[task]
+        .items
+        .iter_mut()
+        .find(|item| item.id == item_id)
+    else {
+        return Ok(());
+    };
+    if item.completed == completed {
+        return Ok(());
+    }
+    item.completed = completed;
+    let now = crate::commands::archive::current_time_millis()?;
+    crate::completion::reconcile(&before, &mut data, now)?;
+    data.keep_pinned_tasks_first();
+    let ((revision, status), event_op) = guard
+        .database
+        .replace_board_as_local_edit_recorded(board_id, &data)
+        .map_err(CommandError::repository)?;
+    if board_id == guard.active_board_id {
+        if !guard.archives_loaded {
+            data.archives.clear();
+        }
+        let previous = std::mem::replace(&mut guard.stored, data);
+        guard.record_board_undo(previous, event_op);
+    }
+    if let Some(board) = guard.boards.iter_mut().find(|board| board.id == board_id) {
+        board.sync_revision = revision;
+        board.sync_status = status;
+    }
+    Ok(())
+}
+
 #[tauri::command]
 pub fn delete_task(
     state: State<'_, SharedAppData>,

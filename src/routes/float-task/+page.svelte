@@ -20,7 +20,7 @@
   import { logger } from "#lib/logger.js";
   import { forget_desktop_widget } from "#lib/desktop-widget.svelte.js";
   import { invoke } from "@tauri-apps/api/core";
-  import { listen } from "@tauri-apps/api/event";
+  import { emit, listen } from "@tauri-apps/api/event";
   import { LogicalSize } from "@tauri-apps/api/dpi";
   import { getCurrentWindow } from "@tauri-apps/api/window";
   import { onMount, tick } from "svelte";
@@ -35,7 +35,11 @@
     deserialize_column,
     type ColumnSerialized,
   } from "../type/column.svelte";
-  import { recurrence_label, type Task } from "../type/task.svelte";
+  import {
+    recurrence_label,
+    with_checklist_item,
+    type Task,
+  } from "../type/task.svelte";
   import { display_task_color } from "../utils/task-color";
   import LabelBadge from "../components/label_badge.svelte";
   import PriorityIndicator from "../components/task/priority_indicator.svelte";
@@ -45,7 +49,7 @@
   import FloatingWindow from "../components/floating/floating_window.svelte";
 
   interface BoardsState {
-    boards: Array<{ id: number; name: string }>;
+    boards: Array<{ id: number; name: string; shared_role: string }>;
   }
 
   // Writes announce themselves with `cardbe:data-changed`; only the relative
@@ -70,6 +74,8 @@
   }
   let task = $state<Task | null>(null);
   let board_name = $state("");
+  // Received read-only boards show the checklist without checkboxes.
+  let can_edit = $state(false);
   let column_name = $state("");
   let loading = $state(true);
   let missing = $state(false);
@@ -259,8 +265,13 @@
           break;
         }
       }
-      const next_board_name =
-        state.boards.find((board) => board.id === ref.boardId)?.name ?? "";
+      const found_board = state.boards.find(
+        (board) => board.id === ref.boardId,
+      );
+      const next_board_name = found_board?.name ?? "";
+      can_edit =
+        found_board?.shared_role === "owner" ||
+        found_board?.shared_role === "editor";
       const snapshot = JSON.stringify([next_board_name, found]);
       if (snapshot !== loaded_snapshot) {
         loaded_snapshot = snapshot;
@@ -364,6 +375,30 @@
       } else {
         error = parsed;
       }
+    }
+  }
+
+  // Each write sets one item, so checks made while another saves are kept.
+  async function set_checklist_item(item_id: string, completed: boolean) {
+    if (!task) {
+      return;
+    }
+    task = with_checklist_item(task, item_id, completed);
+    try {
+      await invoke("set_checklist_item_completed", {
+        ...ref,
+        itemId: item_id,
+        completed,
+      });
+      // The main window reloads the board, or its share mirror, and this
+      // window rereads the task, even when the item was removed meanwhile.
+      await emit("cardbe:data-changed", { kind: "task", boardId: ref.boardId });
+    } catch (caught) {
+      logger.warn("floating_task.checklist_item.failed", caught);
+      // Reread the saved checklist; the failure stays visible afterwards.
+      loaded_snapshot = "";
+      await load();
+      error = parseCommandError(caught) ?? { code: "INTERNAL_ERROR" };
     }
   }
 
@@ -512,7 +547,10 @@
             <!-- Small widgets keep only the glanceable title, place and due date. -->
             {#if task.items.length > 0}
               <div class="group-data-[widget-size=small]/widget:hidden">
-                <ChecklistDisplay items={task.items} />
+                <ChecklistDisplay
+                  items={task.items}
+                  onToggleItem={can_edit ? set_checklist_item : undefined}
+                />
               </div>
             {/if}
             {#if task.description.trim()}

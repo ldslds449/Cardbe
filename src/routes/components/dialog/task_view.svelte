@@ -47,6 +47,7 @@
     expanded = $bindable(false),
     onEdit,
     onViewTask,
+    onToggleChecklistItem,
     history,
     header_actions,
   }: {
@@ -57,6 +58,8 @@
     onEdit?: () => void;
     /** Opens a related task, such as one this task waits on. */
     onViewTask?: (task: Task) => void;
+    /** Checks a checklist item in place; omit when the task is read-only. */
+    onToggleChecklistItem?: (item_id: string, completed: boolean) => void;
     /** The board holding `task`; omit for tasks without history, such as templates. */
     history?: { board_id: number; columns: Column[] };
     header_actions?: Snippet;
@@ -307,7 +310,10 @@
     <Separator />
     <div>
       <p class="text-sm font-medium mb-2">{m.task_checklist()}</p>
-      <ChecklistDisplay items={task.items} />
+      <ChecklistDisplay
+        items={task.items}
+        onToggleItem={onToggleChecklistItem}
+      />
     </div>
   {/if}
 

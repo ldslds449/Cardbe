@@ -31,6 +31,7 @@
     onEdit,
     onView,
     onViewTask,
+    onToggleChecklistItem,
     history,
     task = $bindable(create_task()),
     label_suggestions = [],
@@ -57,6 +58,8 @@
     onView?: () => void;
     /** Opens a related task, such as one this task waits on. */
     onViewTask?: (task: Task) => void;
+    /** Checks a checklist item of `view_task`; omit when it is read-only. */
+    onToggleChecklistItem?: (item_id: string, completed: boolean) => void;
     /** The board holding `view_task`. */
     history?: { board_id: number; columns: Column[] };
     /** The draft edited in edit mode. */
@@ -217,6 +220,7 @@
       header_actions={mode_switch}
       {onEdit}
       {onViewTask}
+      {onToggleChecklistItem}
       {history}
     />
   {/if}
