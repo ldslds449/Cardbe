@@ -90,61 +90,67 @@
     <HoverCard.Content
       sideOffset={6}
       collisionPadding={12}
-      class="bg-popover text-popover-foreground z-[100] w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-md border border-foreground/30 shadow-xl outline-hidden"
+      class="preview-surface z-[100] w-80 max-w-[calc(100vw-2rem)] outline-hidden"
     >
-      {#if image}
-        <img
-          src={image}
-          alt=""
-          class="h-36 w-full border-b object-cover"
-          onerror={() => {
-            image = null;
-          }}
-        />
-      {/if}
-      <div class="space-y-2 p-4 text-sm">
-        {#if failed}
-          <p role="status">{translateCommandError(error)}</p>
-        {:else if preview}
-          <div class="flex items-center gap-2">
-            {#if favicon}
-              <img
-                src={favicon}
-                alt=""
-                class="size-4 shrink-0 object-contain"
-                onerror={() => {
-                  favicon = null;
-                }}
-              />
-            {:else}
-              <GlobeIcon class="size-4 shrink-0 text-muted-foreground" />
-            {/if}
-            <p class="line-clamp-2 min-w-0 font-semibold">
-              {preview.title ?? preview.domain}
-            </p>
-          </div>
-          {#if preview.status === "unavailable"}
-            <p class="text-muted-foreground">{m.link_preview_unavailable()}</p>
-          {:else if preview.description}
-            <p class="line-clamp-3 text-muted-foreground">
-              {preview.description}
-            </p>
-          {/if}
-          <p class="truncate text-xs text-muted-foreground">{preview.domain}</p>
-          <p class="line-clamp-2 break-all text-xs text-muted-foreground">
-            {href}
-          </p>
-        {:else}
-          <div
-            role="status"
-            aria-label={m.link_preview_loading()}
-            class="space-y-2 animate-pulse"
-          >
-            <div class="h-4 w-3/4 rounded bg-muted"></div>
-            <div class="h-3 rounded bg-muted"></div>
-            <div class="h-3 w-1/2 rounded bg-muted"></div>
-          </div>
+      <div class="preview-surface-content">
+        {#if image}
+          <img
+            src={image}
+            alt=""
+            class="h-36 w-full border-b object-cover"
+            onerror={() => {
+              image = null;
+            }}
+          />
         {/if}
+        <div class="space-y-2 p-4 text-sm">
+          {#if failed}
+            <p role="status">{translateCommandError(error)}</p>
+          {:else if preview}
+            <div class="flex items-center gap-2">
+              {#if favicon}
+                <img
+                  src={favicon}
+                  alt=""
+                  class="size-4 shrink-0 object-contain"
+                  onerror={() => {
+                    favicon = null;
+                  }}
+                />
+              {:else}
+                <GlobeIcon class="size-4 shrink-0 text-muted-foreground" />
+              {/if}
+              <p class="line-clamp-2 min-w-0 font-semibold">
+                {preview.title ?? preview.domain}
+              </p>
+            </div>
+            {#if preview.status === "unavailable"}
+              <p class="text-muted-foreground">
+                {m.link_preview_unavailable()}
+              </p>
+            {:else if preview.description}
+              <p class="line-clamp-3 text-muted-foreground">
+                {preview.description}
+              </p>
+            {/if}
+            <p class="truncate text-xs text-muted-foreground">
+              {preview.domain}
+            </p>
+            <p class="line-clamp-2 break-all text-xs text-muted-foreground">
+              {href}
+            </p>
+          {:else}
+            <div
+              role="status"
+              aria-label={m.link_preview_loading()}
+              class="space-y-2 animate-pulse"
+            >
+              <div class="h-4 w-3/4 rounded bg-muted"></div>
+              <div class="h-3 rounded bg-muted"></div>
+              <div class="h-3 w-1/2 rounded bg-muted"></div>
+            </div>
+          {/if}
+        </div>
       </div>
     </HoverCard.Content>
   </HoverCard.Portal>

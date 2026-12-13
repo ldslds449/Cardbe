@@ -50,6 +50,19 @@
   --color-board-sidebar: var(--board-sidebar, var(--background));
 }
 
+/* Hover previews of links and card references. Popover backgrounds match
+   cards in several themes, so a muted frame around the content sets them
+   apart: preview-surface is the frame, preview-surface-content the content. */
+@utility preview-surface {
+  @apply rounded-xl border border-foreground/25 p-2 text-popover-foreground shadow-2xl;
+  /* Opaque, and darker than muted, which nearly matches white popovers. */
+  background-color: color-mix(in oklab, var(--foreground) 14%, var(--popover));
+}
+
+@utility preview-surface-content {
+  @apply overflow-hidden rounded-lg border border-foreground/20 bg-popover shadow-md;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
