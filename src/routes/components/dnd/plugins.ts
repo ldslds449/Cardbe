@@ -4,6 +4,7 @@ import {
   Cursor,
   Feedback,
   type DragDropManager,
+  type DropAnimationFunction,
 } from "@dnd-kit/dom";
 import { Plugin } from "@dnd-kit/abstract";
 import { RestrictToElement } from "@dnd-kit/dom/modifiers";
@@ -116,11 +117,68 @@ class ScrollAreaClip extends Plugin<DragDropManager> {
   }
 }
 
+const DROPPING_ATTRIBUTE = "data-dnd-dropping";
+
+function contains(outer: DOMRect, inner: DOMRect) {
+  return (
+    inner.top >= outer.top &&
+    inner.left >= outer.left &&
+    inner.bottom <= outer.bottom &&
+    inner.right <= outer.right
+  );
+}
+
+/**
+ * dnd-kit's drop animation, played only while the element stays inside the
+ * scroll area it returns to. The animation runs on the compositor, while
+ * ScrollAreaClip updates the clip on the main thread, which is busiest
+ * right after a drop: a card returning to a slot scrolled out of view would
+ * flash over the workspace tabs. Such drops settle without animating.
+ */
+const drop_animation: DropAnimationFunction = ({
+  element,
+  feedbackElement,
+  placeholder,
+  translate,
+  moved,
+}) => {
+  if (!(feedbackElement instanceof HTMLElement)) {
+    return;
+  }
+  const target = placeholder ?? element;
+  const current = feedbackElement.getBoundingClientRect();
+  const final = target.getBoundingClientRect();
+  const view = target.closest(SCROLL_VIEWPORT)?.getBoundingClientRect();
+  if (
+    (!moved && feedbackElement === element) ||
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    (view && !(contains(view, current) && contains(view, final)))
+  ) {
+    return;
+  }
+  // Lifts the stylesheet's `!important` translate so the animation applies,
+  // and stops a keyboard drag's translate transition from overriding it.
+  feedbackElement.style.setProperty("--dnd-transition", "none");
+  feedbackElement.setAttribute(DROPPING_ATTRIBUTE, "");
+  const done = () => feedbackElement.removeAttribute(DROPPING_ATTRIBUTE);
+  return feedbackElement
+    .animate(
+      {
+        translate: [
+          `${translate.x}px ${translate.y}px 0`,
+          `${translate.x - current.left + final.left}px ${translate.y - current.top + final.top}px 0`,
+        ],
+      },
+      { duration: 250, easing: "ease" },
+    )
+    .finished.then(done, done);
+};
+
 /** dnd-kit's default plugins, without the document-wide drag styles. */
 export const drag_plugins = [
   Accessibility,
   AutoScroller,
-  Feedback,
+  Feedback.configure({ dropAnimation: drop_animation }),
   DragSelectionGuard,
   ScrollAreaClip,
 ];
