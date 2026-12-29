@@ -6,6 +6,7 @@ import type { Task } from "../../type/task.svelte";
 import {
   build_calendar,
   build_calendar_days,
+  build_calendar_export_days,
   calendar_drop_dates,
   count_due_tasks,
   date_key,
@@ -639,5 +640,74 @@ describe("calendar_drop_dates", () => {
         day(17),
       ),
     ).toEqual({ start_time: new Date(2026, 9, 17, 9, 0), due_time: undefined });
+  });
+});
+
+describe("build_calendar_export_days", () => {
+  const build = (month: number, tasks: Task[], current_month_only = true) =>
+    build_calendar_export_days(
+      [make_column(tasks)],
+      new Date(2026, month, 1),
+      new Date(2026, 0, 10),
+      "",
+      [],
+      false,
+      false,
+      "month",
+      null,
+      current_month_only,
+    );
+  const listed = (days: ReturnType<typeof build>) =>
+    days.flatMap((day) =>
+      day.tasks.map((entry) => ({
+        day: day.key,
+        id: entry.task.id,
+        start: entry.range.start_day,
+        end: entry.range.end_day,
+      })),
+    );
+
+  it("lists a multi-day task once per month, clipped to the month", () => {
+    const task = make_task({
+      start_time: new Date(2026, 0, 28),
+      due_time: new Date(2026, 1, 3),
+    });
+    expect(listed(build(0, [task]))).toEqual([
+      {
+        day: "2026-01-28",
+        id: "task_1",
+        start: day_number(new Date(2026, 0, 28)),
+        end: day_number(new Date(2026, 0, 31)),
+      },
+    ]);
+    expect(listed(build(1, [task]))).toEqual([
+      {
+        day: "2026-02-01",
+        id: "task_1",
+        start: day_number(new Date(2026, 1, 1)),
+        end: day_number(new Date(2026, 1, 3)),
+      },
+    ]);
+    // The visible month keeps its neighboring days.
+    expect(listed(build(0, [task], false))[0].end).toBe(
+      day_number(new Date(2026, 1, 3)),
+    );
+  });
+
+  it("includes tasks with only a start date and keeps due-only days", () => {
+    const start_only = make_task({
+      id: "task_2",
+      start_time: new Date(2026, 0, 6),
+      due_time: undefined,
+    });
+    expect(
+      listed(build(0, [make_task(), start_only])).map(({ day, id }) => [
+        day,
+        id,
+      ]),
+    ).toEqual([
+      ["2026-01-06", "task_2"],
+      ["2026-01-15", "task_1"],
+    ]);
   });
 });

@@ -21,6 +21,7 @@ import {
   serialize_task,
 } from "./type/task.svelte";
 import { addMission } from "./utils/mission.svelte";
+import { move_task_dates, task_dates } from "./utils/task-date-range";
 import { IrohBoardStore } from "./board-iroh.svelte";
 import { open_floating_task } from "#lib/floating-tasks.js";
 import { show_widget_manager } from "./components/workspace/settings-dialog.svelte";
@@ -620,6 +621,60 @@ export abstract class TaskBoardStore extends IrohBoardStore {
             : m.task_priority_cleared_count({ count }),
         ),
       "task.priority_batch.failed",
+    );
+  }
+
+  /** Moves the dates of several tasks by whole days as one change. */
+  shift_tasks_dates(task_ids: string[], days: number): Promise<boolean> {
+    if (!this.can_edit || days === 0) {
+      return Promise.resolve(false);
+    }
+    return this.run_task_batch(
+      task_ids,
+      (selected) => {
+        for (const column of this.columns) {
+          if (column.tasks.some((task) => selected.has(task.id))) {
+            column.tasks = column.tasks.map((task) =>
+              selected.has(task.id)
+                ? { ...task, ...move_task_dates(task_dates(task), days) }
+                : task,
+            );
+          }
+        }
+      },
+      (taskIds, expectedBoardId) =>
+        invoke<void>("shift_tasks_dates", { taskIds, days, expectedBoardId }),
+      (count) => {
+        this.show_success_with_undo(m.task_dates_shifted_count({ count }));
+        this.search_tasks(this.search_query);
+        if (this.all_task_list_filter) {
+          void this.fetch_all_task_page(true);
+        }
+      },
+      "task.shift_dates_batch.failed",
+    );
+  }
+
+  /** Copies every task after its original as one undoable change. */
+  duplicate_tasks(task_ids: string[]): Promise<boolean> {
+    if (!this.can_edit) {
+      return Promise.resolve(false);
+    }
+    return this.run_task_batch(
+      task_ids,
+      // The backend creates the copies, so they appear once it is done.
+      () => {},
+      (taskIds, expectedBoardId) =>
+        invoke<void>("duplicate_tasks", { taskIds, expectedBoardId }),
+      (count) => {
+        this.show_success_with_undo(m.task_duplicated_count({ count }));
+        this.get_columns();
+        this.search_tasks(this.search_query);
+        if (this.all_task_list_filter) {
+          void this.fetch_all_task_page(true);
+        }
+      },
+      "task.duplicate_batch.failed",
     );
   }
 

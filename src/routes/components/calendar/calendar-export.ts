@@ -1,22 +1,60 @@
 import * as m from "#lib/paraglide/messages.js";
 import { getLocale, formatNumber } from "#lib/i18n/index.js";
 import { join } from "@tauri-apps/api/path";
-import { open, save } from "@tauri-apps/plugin-dialog";
+import { open } from "@tauri-apps/plugin-dialog";
 import { exists, writeFile } from "@tauri-apps/plugin-fs";
-import { invoke } from "@tauri-apps/api/core";
-import type { Color, PDFFont, PDFPage } from "pdf-lib";
-import type { CalendarDay, CalendarTask } from "./calendar";
-import { is_date_only } from "../../utils/task-date-range";
+import {
+  layout_calendar_weeks,
+  type CalendarDay,
+  type CalendarTask,
+} from "./calendar";
+import {
+  day_number,
+  is_date_only,
+  task_date_range,
+} from "../../utils/task-date-range";
 
-type FontkitModule = typeof import("@pdf-lib/fontkit");
-type FontkitFont = ReturnType<FontkitModule["create"]>;
-type FontkitCollection = { fonts: FontkitFont[] };
-type PdfRgb = typeof import("pdf-lib").rgb;
+import type { PDFPage } from "pdf-lib";
+import {
+  add_png_dpi_metadata,
+  canvas_blob,
+  canvas_png_blob,
+  create_pdf_document,
+  draw_pdf_text,
+  is_large_image,
+  export_accent as calendar_export_accent,
+  fit_pdf_text,
+  fit_text,
+  load_pdf_outline_font,
+  LOGICAL_DPI,
+  mix_colors,
+  next_frame,
+  normalized_dpi,
+  PALETTES,
+  pdf_color,
+  pdf_safe_text,
+  pdf_text_width,
+  rounded_rect,
+  safe_filename_stem,
+  save_export,
+  wrap_export_text as wrap_calendar_text,
+  wrap_text,
+  type ExportFormat as CalendarExportFormat,
+  type ExportTheme as CalendarExportTheme,
+  type PdfFonts as CalendarPdfFonts,
+  type PdfOutlineFont as CalendarPdfOutlineFont,
+} from "../../utils/export-render";
 
-let pdf_rgb: PdfRgb | undefined;
+export { fontkit_path_to_flipped_svg } from "../../utils/export-render";
+export {
+  add_png_dpi_metadata,
+  calendar_export_accent,
+  PALETTES,
+  wrap_calendar_text,
+  type CalendarExportFormat,
+  type CalendarExportTheme,
+};
 
-export type CalendarExportTheme = "light" | "dark";
-export type CalendarExportFormat = "png" | "pdf";
 export type CalendarPngLayout = "combined" | "separate";
 export type CalendarPdfPaper = "fit" | "a4" | "a3";
 export type CalendarPdfPagination = "single" | "weeks";
@@ -37,7 +75,8 @@ export interface CalendarExportEstimate {
   megapixels: number;
   memory_mb: number;
   page_count: number;
-  too_large: boolean;
+  /** Exports after a warning. */
+  large: boolean;
 }
 
 export interface CalendarExportPeriod {
@@ -50,10 +89,9 @@ const PAGE_PADDING = 48;
 const WEEKDAY_HEIGHT = 44;
 const DAY_HEADER_HEIGHT = 48;
 const TASK_GAP = 7;
+const BAR_HEIGHT = 28;
+const BAR_MARGIN = 10;
 const MIN_ROW_HEIGHT = 190;
-const LOGICAL_DPI = 96;
-const MAX_CANVAS_DIMENSION = 16_384;
-const MAX_CANVAS_AREA = 30_000_000;
 const PDF_MARGIN = 24;
 
 export const DEFAULT_CALENDAR_EXPORT_OPTIONS: CalendarExportOptions = {
@@ -66,49 +104,36 @@ export const DEFAULT_CALENDAR_EXPORT_OPTIONS: CalendarExportOptions = {
   png_layout: "combined",
 };
 
-export const PALETTES = {
-  light: {
-    page: "#f8fafc",
-    text: "#0f172a",
-    secondary_text: "#64748b",
-    weekday: "#e2e8f0",
-    weekday_text: "#475569",
-    day: "#ffffff",
-    outside_day: "#f1f5f9",
-    outside_text: "#94a3b8",
-    border: "#cbd5e1",
-    card: "#ffffff",
-    subdued_card: "#f1f5f9",
-    preview_card: "#f8fafc",
-    today: "#0f172a",
-    today_text: "#ffffff",
-  },
-  dark: {
-    page: "#0f172a",
-    text: "#f8fafc",
-    secondary_text: "#94a3b8",
-    weekday: "#1e293b",
-    weekday_text: "#cbd5e1",
-    day: "#111827",
-    outside_day: "#172033",
-    outside_text: "#64748b",
-    border: "#334155",
-    card: "#1e293b",
-    subdued_card: "#202a3b",
-    preview_card: "#172033",
-    today: "#f8fafc",
-    today_text: "#0f172a",
-  },
-} as const;
-
 interface TaskLayout {
   entry: CalendarTask;
   title_lines: string[];
   height: number;
 }
 
+/** One week's piece of a multi-day task. */
+export interface CalendarExportBar {
+  entry: CalendarTask;
+  lane: number;
+  /** Zero-based weekday column. */
+  column: number;
+  length: number;
+  continues_before: boolean;
+  continues_after: boolean;
+}
+
+export interface CalendarExportWeek {
+  bars: CalendarExportBar[];
+  /** Per weekday, the lanes kept free above its cards. */
+  lanes: number[];
+  /** Per weekday, the single-day entries drawn as cards. */
+  cards: CalendarTask[][];
+  /** Per weekday, every entry shown on it. */
+  counts: number[];
+}
+
 interface MeasuredCalendar {
   title_lines: string[];
+  weeks: CalendarExportWeek[];
   layouts: Map<CalendarTask, TaskLayout>;
   row_heights: number[];
   logical_width: number;
@@ -149,136 +174,126 @@ export function selected_calendar_days(
   }));
 }
 
-function rounded_rect(
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-) {
-  context.beginPath();
-  if (typeof context.roundRect === "function") {
-    context.roundRect(x, y, width, height, radius);
-    return;
-  }
-  const r = Math.min(radius, width / 2, height / 2);
-  context.moveTo(x + r, y);
-  context.arcTo(x + width, y, x + width, y + height, r);
-  context.arcTo(x + width, y + height, x, y + height, r);
-  context.arcTo(x, y + height, x, y, r);
-  context.arcTo(x, y, x + width, y, r);
-  context.closePath();
-}
-
-function fit_text(
-  context: CanvasRenderingContext2D,
-  value: string,
-  max_width: number,
-): string {
-  if (context.measureText(value).width <= max_width) {
-    return value;
-  }
-  let low = 0;
-  let high = value.length;
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2);
-    if (context.measureText(`${value.slice(0, middle)}…`).width <= max_width) {
-      low = middle;
-    } else {
-      high = middle - 1;
-    }
-  }
-  return `${value.slice(0, low)}…`;
-}
-
-export function wrap_calendar_text(
-  value: string,
-  max_width: number,
-  measure: (value: string) => number,
-): string[] {
-  const lines: string[] = [];
-  for (const paragraph of (value || " ").split("\n")) {
-    let current = "";
-    for (const character of Array.from(paragraph || " ")) {
-      const candidate = `${current}${character}`;
-      if (!current || measure(candidate) <= max_width) {
-        current = candidate;
-        continue;
-      }
-
-      const break_at = current.lastIndexOf(" ");
-      if (break_at > 0) {
-        lines.push(current.slice(0, break_at));
-        current = current.slice(break_at + 1);
-        if (measure(`${current}${character}`) > max_width) {
-          lines.push(current);
-          current = character;
-        } else {
-          current += character;
-        }
-      } else {
-        lines.push(current);
-        current = character;
-      }
-    }
-    lines.push(current.trimEnd() || " ");
-  }
-  return lines;
-}
-
-function wrap_text(
-  context: CanvasRenderingContext2D,
-  value: string,
-  max_width: number,
-): string[] {
-  return wrap_calendar_text(
-    value,
-    max_width,
-    (candidate) => context.measureText(candidate).width,
-  );
-}
-
 function has_time(date: Date, at_midnight: boolean | undefined): boolean {
   return !is_date_only(date, at_midnight);
 }
 
-export function calendar_export_accent(
-  color: string,
-  theme: CalendarExportTheme,
-): string {
-  const match = color.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
-  if (!match) {
-    return color || (theme === "dark" ? "#94a3b8" : "#64748b");
-  }
-  const value =
-    match[1].length === 3
-      ? match[1]
-          .split("")
-          .map((part) => `${part}${part}`)
-          .join("")
-      : match[1];
-  const channels = [0, 2, 4].map((offset) =>
-    Number.parseInt(value.slice(offset, offset + 2), 16),
-  );
-  const luminance =
-    (channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722) / 255;
-  if (theme === "dark" && luminance < 0.28) {
-    return `rgb(${channels.map((channel) => Math.round(channel + (255 - channel) * 0.5)).join(", ")})`;
-  }
-  if (theme === "light" && luminance > 0.88) {
-    return `rgb(${channels.map((channel) => Math.round(channel * 0.62)).join(", ")})`;
-  }
-  return color;
+function is_span(entry: CalendarTask): boolean {
+  return entry.range.kind === "span";
 }
 
 function task_title(entry: CalendarTask): string {
-  const due_time = entry.task.due_time;
+  const title = entry.task.title || m.task_untitled();
+  if (is_span(entry)) {
+    // A single time would be ambiguous on a bar covering several days.
+    return title.replace(/\s+/g, " ");
+  }
+  const starts = entry.range.kind === "start";
+  const date = starts ? entry.task.start_time : entry.task.due_time;
+  const at_midnight = starts
+    ? entry.task.start_at_midnight
+    : entry.task.due_at_midnight;
   const time =
-    due_time && has_time(due_time, entry.task.due_at_midnight)
-      ? `${due_time.toLocaleTimeString(getLocale(), { hour: "2-digit", minute: "2-digit", hour12: false })}  `
+    date && has_time(date, at_midnight)
+      ? `${date.toLocaleTimeString(getLocale(), { hour: "2-digit", minute: "2-digit", hour12: false })}  `
       : "";
-  return `${time}${entry.task.title || m.task_untitled()}`;
+  return `${time}${title}`;
+}
+
+function task_details(entry: CalendarTask, separator: string): string {
+  return [
+    // Archived entries only have a placeholder column.
+    entry.archived ? "" : entry.column.name,
+    entry.archived
+      ? m.explorer_archived()
+      : entry.preview
+        ? m.calendar_recurring_preview()
+        : entry.range.kind === "start"
+          ? m.calendar_starts()
+          : "",
+  ]
+    .filter(Boolean)
+    .join(separator);
+}
+
+/** Places multi-day tasks like the calendar view, split at week boundaries. */
+export function layout_export_weeks(days: CalendarDay[]): CalendarExportWeek[] {
+  const spans = days.flatMap((day) => day.tasks.filter(is_span));
+  return layout_calendar_weeks(days, spans, Number.POSITIVE_INFINITY).map(
+    (week) => {
+      const first_day = day_number(week.days[0].date);
+      const lanes = week.days.map(() => 0);
+      const covering = week.days.map(() => 0);
+      const bars = week.segments.map((segment): CalendarExportBar => {
+        const { entry, lane, column, length } = segment;
+        for (let index = column; index < column + length; index += 1) {
+          lanes[index] = Math.max(lanes[index], lane + 1);
+          covering[index] += 1;
+        }
+        // The task's own dates, since its range may be clipped to the month.
+        const range = task_date_range(entry.task) ?? entry.range;
+        return {
+          entry,
+          lane,
+          column,
+          length,
+          continues_before: range.start_day < first_day + column,
+          continues_after: range.end_day > first_day + column + length - 1,
+        };
+      });
+      const cards = week.days.map((day) =>
+        day.tasks.filter((entry) => !is_span(entry)),
+      );
+      return {
+        bars,
+        lanes,
+        cards,
+        counts: cards.map((entries, index) => entries.length + covering[index]),
+      };
+    },
+  );
+}
+
+/** Bars reach the cell edge on a side where the task continues. */
+function bar_geometry(bar: CalendarExportBar) {
+  const left =
+    PAGE_PADDING +
+    bar.column * CELL_WIDTH +
+    (bar.continues_before ? 0 : BAR_MARGIN);
+  const right =
+    PAGE_PADDING +
+    (bar.column + bar.length) * CELL_WIDTH -
+    (bar.continues_after ? 0 : BAR_MARGIN);
+  return {
+    left,
+    width: right - left,
+    top: DAY_HEADER_HEIGHT + bar.lane * (BAR_HEIGHT + TASK_GAP),
+  };
+}
+
+function bar_colors(entry: CalendarTask, theme: CalendarExportTheme) {
+  const palette = PALETTES[theme];
+  if (entry.archived || entry.preview) {
+    return {
+      fill: entry.preview ? palette.preview_card : palette.subdued_card,
+      stroke: palette.secondary_text,
+      text: entry.archived ? palette.secondary_text : palette.text,
+      dash: entry.preview ? [7, 5] : [2, 4],
+    };
+  }
+  const accent = calendar_export_accent(entry.task.color, theme);
+  return {
+    fill: mix_colors(accent, palette.card, 0.3),
+    stroke: mix_colors(accent, palette.border, 0.75),
+    text: palette.text,
+    dash: undefined,
+  };
+}
+
+function bar_label(entry: CalendarTask, separator: string): string {
+  return [task_title(entry), task_details(entry, separator)]
+    .filter(Boolean)
+    .join(separator);
 }
 
 function build_task_layouts(
@@ -304,35 +319,28 @@ function build_task_layouts(
   return layouts;
 }
 
-function measure_calendar(
-  context: CanvasRenderingContext2D,
+function measure_grid(
   days: CalendarDay[],
-  title: string,
+  layouts: Map<CalendarTask, TaskLayout>,
+  title_lines: string[],
   options: Pick<CalendarExportOptions, "show_title" | "show_details">,
 ): MeasuredCalendar {
   const grid_width = CELL_WIDTH * 7;
-  context.font = "700 36px system-ui, sans-serif";
-  const title_lines = options.show_title
-    ? wrap_text(context, title.trim() || m.workspace_calendar(), grid_width)
-    : [];
-  const layouts = build_task_layouts(context, days);
+  const weeks = layout_export_weeks(days);
   const row_count = Math.max(1, Math.ceil(days.length / 7));
   const row_heights = Array.from({ length: row_count }, (_, row) => {
+    const week = weeks[row];
     const tallest_day = Math.max(
       0,
-      ...days
-        .slice(row * 7, row * 7 + 7)
-        .map((day) =>
-          day.tasks.reduce(
-            (height, entry, index) =>
-              height +
-              (layouts.get(entry)?.height ?? 48) +
-              (index > 0 ? TASK_GAP : 0),
-            0,
-          ),
+      ...(week?.cards ?? []).map((entries, index) =>
+        entries.reduce(
+          (height, entry) =>
+            height + (layouts.get(entry)?.height ?? 48) + TASK_GAP,
+          week.lanes[index] * (BAR_HEIGHT + TASK_GAP),
         ),
+      ),
     );
-    return Math.max(MIN_ROW_HEIGHT, DAY_HEADER_HEIGHT + 25 + tallest_day);
+    return Math.max(MIN_ROW_HEIGHT, DAY_HEADER_HEIGHT + 18 + tallest_day);
   });
   let grid_top = PAGE_PADDING;
   if (title_lines.length > 0) {
@@ -352,6 +360,7 @@ function measure_calendar(
     PAGE_PADDING;
   return {
     title_lines,
+    weeks,
     layouts,
     row_heights,
     logical_width,
@@ -360,11 +369,19 @@ function measure_calendar(
   };
 }
 
-function normalized_dpi(value: number): number {
-  if (!Number.isFinite(value)) {
-    return 96;
-  }
-  return Math.min(300, Math.max(72, Math.round(value)));
+function measure_calendar(
+  context: CanvasRenderingContext2D,
+  days: CalendarDay[],
+  title: string,
+  options: Pick<CalendarExportOptions, "show_title" | "show_details">,
+): MeasuredCalendar {
+  const grid_width = CELL_WIDTH * 7;
+  context.font = "700 36px system-ui, sans-serif";
+  const title_lines = options.show_title
+    ? wrap_text(context, title.trim() || m.workspace_calendar(), grid_width)
+    : [];
+  const layouts = build_task_layouts(context, days);
+  return measure_grid(days, layouts, title_lines, options);
 }
 
 function measure_for_export(
@@ -386,14 +403,6 @@ function pixel_size(measured: MeasuredCalendar, dpi: number) {
     width: Math.ceil(measured.logical_width * scale),
     height: Math.ceil(measured.logical_height * scale),
   };
-}
-
-function exceeds_canvas_limit(width: number, height: number): boolean {
-  return (
-    width > MAX_CANVAS_DIMENSION ||
-    height > MAX_CANVAS_DIMENSION ||
-    width * height > MAX_CANVAS_AREA
-  );
 }
 
 export function estimate_calendar_export(
@@ -455,7 +464,7 @@ function vector_pdf_estimate(page_count: number): CalendarExportEstimate {
     megapixels: 0,
     memory_mb: 0,
     page_count,
-    too_large: false,
+    large: false,
   };
 }
 
@@ -485,12 +494,12 @@ function summarize_export_sizes(
     megapixels: (png_width * png_height) / 1_000_000,
     memory_mb: (png_width * png_height * 4) / 1_048_576,
     page_count: format === "pdf" || separate_png ? prepared_page_count : 1,
-    too_large:
+    large:
       format === "png"
         ? separate_png
-          ? sizes.some((size) => exceeds_canvas_limit(size.width, size.height))
-          : exceeds_canvas_limit(png_width, png_height)
-        : sizes.some((size) => exceeds_canvas_limit(size.width, size.height)),
+          ? sizes.some((size) => is_large_image(size.width, size.height))
+          : is_large_image(png_width, png_height)
+        : sizes.some((size) => is_large_image(size.width, size.height)),
   };
 }
 
@@ -498,6 +507,22 @@ export interface PreparedCalendarPage {
   title: string;
   days: CalendarDay[];
   options: CalendarExportOptions;
+}
+
+/** One week on its own page, including bars that started in earlier weeks. */
+function page_week_days(days: CalendarDay[], start: number): CalendarDay[] {
+  const week = days.slice(start, start + 7);
+  const first_day = day_number(week[0].date);
+  const carried = days
+    .slice(0, start)
+    .flatMap((day) =>
+      day.tasks.filter(
+        (entry) => is_span(entry) && entry.range.end_day >= first_day,
+      ),
+    );
+  return carried.length > 0
+    ? [{ ...week[0], tasks: [...carried, ...week[0].tasks] }, ...week.slice(1)]
+    : week;
 }
 
 export function prepare_calendar_pages(
@@ -514,8 +539,6 @@ export function prepare_calendar_pages(
             .filter(Boolean)
             .join("\n")
         : title;
-    const page_options =
-      periods.length > 1 ? { ...options, show_title: true } : options;
     if (
       format === "pdf" &&
       options.pdf_pagination === "weeks" &&
@@ -523,11 +546,11 @@ export function prepare_calendar_pages(
     ) {
       return Array.from({ length: Math.ceil(days.length / 7) }, (_, index) => ({
         title: page_title,
-        days: days.slice(index * 7, index * 7 + 7),
-        options: page_options,
+        days: page_week_days(days, index * 7),
+        options,
       }));
     }
-    return [{ title: page_title, days, options: page_options }];
+    return [{ title: page_title, days, options }];
   });
 }
 
@@ -537,16 +560,6 @@ function localized_weekdays(): string[] {
     const date = new Date(sunday);
     date.setDate(sunday.getDate() + index);
     return date.toLocaleDateString(getLocale(), { weekday: "short" });
-  });
-}
-
-function next_frame(): Promise<void> {
-  return new Promise((resolve) => {
-    if (typeof requestAnimationFrame === "function") {
-      requestAnimationFrame(() => resolve());
-    } else {
-      setTimeout(resolve, 0);
-    }
   });
 }
 
@@ -562,9 +575,6 @@ async function render_calendar_canvas(
     measured,
     dpi,
   );
-  if (exceeds_canvas_limit(pixel_width, pixel_height)) {
-    throw new Error(m.export_dpi_error());
-  }
 
   await next_frame();
   const canvas = document.createElement("canvas");
@@ -654,20 +664,24 @@ async function render_calendar_canvas(
       context.textAlign = "center";
       context.fillText(String(day.date.getDate()), x + 29, row_top + 33);
       context.textAlign = "left";
-      if (day.tasks.length > 0) {
+      const count = measured.weeks[row].counts[column];
+      if (count > 0) {
         context.fillStyle = palette.secondary_text;
         context.font = "12px system-ui, sans-serif";
         context.textAlign = "right";
         context.fillText(
-          String(day.tasks.length),
+          formatNumber(count),
           x + CELL_WIDTH - 13,
           row_top + 31,
         );
         context.textAlign = "left";
       }
 
-      let task_top = row_top + DAY_HEADER_HEIGHT;
-      for (const entry of day.tasks) {
+      let task_top =
+        row_top +
+        DAY_HEADER_HEIGHT +
+        measured.weeks[row].lanes[column] * (BAR_HEIGHT + TASK_GAP);
+      for (const entry of measured.weeks[row].cards[column]) {
         const layout = measured.layouts.get(entry);
         if (!layout) {
           continue;
@@ -714,15 +728,10 @@ async function render_calendar_canvas(
         layout.title_lines.forEach((line, index) =>
           context.fillText(line, text_x, task_top + 18 + index * 18),
         );
-        const status = entry.archived
-          ? ` · ${m.explorer_archived()}`
-          : entry.preview
-            ? ` · ${m.calendar_recurring_preview()}`
-            : "";
         context.fillStyle = palette.secondary_text;
         context.font = "12px system-ui, sans-serif";
         context.fillText(
-          fit_text(context, `${entry.column.name}${status}`, card_width - 27),
+          fit_text(context, task_details(entry, " · "), card_width - 27),
           text_x,
           task_top + layout.title_lines.length * 18 + 22,
         );
@@ -730,283 +739,37 @@ async function render_calendar_canvas(
         task_top += layout.height + TASK_GAP;
       }
     }
+    for (const bar of measured.weeks[row]?.bars ?? []) {
+      const { left, width, top } = bar_geometry(bar);
+      const colors = bar_colors(bar.entry, options.theme);
+      context.save();
+      context.fillStyle = colors.fill;
+      context.strokeStyle = colors.stroke;
+      context.lineWidth = 1;
+      context.setLineDash(colors.dash ?? []);
+      rounded_rect(
+        context,
+        left,
+        row_top + top,
+        width,
+        BAR_HEIGHT,
+        bar.continues_before || bar.continues_after ? 0 : 6,
+      );
+      context.fill();
+      context.stroke();
+      context.fillStyle = colors.text;
+      context.font = "600 14px system-ui, sans-serif";
+      context.fillText(
+        fit_text(context, bar_label(bar.entry, " · "), width - 20),
+        left + 10,
+        row_top + top + 19,
+      );
+      context.restore();
+    }
     row_top += measured.row_heights[row];
     await next_frame();
   }
   return { canvas, pixel_width, pixel_height, dpi };
-}
-
-function canvas_blob(
-  canvas: HTMLCanvasElement,
-  type: string,
-  quality?: number,
-): Promise<Blob> {
-  return new Promise<Blob>((resolve, reject) => {
-    canvas.toBlob(
-      (blob) =>
-        blob ? resolve(blob) : reject(new Error(m.export_create_error())),
-      type,
-      quality,
-    );
-  });
-}
-
-function write_u32(buffer: Uint8Array, offset: number, value: number) {
-  new DataView(buffer.buffer, buffer.byteOffset, buffer.byteLength).setUint32(
-    offset,
-    value,
-    false,
-  );
-}
-
-function read_u32(buffer: Uint8Array, offset: number): number {
-  return new DataView(
-    buffer.buffer,
-    buffer.byteOffset,
-    buffer.byteLength,
-  ).getUint32(offset, false);
-}
-
-function crc32(data: Uint8Array): number {
-  let crc = 0xffffffff;
-  for (const byte of data) {
-    crc ^= byte;
-    for (let bit = 0; bit < 8; bit++) {
-      crc = (crc >>> 1) ^ (0xedb88320 & -(crc & 1));
-    }
-  }
-  return (crc ^ 0xffffffff) >>> 0;
-}
-
-function concat_bytes(parts: Uint8Array[]): Uint8Array {
-  const result = new Uint8Array(
-    parts.reduce((length, part) => length + part.length, 0),
-  );
-  let offset = 0;
-  for (const part of parts) {
-    result.set(part, offset);
-    offset += part.length;
-  }
-  return result;
-}
-
-export function add_png_dpi_metadata(png: Uint8Array, dpi: number): Uint8Array {
-  const signature = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);
-  if (
-    png.length < 33 ||
-    !signature.every((byte, index) => png[index] === byte)
-  ) {
-    throw new Error(m.export_png_data_error());
-  }
-  const chunks: Uint8Array[] = [];
-  let offset = 8;
-  let inserted = false;
-  while (offset + 12 <= png.length) {
-    const length = read_u32(png, offset);
-    const end = offset + 12 + length;
-    if (end > png.length) {
-      throw new Error(m.export_png_chunk_error());
-    }
-    const type = new TextDecoder().decode(png.slice(offset + 4, offset + 8));
-    if (type !== "pHYs") {
-      chunks.push(png.slice(offset, end));
-    }
-    if (type === "IHDR" && !inserted) {
-      const pixels_per_meter = Math.round(normalized_dpi(dpi) / 0.0254);
-      const physical = new Uint8Array(21);
-      write_u32(physical, 0, 9);
-      physical.set([112, 72, 89, 115], 4);
-      write_u32(physical, 8, pixels_per_meter);
-      write_u32(physical, 12, pixels_per_meter);
-      physical[16] = 1;
-      write_u32(physical, 17, crc32(physical.slice(4, 17)));
-      chunks.push(physical);
-      inserted = true;
-    }
-    offset = end;
-  }
-  if (!inserted || offset !== png.length) {
-    throw new Error(m.export_png_structure_error());
-  }
-  return concat_bytes([signature, ...chunks]);
-}
-
-function pdf_color(value: string): Color {
-  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(value);
-  if (hex) {
-    const expanded =
-      hex[1].length === 3
-        ? hex[1]
-            .split("")
-            .map((part) => `${part}${part}`)
-            .join("")
-        : hex[1];
-    if (!pdf_rgb) {
-      throw new Error(m.export_pdf_color_error());
-    }
-    return pdf_rgb(
-      Number.parseInt(expanded.slice(0, 2), 16) / 255,
-      Number.parseInt(expanded.slice(2, 4), 16) / 255,
-      Number.parseInt(expanded.slice(4, 6), 16) / 255,
-    );
-  }
-  const channels = /^rgb\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)$/i.exec(value);
-  if (!pdf_rgb) {
-    throw new Error(m.export_pdf_color_error());
-  }
-  if (channels) {
-    return pdf_rgb(
-      Number(channels[1]) / 255,
-      Number(channels[2]) / 255,
-      Number(channels[3]) / 255,
-    );
-  }
-  return pdf_rgb(0.39, 0.45, 0.55);
-}
-
-interface CalendarPdfFonts {
-  fallbacks: PDFFont[];
-  outline?: CalendarPdfOutlineFont;
-}
-
-type FontkitPathCommand =
-  | { command: "moveTo" | "lineTo"; args: [number, number] }
-  | { command: "quadraticCurveTo"; args: [number, number, number, number] }
-  | {
-      command: "bezierCurveTo";
-      args: [number, number, number, number, number, number];
-    }
-  | { command: "closePath"; args: [] };
-
-interface CalendarPdfOutlineFont {
-  unitsPerEm: number;
-  hasGlyphForCodePoint(code_point: number): boolean;
-  layout(value: string): {
-    glyphs: Array<{ path: { commands: FontkitPathCommand[] } }>;
-    positions: Array<{
-      xAdvance: number;
-      yAdvance: number;
-      xOffset: number;
-      yOffset: number;
-    }>;
-    advanceWidth: number;
-  };
-}
-
-function pdf_standard_font_for_character(
-  fonts: CalendarPdfFonts,
-  character: string,
-): PDFFont | undefined {
-  for (const font of fonts.fallbacks) {
-    try {
-      font.encodeText(character);
-      return font;
-    } catch {
-      // Try the next non-embedded standard font.
-    }
-  }
-  return undefined;
-}
-
-function outline_font_supports(
-  font: CalendarPdfOutlineFont | undefined,
-  character: string,
-): boolean {
-  const code_point = character.codePointAt(0);
-  return (
-    code_point !== undefined && Boolean(font?.hasGlyphForCodePoint(code_point))
-  );
-}
-
-function pdf_safe_text(fonts: CalendarPdfFonts, value: string): string {
-  return Array.from(value)
-    .map((character) => {
-      if (pdf_standard_font_for_character(fonts, character)) {
-        return character;
-      }
-      return outline_font_supports(fonts.outline, character) ? character : "?";
-    })
-    .join("");
-}
-
-function pdf_text_width(
-  fonts: CalendarPdfFonts,
-  value: string,
-  size: number,
-): number {
-  return Array.from(value).reduce((width, character) => {
-    const standard = pdf_standard_font_for_character(fonts, character);
-    if (standard) {
-      return width + standard.widthOfTextAtSize(character, size);
-    }
-    if (outline_font_supports(fonts.outline, character)) {
-      return (
-        width +
-        (fonts.outline!.layout(character).advanceWidth /
-          fonts.outline!.unitsPerEm) *
-          size
-      );
-    }
-    return width + fonts.fallbacks[0].widthOfTextAtSize("?", size);
-  }, 0);
-}
-
-function svg_number(value: number): string {
-  const rounded = Math.round(value * 100) / 100;
-  return String(Object.is(rounded, -0) ? 0 : rounded);
-}
-
-export function fontkit_path_to_flipped_svg(
-  commands: FontkitPathCommand[],
-): string {
-  return commands
-    .map((entry) => {
-      const args = entry.args;
-      switch (entry.command) {
-        case "moveTo":
-          return `M${svg_number(args[0]!)} ${svg_number(-args[1]!)}`;
-        case "lineTo":
-          return `L${svg_number(args[0]!)} ${svg_number(-args[1]!)}`;
-        case "quadraticCurveTo":
-          return `Q${svg_number(args[0]!)} ${svg_number(-args[1]!)} ${svg_number(args[2]!)} ${svg_number(-args[3]!)}`;
-        case "bezierCurveTo":
-          return `C${svg_number(args[0]!)} ${svg_number(-args[1]!)} ${svg_number(args[2]!)} ${svg_number(-args[3]!)} ${svg_number(args[4]!)} ${svg_number(-args[5]!)}`;
-        case "closePath":
-          return "Z";
-      }
-    })
-    .join("");
-}
-
-function draw_outline_character(
-  page: PDFPage,
-  font: CalendarPdfOutlineFont,
-  character: string,
-  left: number,
-  baseline: number,
-  size: number,
-  color: Color,
-) {
-  const run = font.layout(character);
-  const glyph_scale = size / font.unitsPerEm;
-  let pen_x = 0;
-  let pen_y = 0;
-  run.glyphs.forEach((glyph, index) => {
-    const position = run.positions[index];
-    if (!position) {
-      return;
-    }
-    if (glyph.path.commands.length > 0) {
-      page.drawSvgPath(fontkit_path_to_flipped_svg(glyph.path.commands), {
-        x: left + (pen_x + position.xOffset) * glyph_scale,
-        y: baseline + (pen_y + position.yOffset) * glyph_scale,
-        scale: glyph_scale,
-        color,
-      });
-    }
-    pen_x += position.xAdvance;
-    pen_y += position.yAdvance;
-  });
 }
 
 function measure_pdf_calendar(
@@ -1039,73 +802,7 @@ function measure_pdf_calendar(
       });
     }
   }
-  const row_count = Math.max(1, Math.ceil(days.length / 7));
-  const row_heights = Array.from({ length: row_count }, (_, row) => {
-    const tallest_day = Math.max(
-      0,
-      ...days
-        .slice(row * 7, row * 7 + 7)
-        .map((day) =>
-          day.tasks.reduce(
-            (height, entry, index) =>
-              height +
-              (layouts.get(entry)?.height ?? 48) +
-              (index > 0 ? TASK_GAP : 0),
-            0,
-          ),
-        ),
-    );
-    return Math.max(MIN_ROW_HEIGHT, DAY_HEADER_HEIGHT + 25 + tallest_day);
-  });
-  let grid_top = PAGE_PADDING;
-  if (title_lines.length > 0) {
-    grid_top += title_lines.length * 44;
-  }
-  if (options.show_details) {
-    grid_top += 36;
-  }
-  if (title_lines.length > 0 || options.show_details) {
-    grid_top += 18;
-  }
-  const logical_width = grid_width + PAGE_PADDING * 2;
-  const logical_height =
-    grid_top +
-    WEEKDAY_HEIGHT +
-    row_heights.reduce((sum, value) => sum + value, 0) +
-    PAGE_PADDING;
-  return {
-    title_lines,
-    layouts,
-    row_heights,
-    logical_width,
-    logical_height,
-    grid_top,
-  };
-}
-
-function fit_pdf_text(
-  fonts: CalendarPdfFonts,
-  value: string,
-  size: number,
-  max_width: number,
-): string {
-  const safe = pdf_safe_text(fonts, value);
-  if (pdf_text_width(fonts, safe, size) <= max_width) {
-    return safe;
-  }
-  const characters = Array.from(safe);
-  let low = 0;
-  let high = characters.length;
-  while (low < high) {
-    const middle = Math.ceil((low + high) / 2);
-    const candidate = `${characters.slice(0, middle).join("")}...`;
-    if (pdf_text_width(fonts, candidate, size) <= max_width) {
-      low = middle;
-    } else {
-      high = middle - 1;
-    }
-  }
-  return `${characters.slice(0, low).join("")}...`;
+  return measure_grid(days, layouts, title_lines, options);
 }
 
 function vector_page_geometry(
@@ -1156,55 +853,16 @@ function draw_vector_calendar_page(
     baseline: number,
     size: number,
     color: string,
-  ) => {
-    const safe = pdf_safe_text(fonts, value);
-    let run = "";
-    let run_font: PDFFont | undefined;
-    let logical_x = left;
-    const flush = () => {
-      if (!run || !run_font) {
-        return;
-      }
-      page.drawText(run, {
-        x: x(logical_x),
-        y: baseline_y(baseline),
-        size: size * scale,
-        font: run_font,
-        color: pdf_color(color),
-      });
-      logical_x += run_font.widthOfTextAtSize(run, size);
-      run = "";
-    };
-    for (const character of Array.from(safe)) {
-      const character_font = pdf_standard_font_for_character(fonts, character);
-      if (
-        !character_font &&
-        fonts.outline &&
-        outline_font_supports(fonts.outline, character)
-      ) {
-        flush();
-        draw_outline_character(
-          page,
-          fonts.outline,
-          character,
-          x(logical_x),
-          baseline_y(baseline),
-          size * scale,
-          pdf_color(color),
-        );
-        logical_x += pdf_text_width(fonts, character, size);
-        run_font = undefined;
-        continue;
-      }
-      const selected_font = character_font ?? fonts.fallbacks[0];
-      if (run_font && selected_font !== run_font) {
-        flush();
-      }
-      run_font = selected_font;
-      run += character_font ? character : "?";
-    }
-    flush();
-  };
+  ) =>
+    draw_pdf_text(
+      page,
+      fonts,
+      value,
+      x(left),
+      baseline_y(baseline),
+      size * scale,
+      color,
+    );
 
   page.drawRectangle({
     x: 0,
@@ -1280,8 +938,8 @@ function draw_vector_calendar_page(
         borderWidth: Math.max(0.5, scale),
       });
 
-      const day_number = String(day.date.getDate());
-      const day_width = pdf_text_width(fonts, day_number, 16);
+      const day_label = String(day.date.getDate());
+      const day_width = pdf_text_width(fonts, day_label, 16);
       if (day.is_today) {
         page.drawCircle({
           x: x(cell_x + 29),
@@ -1291,7 +949,7 @@ function draw_vector_calendar_page(
         });
       }
       draw_text(
-        day_number,
+        day_label,
         cell_x + 29 - day_width / 2,
         row_top + 33,
         16,
@@ -1301,8 +959,9 @@ function draw_vector_calendar_page(
             ? palette.text
             : palette.outside_text,
       );
-      if (day.tasks.length > 0) {
-        const count = String(day.tasks.length);
+      const entry_count = measured.weeks[row].counts[column];
+      if (entry_count > 0) {
+        const count = formatNumber(entry_count);
         const count_width = pdf_text_width(fonts, count, 12);
         draw_text(
           count,
@@ -1313,8 +972,11 @@ function draw_vector_calendar_page(
         );
       }
 
-      let task_top = row_top + DAY_HEADER_HEIGHT;
-      for (const entry of day.tasks) {
+      let task_top =
+        row_top +
+        DAY_HEADER_HEIGHT +
+        measured.weeks[row].lanes[column] * (BAR_HEIGHT + TASK_GAP);
+      for (const entry of measured.weeks[row].cards[column]) {
         const layout = measured.layouts.get(entry);
         if (!layout) {
           continue;
@@ -1367,18 +1029,8 @@ function draw_vector_calendar_page(
             entry.archived ? palette.secondary_text : palette.text,
           ),
         );
-        const status = entry.archived
-          ? ` - ${m.explorer_archived()}`
-          : entry.preview
-            ? ` - ${m.calendar_recurring_preview()}`
-            : "";
         draw_text(
-          fit_pdf_text(
-            fonts,
-            `${entry.column.name}${status}`,
-            12,
-            card_width - 27,
-          ),
+          fit_pdf_text(fonts, task_details(entry, " - "), 12, card_width - 27),
           text_x,
           task_top + layout.title_lines.length * 18 + 22,
           12,
@@ -1386,6 +1038,27 @@ function draw_vector_calendar_page(
         );
         task_top += layout.height + TASK_GAP;
       }
+    }
+    for (const bar of measured.weeks[row]?.bars ?? []) {
+      const { left, width, top } = bar_geometry(bar);
+      const colors = bar_colors(bar.entry, options.theme);
+      page.drawRectangle({
+        x: x(left),
+        y: rect_y(row_top + top, BAR_HEIGHT),
+        width: width * scale,
+        height: BAR_HEIGHT * scale,
+        color: pdf_color(colors.fill),
+        borderColor: pdf_color(colors.stroke),
+        borderWidth: scale,
+        borderDashArray: colors.dash?.map((value) => value * scale),
+      });
+      draw_text(
+        fit_pdf_text(fonts, bar_label(bar.entry, " - "), 14, width - 20),
+        left + 10,
+        row_top + top + 19,
+        14,
+        colors.text,
+      );
     }
     row_top += row_height;
   }
@@ -1399,25 +1072,10 @@ export async function build_vector_calendar_pdf(
   if (pages.length === 0) {
     throw new Error(m.export_pdf_page_error());
   }
-  const { PDFDocument, StandardFonts, rgb } = await import("pdf-lib");
-  pdf_rgb = rgb;
-  const document = await PDFDocument.create();
-  // PDF has no CSS-like system font fallback. These standard fonts are supplied
-  // by the viewer and add no font files to the exported document.
-  const fonts: CalendarPdfFonts = {
-    fallbacks: await Promise.all(
-      [
-        StandardFonts.Helvetica,
-        StandardFonts.TimesRoman,
-        StandardFonts.Courier,
-        StandardFonts.Symbol,
-        StandardFonts.ZapfDingbats,
-      ].map((font) => document.embedFont(font)),
-    ),
-    outline: outline_font,
-  };
-  document.setTitle(m.export_document_title());
-  document.setCreator("Cardbe");
+  const { document, fonts } = await create_pdf_document(
+    m.export_document_title(),
+    outline_font,
+  );
   for (const prepared of pages) {
     const page = document.addPage();
     draw_vector_calendar_page(
@@ -1433,60 +1091,16 @@ export async function build_vector_calendar_pdf(
   return document.save({ useObjectStreams: false });
 }
 
-async function create_calendar_outline_font(
-  font_data: ArrayBuffer | Uint8Array,
-): Promise<CalendarPdfOutlineFont> {
-  // The package's ESM build exports a default object, but its declarations only list named members.
-  const { default: fontkit } =
-    (await import("@pdf-lib/fontkit")) as unknown as { default: FontkitModule };
-  const bytes =
-    font_data instanceof Uint8Array ? font_data : new Uint8Array(font_data);
-  const loaded = fontkit.create(bytes) as FontkitFont | FontkitCollection;
-  if (!("fonts" in loaded)) {
-    return loaded as unknown as CalendarPdfOutlineFont;
-  }
-  const preferred = loaded.fonts.find((candidate) =>
-    /(?:TC|Traditional|JhengHei|PingFang)/i.test(
-      candidate.postscriptName ?? "",
+function calendar_pdf_texts(pages: PreparedCalendarPage[]): string[] {
+  return pages.flatMap((page) => [
+    page.title,
+    ...page.days.flatMap((day) =>
+      day.tasks.flatMap((entry) => [
+        task_title(entry),
+        task_details(entry, " - "),
+      ]),
     ),
-  );
-  const selected = preferred ?? loaded.fonts[0];
-  if (!selected) {
-    throw new Error(m.export_font_empty());
-  }
-  return selected as unknown as CalendarPdfOutlineFont;
-}
-
-let calendar_pdf_font: Promise<ArrayBuffer> | undefined;
-
-function load_calendar_pdf_font(): Promise<ArrayBuffer> {
-  calendar_pdf_font ??= invoke<ArrayBuffer>("get_calendar_pdf_font").catch(
-    (error) => {
-      calendar_pdf_font = undefined;
-      throw error;
-    },
-  );
-  return calendar_pdf_font;
-}
-
-function calendar_pdf_needs_outlines(pages: PreparedCalendarPage[]): boolean {
-  // Non-ASCII text needs font outlines; the ASCII range includes control characters.
-  /* oxlint-disable no-control-regex */
-  return (
-    getLocale() === "zh-TW" ||
-    pages.some(
-      (page) =>
-        /[^\x00-\x7f]/.test(page.title) ||
-        page.days.some((day) =>
-          day.tasks.some(
-            (entry) =>
-              /[^\x00-\x7f]/.test(task_title(entry)) ||
-              /[^\x00-\x7f]/.test(entry.column.name),
-          ),
-        ),
-    )
-  );
-  /* oxlint-enable no-control-regex */
+  ]);
 }
 
 export async function render_calendar_export(
@@ -1500,9 +1114,9 @@ export async function render_calendar_export(
     throw new Error(m.export_select_month());
   }
   if (format === "pdf") {
-    const outline_font = calendar_pdf_needs_outlines(prepared)
-      ? await create_calendar_outline_font(await load_calendar_pdf_font())
-      : undefined;
+    const outline_font = await load_pdf_outline_font(
+      calendar_pdf_texts(prepared),
+    );
     const pdf = await build_vector_calendar_pdf(
       prepared,
       options.pdf_paper,
@@ -1517,9 +1131,6 @@ export async function render_calendar_export(
     ...options,
     png_layout: "combined",
   });
-  if (estimate.too_large) {
-    throw new Error(m.export_large_error());
-  }
   const output = document.createElement("canvas");
   output.width = estimate.width;
   output.height = estimate.height;
@@ -1542,28 +1153,7 @@ export async function render_calendar_export(
     rendered.canvas.height = 1;
     await next_frame();
   }
-  const png = new Uint8Array(
-    await (await canvas_blob(output, "image/png")).arrayBuffer(),
-  );
-  const metadata = add_png_dpi_metadata(png, normalized_dpi(options.dpi));
-  return new Blob([metadata as Uint8Array<ArrayBuffer>], {
-    type: "image/png",
-  });
-}
-
-function safe_filename_stem(filename: string): string {
-  const without_extension = filename.trim().replace(/\.(png|pdf)$/i, "");
-  return (
-    without_extension
-      // Windows filenames cannot contain ASCII control characters.
-      // oxlint-disable-next-line no-control-regex
-      .replace(/[<>:"/\\|?*\u0000-\u001f]/g, "-")
-      .replace(/\s+/g, " ") || "calendar"
-  );
-}
-
-function safe_filename(filename: string, format: CalendarExportFormat): string {
-  return `${safe_filename_stem(filename)}.${format}`;
+  return canvas_png_blob(output, options.dpi);
 }
 
 async function available_png_path(
@@ -1618,6 +1208,7 @@ export async function save_split_calendar_png_export(
     const label = safe_filename_stem(
       periods[index]?.label ??
         m.export_month_label({ month: formatNumber(index + 1) }),
+      "calendar",
     );
     const order = String(index + 1).padStart(number_width, "0");
     const file_path = await available_png_path(
@@ -1635,23 +1226,10 @@ export async function save_split_calendar_png_export(
   return pages.length;
 }
 
-export async function save_calendar_export(
+export function save_calendar_export(
   blob: Blob,
   filename: string,
   format: CalendarExportFormat,
 ): Promise<boolean> {
-  const file_path = await save({
-    filters: [
-      {
-        name: format === "pdf" ? m.export_pdf_document() : m.export_png_image(),
-        extensions: [format],
-      },
-    ],
-    defaultPath: safe_filename(filename, format),
-  });
-  if (!file_path) {
-    return false;
-  }
-  await writeFile(file_path, new Uint8Array(await blob.arrayBuffer()));
-  return true;
+  return save_export(blob, filename, format, "calendar");
 }

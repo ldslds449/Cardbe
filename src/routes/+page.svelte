@@ -1888,6 +1888,7 @@
                 <div class="min-h-0 min-w-0 flex-1">
                   <GanttView
                     board_id={board.active_board_id}
+                    board_name={active_board_summary?.name}
                     columns={board.columns}
                     archives={board.archives}
                     {search_text}
@@ -1899,6 +1900,8 @@
                     onCopyTaskLink={copy_task_link}
                     onEditTask={edit_task_by_id}
                     onDuplicateTask={(task) => board.duplicate_task(task.id)}
+                    onDuplicateTasks={(task_ids) =>
+                      void board.duplicate_tasks(task_ids)}
                     onSaveAsTemplate={open_save_template_dialog}
                     onExportTask={share_task}
                     onArchiveTask={(task) => board.archive_task(task.id)}
@@ -1906,6 +1909,10 @@
                       board.unarchive_task(column_id, task_id)}
                     onDeleteTask={(task) => board.delete_task(task.id)}
                     onRescheduleTask={reschedule_task}
+                    onMoveTasks={(task_ids, column_id) =>
+                      void board.move_tasks(task_ids, column_id)}
+                    onShiftTasks={(task_ids, days) =>
+                      void board.shift_tasks_dates(task_ids, days)}
                     read_only={active_board_read_only}
                   />
                 </div>

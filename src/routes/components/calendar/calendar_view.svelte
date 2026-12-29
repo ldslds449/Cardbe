@@ -1073,10 +1073,10 @@
 {#if !read_only}
   <CalendarExportDialog
     bind:open={export_dialog_open}
-    days={calendar_days}
     {columns}
     {archives}
     {search_text}
+    {search_task_ids}
     {visible_date}
     {today}
     {show_archived}

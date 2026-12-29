@@ -182,6 +182,42 @@
   "gantt_empty_title": "還沒有排程的任務",
   "gantt_empty_description": "替任務設定開始或到期日期，就會顯示在時間軸上。",
   "gantt_keyboard_hint": "按 Alt＋左右鍵可將任務前後移動一天；按 Alt＋Shift＋左右鍵可調整到期日期。",
+  "gantt_export_show_bar_titles": "在長條上顯示任務名稱",
+  "gantt_export_title": "匯出甘特圖",
+  "gantt_export_description": "將時間軸存成圖片或 PDF，不需安裝 Cardbe 也能開啟。會套用目前的搜尋與封存篩選。",
+  "gantt_export_document_title": "甘特圖匯出",
+  "gantt_export_date": "匯出日期：{date}",
+  "gantt_export_success": "已將甘特圖匯出為 {format}",
+  "gantt_export_error": "無法匯出甘特圖",
+  "gantt_export_empty": "這段期間沒有已排程的任務。",
+  "gantt_export_png_large": "圖片很大，匯出會比較久、占用較多記憶體，有些程式可能打不開。若要縮小，可以降低 DPI、改用較大的時間刻度、減少月份，或改用 PDF。",
+  "gantt_export_pdf_large": "PDF 頁面很大，有些閱讀器可能無法正常顯示。若要縮小，可以改用 A4 或 A3、改用較大的時間刻度，或減少月份。",
+  "gantt_export_paper_hint": "時間軸或任務較多時，會自動分成多頁。",
+  "export_max_months": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "最多 {countFormatted} 個月"
+      }
+    }
+  ],
+  "gantt_total_days": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "共 {countFormatted} 天"
+      }
+    }
+  ],
+  "gantt_selection_hint": "按住 Ctrl 或 ⌘ 點擊可選取多個任務，按住 Shift 點擊可連續選取。拖曳任一選取的長條即可一起平移，也可以按 Alt＋左右鍵一次移動一天。按 Esc 取消選取。",
+  "task_dates_shifted_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已平移 {countFormatted} 個任務的日期"
+      }
+    }
+  ],
   "gantt_summary": [
     {
       "declarations": ["input count", "local countFormatted = count: number"],
@@ -624,6 +660,18 @@
   "floating_task_close": "關閉浮動任務",
   "floating_task_missing_description": "這個任務已刪除、封存，或移到其他看板。",
   "task_edit_action": "編輯任務",
+  "task_duplicated_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": { "count=*": "已複製 {countFormatted} 個任務" }
+    }
+  ],
+  "task_duplicate_selected": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": { "count=*": "複製選取的 {countFormatted} 個任務" }
+    }
+  ],
   "task_duplicate_action": "複製任務",
   "task_share": "分享任務",
   "task_archive_action": "封存任務",
@@ -718,14 +766,7 @@
   "calendar_select_month": "選取月份",
   "calendar_previous_year": "上一年",
   "calendar_next_year": "下一年",
-  "calendar_months_year": [
-    {
-      "declarations": ["input year", "local yearFormatted = year: number"],
-      "match": {
-        "year=*": "{yearFormatted} 年的月份"
-      }
-    }
-  ],
+  "calendar_months_year": "{year} 年的月份",
   "calendar_view": "行事曆檢視",
   "calendar_month": "月",
   "calendar_week": "週",
@@ -875,6 +916,7 @@
   "ui_pdf_page_size": "PDF 紙張大小",
   "ui_pagination": "分頁方式",
   "ui_weeks": "週",
+  "export_show_title": "顯示標題",
   "ui_show_entry_count_and_date": "顯示項目數與日期",
   "ui_calculating_output_size": "正在計算輸出大小…",
   "ui_vector_pdf_scalable_text_and_graphics": "向量 PDF · 文字與圖形可自由縮放",
@@ -1035,7 +1077,6 @@
   "share_labels_description": "只要卡片有其中任一標籤，就會自動納入分享；之後新增的卡片也適用。",
   "share_delete_description": "網址將永久失效。若之後還要使用，請改用「停用」。",
   "export_description": "選擇匯出內容、外觀、解析度與頁面配置。",
-  "export_max_months": "· 最多 12 個月",
   "export_canvas_memory": "MB 記憶體",
   "export_sample": "範例：",
   "share_device_wait_description": "請等待看板擁有者核准此裝置，核准狀態會自動更新。",
@@ -1206,8 +1247,8 @@
   "ui_rendering": "產生中…",
   "ui_preparing": "準備中…",
   "ui_export_pngs": "匯出 PNG 圖片",
-  "ui_a_monthly_image_is_too_large_lower_the_dpi_hide_empty_first_last_weeks_or_use_pdf": "單月圖片過大。請降低 DPI、隱藏月初或月底的空白週，或改用 PDF。",
-  "ui_output_is_too_large_lower_the_dpi_hide_empty_first_last_weeks_use_separate_png_images_or_use_pdf": "輸出檔案過大。請降低 DPI、隱藏月初或月底的空白週、分開匯出 PNG，或改用 PDF。",
+  "calendar_export_png_large": "圖片很大，匯出會比較久、占用較多記憶體，有些程式可能打不開。若要縮小，可以降低 DPI、隱藏月初或月底的空白週，或改用 PDF。",
+  "calendar_export_combined_png_large": "圖片很大，匯出會比較久、占用較多記憶體，有些程式可能打不開。若要縮小，可以降低 DPI、隱藏月初或月底的空白週、分開匯出 PNG，或改用 PDF。",
   "ui_disabled": "已停用",
   "ui_no_expiration": "不設期限",
   "ui_disable_view": "停用網頁",
@@ -1455,7 +1496,6 @@
   "export_a4_landscape": "A4 橫向",
   "export_a3_landscape": "A3 橫向",
   "export_canvas_error": "無法使用圖片繪製功能",
-  "export_create_error": "無法產生匯出檔案",
   "export_png_data_error": "PNG 資料格式不正確",
   "export_png_chunk_error": "PNG 區塊資料不正確",
   "export_png_structure_error": "PNG 檔案結構不正確",
@@ -1464,7 +1504,9 @@
   "export_font_empty": "系統未提供可用的字型",
   "export_font_error": "無法載入 PDF 匯出所需的系統字型",
   "export_select_month": "請至少選取一個月份",
-  "export_large_error": "跨月圖片過大，請降低 DPI 或減少匯出月份。",
+  "export_large_confirm": "仍要匯出",
+  "export_large_title": "檔案很大，仍要匯出嗎？",
+  "export_too_large_error": "圖片超過系統能產生的大小，請降低 DPI、減少月份，或改用 PDF。",
   "export_filename_error": "所選資料夾中沒有可用的檔名",
   "export_pdf_document": "PDF 文件",
   "export_png_image": "PNG 圖片",
@@ -1502,7 +1544,6 @@
   "share_stopped_named": "無法更新「{name}」的內容，已停止分享。",
   "template_preview_named": "預覽範本「{name}」",
   "template_delete_confirm": "確定要刪除範本「{name}」嗎？",
-  "export_dpi_error": "目前 DPI 設定下的行事曆過大，請降低 DPI 或減少匯出月份。",
   "share_revoke_retry": "無法撤銷分享連結，請重試。",
   "share_revoke_delete": "無法撤銷分享連結，請重試後再刪除看板。",
   "share_revoke_restore": "無法撤銷分享連結，請重試後再還原所有資料。",
@@ -2627,6 +2668,5 @@
   "template_no_columns": "請先建立欄位，才能使用範本。",
   "template_kept_fields": "範本會保留標題、描述、標籤、優先度、顏色與檢查清單。",
   "template_reset_fields": "日期、重複、釘選、等待中的卡片與檢查清單完成狀態不會存入範本。",
-  "calendar_export_pdf_too_large": "PDF 頁面過大。請降低 DPI，或改為每週匯出一頁。",
   "common_unknown": "未知"
 }

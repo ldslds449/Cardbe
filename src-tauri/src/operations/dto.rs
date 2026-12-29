@@ -296,7 +296,7 @@ pub fn items(input: Vec<TaskItemInput>) -> Vec<models::TaskItem> {
 }
 
 /// Matches the frontend's `crypto.randomUUID()` item identifiers.
-fn random_item_id() -> String {
+pub(crate) fn random_item_id() -> String {
     let mut bytes = [0u8; 16];
     bytes.copy_from_slice(&iroh::SecretKey::generate().to_bytes()[..16]);
     bytes[6] = (bytes[6] & 0x0f) | 0x40;

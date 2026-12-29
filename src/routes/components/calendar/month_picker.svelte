@@ -105,7 +105,7 @@
         <ChevronLeftIcon />
       </Button>
       <div class="text-sm font-semibold" aria-live="polite">
-        {formatNumber(display_year)}
+        {formatNumber(display_year, { useGrouping: false })}
       </div>
       <Button
         variant="ghost"

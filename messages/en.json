@@ -194,6 +194,60 @@
   "gantt_empty_title": "No scheduled tasks",
   "gantt_empty_description": "Give a task a start or due date to see it on the timeline.",
   "gantt_keyboard_hint": "Alt+Left or Alt+Right moves the task by a day. Alt+Shift+Left or Alt+Shift+Right changes the due date.",
+  "gantt_export_show_bar_titles": "Show task names on bars",
+  "gantt_export_title": "Export Gantt chart",
+  "gantt_export_description": "Save the timeline as an image or PDF that opens without Cardbe. The current search and archived filters apply.",
+  "gantt_export_document_title": "Gantt chart export",
+  "gantt_export_date": "Exported {date}",
+  "gantt_export_success": "Gantt chart exported as {format}",
+  "gantt_export_error": "Couldn't export the Gantt chart",
+  "gantt_export_empty": "No scheduled tasks in these months.",
+  "gantt_export_png_large": "This image is large. Exporting takes longer and uses more memory, and some programs may not open it. To make it smaller, lower the DPI, use a coarser scale, export fewer months, or use PDF.",
+  "gantt_export_pdf_large": "This PDF page is large, and some viewers may not display it correctly. To make it smaller, choose A4 or A3, use a coarser scale, or export fewer months.",
+  "gantt_export_paper_hint": "Long timelines and task lists continue on more pages.",
+  "export_max_months": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Up to {countFormatted} month",
+        "countPlural=*": "Up to {countFormatted} months"
+      }
+    }
+  ],
+  "gantt_total_days": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} day",
+        "countPlural=*": "{countFormatted} days"
+      }
+    }
+  ],
+  "gantt_selection_hint": "Ctrl- or ⌘-click to select several tasks, or Shift-click for a range. Drag a selected bar to move them together, or press Alt+Left or Alt+Right to move them by a day. Press Esc to clear.",
+  "task_dates_shifted_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Moved the dates of {countFormatted} task",
+        "countPlural=*": "Moved the dates of {countFormatted} tasks"
+      }
+    }
+  ],
   "gantt_summary": [
     {
       "declarations": [
@@ -783,6 +837,34 @@
   "floating_task_close": "Close floating task",
   "floating_task_missing_description": "This task was deleted, archived, or moved to another board.",
   "task_edit_action": "Edit Task",
+  "task_duplicated_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Duplicated {countFormatted} task",
+        "countPlural=*": "Duplicated {countFormatted} tasks"
+      }
+    }
+  ],
+  "task_duplicate_selected": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Duplicate {countFormatted} Task",
+        "countPlural=*": "Duplicate {countFormatted} Tasks"
+      }
+    }
+  ],
   "task_duplicate_action": "Duplicate Task",
   "task_share": "Share Task",
   "task_archive_action": "Archive Task",
@@ -889,14 +971,7 @@
   "calendar_select_month": "Select month",
   "calendar_previous_year": "Previous year",
   "calendar_next_year": "Next year",
-  "calendar_months_year": [
-    {
-      "declarations": ["input year", "local yearFormatted = year: number"],
-      "match": {
-        "year=*": "Months in {yearFormatted}"
-      }
-    }
-  ],
+  "calendar_months_year": "Months in {year}",
   "calendar_view": "Calendar view",
   "calendar_month": "Month",
   "calendar_week": "Week",
@@ -1070,6 +1145,7 @@
   "ui_pdf_page_size": "PDF page size",
   "ui_pagination": "Pagination",
   "ui_weeks": "Weeks",
+  "export_show_title": "Show title",
   "ui_show_entry_count_and_date": "Show entry count and date",
   "ui_calculating_output_size": "Calculating output size...",
   "ui_vector_pdf_scalable_text_and_graphics": "Vector PDF · Scalable text and graphics",
@@ -1230,7 +1306,6 @@
   "share_labels_description": "Cards with any of these labels are included automatically, including cards created later.",
   "share_delete_description": "The web address stops working permanently. Use Disable if you may publish it again.",
   "export_description": "Choose the content, appearance, resolution, and page layout for the calendar export.",
-  "export_max_months": "· Maximum 12 months",
   "export_canvas_memory": "MB memory",
   "export_sample": "Sample:",
   "share_device_wait_description": "The owner needs to approve this device. This screen checks automatically.",
@@ -1422,8 +1497,8 @@
   "ui_rendering": "Rendering...",
   "ui_preparing": "Preparing...",
   "ui_export_pngs": "Export PNGs",
-  "ui_a_monthly_image_is_too_large_lower_the_dpi_hide_empty_first_last_weeks_or_use_pdf": "A monthly image is too large. Lower the DPI, hide empty first/last weeks, or use PDF.",
-  "ui_output_is_too_large_lower_the_dpi_hide_empty_first_last_weeks_use_separate_png_images_or_use_pdf": "Output is too large. Lower the DPI, hide empty first/last weeks, use separate PNG images, or use PDF.",
+  "calendar_export_png_large": "This image is large. Exporting takes longer and uses more memory, and some programs may not open it. To make it smaller, lower the DPI, hide empty first/last weeks, or use PDF.",
+  "calendar_export_combined_png_large": "This image is large. Exporting takes longer and uses more memory, and some programs may not open it. To make it smaller, lower the DPI, hide empty first/last weeks, use separate PNG images, or use PDF.",
   "ui_disabled": "Disabled",
   "ui_no_expiration": "No expiration",
   "ui_disable_view": "Disable view",
@@ -1702,7 +1777,6 @@
   "export_a4_landscape": "A4 landscape",
   "export_a3_landscape": "A3 landscape",
   "export_canvas_error": "Canvas rendering is unavailable",
-  "export_create_error": "Couldn't create the exported file",
   "export_png_data_error": "Invalid PNG data",
   "export_png_chunk_error": "Invalid PNG chunk data",
   "export_png_structure_error": "Invalid PNG structure",
@@ -1711,7 +1785,9 @@
   "export_font_empty": "The system font collection is empty",
   "export_font_error": "Couldn't load a system font for PDF export",
   "export_select_month": "Select at least one month to export",
-  "export_large_error": "This multi-month image is too large. Lower the DPI or export fewer months.",
+  "export_large_confirm": "Export anyway",
+  "export_large_title": "Export this large file?",
+  "export_too_large_error": "The image is larger than this system can create. Lower the DPI, export fewer months, or use PDF.",
   "export_filename_error": "Couldn't find an available file name in the selected folder",
   "export_pdf_document": "PDF document",
   "export_png_image": "PNG image",
@@ -1752,7 +1828,6 @@
   "share_stopped_named": "Sharing stopped for “{name}” because its content could not be updated.",
   "template_preview_named": "Preview template {name}",
   "template_delete_confirm": "Are you sure you want to delete the template “{name}”?",
-  "export_dpi_error": "This calendar is too large at the selected DPI. Lower the DPI or export fewer months.",
   "share_revoke_retry": "Couldn't revoke this share link. Try again.",
   "share_revoke_delete": "Couldn't revoke this share link. Try again before deleting this board.",
   "share_revoke_restore": "Couldn't revoke this share link. Try again before restoring everything.",
@@ -2973,6 +3048,5 @@
   "template_no_columns": "Add a column before using a template.",
   "template_kept_fields": "The template keeps the title, description, labels, priority, color, and checklist.",
   "template_reset_fields": "Dates, repeats, pinning, blockers, and checklist progress aren't saved.",
-  "calendar_export_pdf_too_large": "A PDF page is too large. Lower the DPI or export one page per week.",
   "common_unknown": "Unknown"
 }

@@ -469,6 +469,34 @@ pub fn set_tasks_priority(
 }
 
 #[tauri::command]
+pub fn shift_tasks_dates(
+    state: State<'_, SharedAppData>,
+    task_ids: Vec<i64>,
+    days: i64,
+    expected_board_id: i64,
+) -> Result<(), CommandError> {
+    let task_ids = crate::board_mutations::unique_task_ids(task_ids)?;
+    update_stored_for_board(&state, expected_board_id, |data| {
+        crate::board_mutations::shift_tasks_dates(data, &task_ids, days)
+    })
+    .map_err(CommandError::from)
+}
+
+#[tauri::command]
+pub fn duplicate_tasks(
+    state: State<'_, SharedAppData>,
+    task_ids: Vec<i64>,
+    expected_board_id: i64,
+) -> Result<(), CommandError> {
+    let task_ids = crate::board_mutations::unique_task_ids(task_ids)?;
+    let now = crate::commands::archive::current_time_millis()?;
+    update_stored_for_board(&state, expected_board_id, |data| {
+        crate::board_mutations::duplicate_tasks(data, &task_ids, now).map(|_| ())
+    })
+    .map_err(CommandError::from)
+}
+
+#[tauri::command]
 pub fn set_done_column(
     state: State<'_, SharedAppData>,
     column_id: Option<i64>,

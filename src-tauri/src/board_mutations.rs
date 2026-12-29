@@ -183,6 +183,66 @@ pub(crate) fn set_tasks_priority(
     Ok(())
 }
 
+/// Moves the dates of several tasks by whole local days, keeping their times.
+/// Like dragging one task, a start later than its due time stays in place.
+pub(crate) fn shift_tasks_dates(
+    data: &mut StoredData,
+    task_ids: &[i64],
+    days: i64,
+) -> Result<(), DomainError> {
+    let shift = |time: u128| {
+        i64::try_from(time)
+            .ok()
+            .and_then(|time| crate::task_dates::add_local_days(time, days))
+            .and_then(|time| u128::try_from(time).ok())
+            // Zero means unset for a start time.
+            .filter(|time| *time > 0)
+            .ok_or(DomainError::InvalidArgument)
+    };
+    for &task_id in task_ids {
+        let (column, index) = task_position(data, task_id)?;
+        let task = &mut data.columns[column].tasks[index];
+        // Legacy tasks without a creation time keep it in `start_time`.
+        let has_start = task.start_time != 0 && task.created_time != 0;
+        let valid_range = task.due_time.is_none_or(|due| {
+            task.start_time <= crate::task_dates::due_limit_millis(due, task.due_at_midnight)
+        });
+        if has_start && valid_range {
+            task.start_time = shift(task.start_time)?;
+        }
+        if let Some(due) = task.due_time {
+            task.due_time = Some(shift(due)?);
+        }
+    }
+    Ok(())
+}
+
+/// Inserts a copy after each task, with its own creation time and checklist
+/// item IDs, and returns the IDs of the copies.
+pub(crate) fn duplicate_tasks(
+    data: &mut StoredData,
+    task_ids: &[i64],
+    created_time: u128,
+) -> Result<Vec<i64>, DomainError> {
+    task_ids
+        .iter()
+        .map(|&task_id| {
+            let (column, index) = task_position(data, task_id)?;
+            let mut copy = data.columns[column].tasks[index].clone();
+            // Legacy tasks without a creation time keep it in `start_time`.
+            if copy.created_time == 0 {
+                copy.start_time = 0;
+            }
+            copy.created_time = created_time;
+            for item in &mut copy.items {
+                item.id = crate::operations::dto::random_item_id();
+            }
+            let column_id = data.columns[column].id;
+            add_task(data, column_id, copy, Some(task_id))
+        })
+        .collect()
+}
+
 /// Replaces the tasks `task_id` waits on, validated like a local edit.
 pub(crate) fn set_task_blocked_by(
     data: &mut StoredData,
@@ -317,6 +377,46 @@ mod tests {
     }
 
     #[test]
+    fn duplicate_tasks_inserts_fresh_copies_after_each_task() {
+        let mut data = two_columns();
+        data.next_task_id = 100;
+        let source = &mut data.columns[0].tasks[0];
+        source.title = "One".into();
+        source.created_time = 5;
+        source.start_time = 7;
+        source.items = vec![crate::models::TaskItem {
+            id: "item".into(),
+            text: "Step".into(),
+            completed: true,
+        }];
+        // Legacy creation time stored as the start.
+        data.columns[1].tasks[1].start_time = 9;
+
+        let copies = duplicate_tasks(&mut data, &[10, 12, 21], 50).unwrap();
+        assert_eq!(
+            ids(&data),
+            vec![
+                vec![10, copies[0], 11, 12, copies[1]],
+                vec![20, 21, copies[2]]
+            ]
+        );
+        let copy = &data.columns[0].tasks[1];
+        assert_eq!(
+            (copy.title.as_str(), copy.created_time, copy.start_time),
+            ("One", 50, 7)
+        );
+        assert_eq!(copy.items[0].text, "Step");
+        assert!(copy.items[0].completed);
+        assert_ne!(copy.items[0].id, "item");
+        assert_eq!(data.columns[0].tasks[0].items[0].id, "item");
+        assert_eq!(data.columns[1].tasks[2].start_time, 0);
+        assert!(matches!(
+            duplicate_tasks(&mut data, &[10, 999], 50),
+            Err(DomainError::TaskNotFound)
+        ));
+    }
+
+    #[test]
     fn set_tasks_priority_sets_and_clears_across_columns() {
         use crate::models::TaskPriority;
         let mut data = two_columns();
@@ -332,6 +432,59 @@ mod tests {
         assert_eq!(priority(&data, 0, 0), None);
         assert!(matches!(
             set_tasks_priority(&mut data, &[99], None),
+            Err(DomainError::TaskNotFound)
+        ));
+    }
+
+    #[test]
+    fn shift_tasks_dates_moves_whole_days_and_keeps_unset_dates() {
+        use chrono::{Local, TimeZone};
+        let at = |day, hour| {
+            Local
+                .with_ymd_and_hms(2026, 6, day, hour, 0, 0)
+                .unwrap()
+                .timestamp_millis() as u128
+        };
+        let mut data = two_columns();
+        let set = |task: &mut Task, created, start, due| {
+            task.created_time = created;
+            task.start_time = start;
+            task.due_time = due;
+        };
+        set(
+            &mut data.columns[0].tasks[0],
+            1,
+            at(10, 9),
+            Some(at(12, 15)),
+        );
+        // Starts after its due time: only the due time moves.
+        set(&mut data.columns[0].tasks[1], 1, at(20, 0), Some(at(12, 0)));
+        // Legacy creation time stored as the start.
+        set(&mut data.columns[0].tasks[2], 0, at(5, 0), Some(at(12, 0)));
+        // Due the day it starts, without a due time of day.
+        set(&mut data.columns[1].tasks[0], 1, at(12, 9), Some(at(12, 0)));
+        set(&mut data.columns[1].tasks[1], 1, at(10, 0), None);
+
+        shift_tasks_dates(&mut data, &[10, 11, 12, 20], 3).unwrap();
+        let dates = |column: usize, index: usize| {
+            let task = &data.columns[column].tasks[index];
+            (task.start_time, task.due_time)
+        };
+        assert_eq!(dates(0, 0), (at(13, 9), Some(at(15, 15))));
+        assert_eq!(dates(0, 1), (at(20, 0), Some(at(15, 0))));
+        assert_eq!(dates(0, 2), (at(5, 0), Some(at(15, 0))));
+        assert_eq!(dates(1, 0), (at(15, 9), Some(at(15, 0))));
+        assert_eq!(dates(1, 1), (at(10, 0), None));
+
+        shift_tasks_dates(&mut data, &[21], -3).unwrap();
+        assert_eq!(data.columns[1].tasks[1].start_time, at(7, 0));
+        assert_eq!(data.columns[1].tasks[1].due_time, None);
+        assert!(matches!(
+            shift_tasks_dates(&mut data, &[10], i64::MIN),
+            Err(DomainError::InvalidArgument)
+        ));
+        assert!(matches!(
+            shift_tasks_dates(&mut data, &[99], 1),
             Err(DomainError::TaskNotFound)
         ));
     }

@@ -547,6 +547,8 @@ pub fn run() {
             board::move_tasks_to_board,
             board::set_tasks_pinned,
             board::set_tasks_priority,
+            board::shift_tasks_dates,
+            board::duplicate_tasks,
             board::set_done_column,
             board::complete_tasks,
             board::reopen_tasks,

@@ -1,13 +1,18 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { create_column } from "../../type/column.svelte";
 import { create_task } from "../../type/task.svelte";
-import type { CalendarDay, CalendarTask } from "./calendar";
+import {
+  build_calendar_export_days,
+  type CalendarDay,
+  type CalendarTask,
+} from "./calendar";
 import {
   add_png_dpi_metadata,
   build_vector_calendar_pdf,
   calendar_export_accent,
   calendar_entry_key,
   fontkit_path_to_flipped_svg,
+  layout_export_weeks,
   prepare_calendar_pages,
   selected_calendar_days,
   wrap_calendar_text,
@@ -265,5 +270,98 @@ describe("calendar export formats", () => {
     expect(encoded.match(/pHYs/g)).toHaveLength(1);
     expect(new DataView(result.buffer).getUint32(41, false)).toBe(5_906);
     expect(result).toHaveLength(png.length);
+  });
+});
+
+describe("multi-day bars", () => {
+  function january(...ranges: [string, Date | undefined, Date | undefined][]) {
+    const tasks = ranges.map(([id, start_time, due_time]) => {
+      const task = create_task(id, `Title ${id}`, "", "#3b82f6");
+      task.start_time = start_time;
+      task.due_time = due_time;
+      return task;
+    });
+    return build_calendar_export_days(
+      [create_column("column_1", "Doing", "", tasks)],
+      new Date(2026, 0, 1),
+      new Date(2026, 0, 1),
+      "",
+      [],
+      false,
+      false,
+      "month",
+      null,
+      true,
+    );
+  }
+  const options = {
+    theme: "light" as const,
+    dpi: 150,
+    show_title: true,
+    show_details: true,
+    pdf_paper: "a4" as const,
+    pdf_pagination: "weeks" as const,
+    png_layout: "combined" as const,
+  };
+
+  it("splits bars by week and marks where the task continues", () => {
+    // January 2026 starts on a Thursday.
+    const weeks = layout_export_weeks(
+      january(["task_1", new Date(2026, 0, 8), new Date(2026, 1, 2)]),
+    );
+    expect(
+      weeks.map(({ bars }) =>
+        bars.map((bar) => [
+          bar.column,
+          bar.length,
+          bar.continues_before,
+          bar.continues_after,
+        ]),
+      ),
+    ).toEqual([
+      [],
+      [[4, 3, false, true]],
+      [[0, 7, true, true]],
+      [[0, 7, true, true]],
+      [[0, 7, true, true]],
+      [],
+    ]);
+  });
+
+  it("stacks overlapping bars and places cards below them", () => {
+    const [, week] = layout_export_weeks(
+      january(
+        ["task_1", new Date(2026, 0, 5), new Date(2026, 0, 7)],
+        ["task_2", new Date(2026, 0, 6), new Date(2026, 0, 9)],
+        ["task_3", undefined, new Date(2026, 0, 6)],
+      ),
+    );
+    expect(week.bars.map((bar) => bar.lane)).toEqual([0, 1]);
+    expect(week.lanes).toEqual([0, 1, 2, 2, 2, 2, 0]);
+    expect(week.cards[2].map(({ task }) => task.id)).toEqual(["task_3"]);
+    expect(week.counts).toEqual([0, 1, 3, 2, 1, 1, 0]);
+  });
+
+  it("keeps bars on every weekly PDF page they cross", async () => {
+    const pages = prepare_calendar_pages(
+      [
+        {
+          label: "January 2026",
+          days: january([
+            "task_1",
+            new Date(2026, 0, 8),
+            new Date(2026, 0, 20),
+          ]),
+        },
+      ],
+      "January 2026",
+      "pdf",
+      options,
+    );
+    expect(
+      pages.map((page) => layout_export_weeks(page.days)[0].bars.length),
+    ).toEqual([0, 1, 1, 1, 0, 0]);
+    const pdf = await build_vector_calendar_pdf(pages, "a4");
+    expect(new TextDecoder().decode(pdf).startsWith("%PDF-")).toBe(true);
   });
 });

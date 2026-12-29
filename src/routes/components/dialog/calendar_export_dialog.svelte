@@ -3,7 +3,7 @@
     parseCommandError,
     translateCommandError,
   } from "#lib/command-errors.js";
-  import { getLocale, formatNumber } from "#lib/i18n/index.js";
+  import { formatDate, getLocale, formatNumber } from "#lib/i18n/index.js";
   import * as m from "#lib/paraglide/messages.js";
   import { ScrollArea } from "#lib/components/ui/scroll-area/index.js";
   import { logger } from "#lib/logger.js";
@@ -18,17 +18,25 @@
   import { Input } from "#lib/components/ui/input/index.js";
   import type { Archive } from "../../type/archive.svelte";
   import type { Column } from "../../type/column.svelte";
-  import { is_date_only } from "../../utils/task-date-range";
-  import MonthPicker from "../calendar/month_picker.svelte";
   import {
-    build_calendar_days,
+    date_from_day_number,
+    is_date_only,
+    task_date_range,
+  } from "../../utils/task-date-range";
+  import { next_frame } from "../../utils/export-render";
+  import MonthPicker from "../calendar/month_picker.svelte";
+  import LargeExportDialog from "./large_export_dialog.svelte";
+  import {
+    build_calendar_export_days,
     type CalendarDay,
+    type CalendarTask,
     type CalendarViewMode,
   } from "../calendar/calendar";
   import {
     DEFAULT_CALENDAR_EXPORT_OPTIONS,
     calendar_entry_key,
     estimate_calendar_export_async,
+    layout_export_weeks,
     render_calendar_export,
     save_calendar_export,
     save_split_calendar_png_export,
@@ -45,13 +53,15 @@
   } from "../calendar/calendar-export";
 
   const PREFERENCES_KEY = "cardbe-calendar-export-preferences-v1";
+  // Keeps a mistyped year from freezing the window.
+  const MAX_EXPORT_MONTHS = 120;
 
   let {
     open = $bindable(),
-    days,
     columns,
     archives,
     search_text,
+    search_task_ids,
     visible_date,
     today,
     show_archived,
@@ -60,10 +70,10 @@
     period_label,
   }: {
     open: boolean;
-    days: CalendarDay[];
     columns: Column[];
     archives: Archive[];
     search_text: string;
+    search_task_ids?: ReadonlySet<string> | null;
     visible_date: Date;
     today: Date;
     show_archived: boolean;
@@ -78,6 +88,7 @@
   let png_layout = $state<CalendarPngLayout>("combined");
   let theme = $state<CalendarExportTheme>("light");
   let dpi = $state(150);
+  let show_title = $state(true);
   let show_details = $state(true);
   let pdf_paper = $state<CalendarPdfPaper>("fit");
   let pdf_pagination = $state<CalendarPdfPagination>("single");
@@ -92,7 +103,7 @@
     megapixels: 0,
     memory_mb: 0,
     page_count: 0,
-    too_large: false,
+    large: false,
   });
   let preparing_periods = $state(false);
   let calculating_estimate = $state(false);
@@ -108,7 +119,7 @@
     return {
       theme,
       dpi,
-      show_title: true,
+      show_title,
       show_details,
       pdf_paper,
       pdf_pagination,
@@ -171,9 +182,9 @@
     if (difference < 0) {
       end = new Date(start);
       difference = 0;
-    } else if (difference > 11) {
-      end = new Date(start.getFullYear(), start.getMonth() + 11, 1);
-      difference = 11;
+    } else if (difference >= MAX_EXPORT_MONTHS) {
+      difference = MAX_EXPORT_MONTHS - 1;
+      end = new Date(start.getFullYear(), start.getMonth() + difference, 1);
     }
     return { start, end, count: difference + 1 };
   }
@@ -182,27 +193,32 @@
     index: number,
     count: number,
   ): CalendarExportPeriod {
+    const build_days = (date: Date, current_month_only: boolean) =>
+      build_calendar_export_days(
+        columns,
+        date,
+        today,
+        search_text,
+        archives,
+        show_archived,
+        show_recurring_previews,
+        view_mode,
+        search_task_ids,
+        current_month_only,
+      );
     if (view_mode !== "month") {
-      return { label: period_label, days };
+      return { label: period_label, days: build_days(visible_date, false) };
     }
     const start = parsed_month(start_month, visible_date);
     const month = new Date(start.getFullYear(), start.getMonth() + index, 1);
     const uses_visible_month =
       month.getFullYear() === visible_date.getFullYear() &&
       month.getMonth() === visible_date.getMonth();
-    const month_days =
-      index === 0 && count === 1 && uses_visible_month
-        ? days
-        : build_calendar_days(
-            columns,
-            month,
-            today,
-            search_text,
-            archives,
-            show_archived,
-            show_recurring_previews,
-            "month",
-          ).map((day) => (day.in_current_month ? day : { ...day, tasks: [] }));
+    // The month on screen keeps the neighboring days shown around it.
+    const month_days = build_days(
+      month,
+      !(index === 0 && count === 1 && uses_visible_month),
+    );
     return {
       label: month.toLocaleDateString(getLocale(), {
         year: "numeric",
@@ -235,6 +251,7 @@
       300,
       Math.max(72, Number(stored.dpi) || DEFAULT_CALENDAR_EXPORT_OPTIONS.dpi),
     );
+    show_title = stored.show_title ?? true;
     show_details = stored.show_details ?? true;
     pdf_paper =
       stored.pdf_paper === "a4" || stored.pdf_paper === "a3"
@@ -243,7 +260,10 @@
     pdf_pagination = stored.pdf_pagination === "weeks" ? "weeks" : "single";
     month_count =
       view_mode === "month"
-        ? Math.min(12, Math.max(1, Math.round(Number(stored.month_count) || 1)))
+        ? Math.min(
+            MAX_EXPORT_MONTHS,
+            Math.max(1, Math.round(Number(stored.month_count) || 1)),
+          )
         : 1;
     const initial_start = new Date(
       visible_date.getFullYear(),
@@ -310,6 +330,7 @@
     return periods[0]?.label ?? period_label;
   });
   const preview_days = $derived((selected_periods[0]?.days ?? []).slice(0, 7));
+  const preview_week = $derived(layout_export_weeks(preview_days)[0]);
   const preview_entry = $derived(preview_days.flatMap((day) => day.tasks)[0]);
 
   const days_with_entries = $derived(
@@ -419,12 +440,22 @@
     });
   }
 
-  function set_dpi() {
-    dpi = Math.min(300, Math.max(72, Math.round(Number(dpi) || 96)));
+  /** Start and due days of a multi-day entry, which is listed only once. */
+  function span_label(entry: CalendarTask): string {
+    const range = task_date_range(entry.task);
+    if (range?.kind !== "span") {
+      return "";
+    }
+    const label = (day: number) =>
+      formatDate(date_from_day_number(day), { month: "short", day: "numeric" });
+    return m.calendar_date_range({
+      start: label(range.start_day),
+      end: label(range.end_day),
+    });
   }
 
-  function next_ui_frame(): Promise<void> {
-    return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+  function set_dpi() {
+    dpi = Math.min(300, Math.max(72, Math.round(Number(dpi) || 96)));
   }
 
   async function rebuild_export_periods() {
@@ -439,7 +470,7 @@
     month_count = view_mode === "month" ? range.count : 1;
     const count = month_count;
     await tick();
-    await next_ui_frame();
+    await next_frame();
 
     const next_periods: CalendarExportPeriod[] = [];
     for (let index = 0; index < count; index += 1) {
@@ -448,7 +479,7 @@
       }
       next_periods.push(build_export_period(index, count));
       if (index < count - 1) {
-        await next_ui_frame();
+        await next_frame();
       }
     }
     if (generation !== period_generation || !open) {
@@ -478,23 +509,31 @@
     period_timer = setTimeout(() => void rebuild_export_periods(), 160);
   }
 
-  async function export_calendar() {
+  let large_confirm_open = $state(false);
+  const large_warning = $derived(
+    png_layout === "separate"
+      ? m.calendar_export_png_large()
+      : m.calendar_export_combined_png_large(),
+  );
+
+  async function export_calendar(confirmed = false) {
     if (
       exporting ||
       preparing_periods ||
       calculating_estimate ||
-      valid_selected_entry_keys.length === 0 ||
-      estimate.too_large
+      valid_selected_entry_keys.length === 0
     ) {
+      return;
+    }
+    if (estimate.large && !confirmed) {
+      large_confirm_open = true;
       return;
     }
     exporting = true;
     export_progress = "";
     save_preferences();
     await tick();
-    await new Promise<void>((resolve) =>
-      requestAnimationFrame(() => resolve()),
-    );
+    await next_frame();
     try {
       if (
         format === "png" &&
@@ -536,8 +575,7 @@
           : error instanceof Error &&
               [
                 m.export_canvas_error(),
-                m.export_dpi_error(),
-                m.export_create_error(),
+                m.export_too_large_error(),
                 m.export_png_data_error(),
                 m.export_png_chunk_error(),
                 m.export_png_structure_error(),
@@ -546,7 +584,6 @@
                 m.export_font_empty(),
                 m.export_font_error(),
                 m.export_select_month(),
-                m.export_large_error(),
                 m.export_filename_error(),
               ].some((message) => message === error.message)
             ? error.message
@@ -596,7 +633,7 @@
             </div>
             <p class="pb-2 text-xs text-muted-foreground">
               {m.export_month_count({ count: month_count })}
-              {m.export_max_months()}
+              · {m.export_max_months({ count: MAX_EXPORT_MONTHS })}
             </p>
           </div>
         {/if}
@@ -751,7 +788,16 @@
             </fieldset>
           {/if}
 
-          <div class="grid gap-2 sm:col-span-3">
+          <div class="flex flex-wrap gap-x-6 gap-y-2 sm:col-span-3">
+            <label class="flex cursor-pointer items-center gap-2 text-sm">
+              <Checkbox
+                checked={show_title}
+                onCheckedChange={(checked) => {
+                  show_title = checked === true;
+                }}
+              />
+              {m.export_show_title()}
+            </label>
             <label class="flex cursor-pointer items-center gap-2 text-sm">
               <Checkbox
                 checked={show_details}
@@ -765,7 +811,7 @@
         </div>
 
         <div
-          class={`rounded-lg border p-3 ${estimate.too_large ? "border-destructive/50 bg-destructive/5" : "bg-muted/20"}`}
+          class={`rounded-lg border p-3 ${estimate.large ? "border-warning/30 bg-warning/10" : "bg-muted/20"}`}
         >
           {#if preparing_periods || calculating_estimate}
             <div
@@ -788,8 +834,8 @@
                 >
               {:else}
                 <span
-                  class={estimate.too_large
-                    ? "font-medium text-destructive"
+                  class={estimate.large
+                    ? "font-medium text-warning"
                     : "text-muted-foreground"}
                 >
                   {estimate.width.toLocaleString(getLocale())}
@@ -813,13 +859,9 @@
               {/if}
             </div>
           {/if}
-          {#if !preparing_periods && !calculating_estimate && estimate.too_large}
-            <p class="mt-1 text-xs text-destructive">
-              {format === "pdf"
-                ? m.calendar_export_pdf_too_large()
-                : png_layout === "separate"
-                  ? m.ui_a_monthly_image_is_too_large_lower_the_dpi_hide_empty_first_last_weeks_or_use_pdf()
-                  : m.ui_output_is_too_large_lower_the_dpi_hide_empty_first_last_weeks_use_separate_png_images_or_use_pdf()}
+          {#if !preparing_periods && !calculating_estimate && estimate.large}
+            <p class="mt-1 text-xs text-warning">
+              {large_warning}
             </p>
           {/if}
         </div>
@@ -845,9 +887,11 @@
           {/if}
           <div class="mb-2 flex items-end justify-between gap-3">
             <div class="min-w-0">
-              <div class="break-words text-sm font-bold leading-tight">
-                {periods[0]?.label ?? period_label}
-              </div>
+              {#if show_title}
+                <div class="break-words text-sm font-bold leading-tight">
+                  {periods[0]?.label ?? period_label}
+                </div>
+              {/if}
               {#if show_details}
                 <div class="mt-0.5 text-[10px] opacity-60">
                   {m.export_entries_date({
@@ -865,7 +909,14 @@
           <div
             class="grid grid-cols-7 gap-px overflow-hidden rounded border border-current/15 bg-current/15"
           >
-            {#each preview_days as day (day.key)}
+            {#each preview_days as day, index (day.key)}
+              {@const bar = preview_week?.bars.find(
+                (item) =>
+                  item.lane === 0 &&
+                  index >= item.column &&
+                  index < item.column + item.length,
+              )}
+              {@const card = preview_week?.cards[index]?.[0]}
               <div
                 class="min-h-16 bg-[var(--preview-day)] p-1"
                 style={`--preview-day:${EXPORT_PALETTES[theme].day}`}
@@ -873,11 +924,20 @@
                 <div class="text-[9px] font-semibold opacity-65">
                   {day.date.getDate()}
                 </div>
-                {#if day.tasks.length > 0}
+                {#if bar}
+                  <div
+                    class="-mx-1 mt-1 h-4 truncate border-y border-current/25 bg-current/15 px-1 text-[8px] leading-4"
+                  >
+                    {index === bar.column
+                      ? bar.entry.task.title || m.task_untitled()
+                      : ""}
+                  </div>
+                {/if}
+                {#if card}
                   <div
                     class="mt-1 line-clamp-3 break-words rounded border border-current/15 px-1 py-0.5 text-[8px] leading-tight"
                   >
-                    {day.tasks[0].task.title || m.task_untitled()}
+                    {card.task.title || m.task_untitled()}
                   </div>
                 {/if}
               </div>
@@ -886,7 +946,9 @@
           {#if preview_entry}
             <div class="mt-2 truncate text-[9px] opacity-55">
               {m.export_sample()}
-              {preview_entry.column.name}
+              {preview_entry.archived
+                ? m.explorer_archived()
+                : preview_entry.column.name}
             </div>
           {/if}
         </div>
@@ -1002,11 +1064,13 @@
                           >
                           <span
                             class="block truncate text-xs text-muted-foreground"
-                            >{entry.column.name}{entry.archived
-                              ? ` · ${m.explorer_archived()}`
+                            >{span_label(entry)
+                              ? `${span_label(entry)} · `
+                              : ""}{entry.archived
+                              ? m.explorer_archived()
                               : entry.preview
-                                ? ` · ${m.calendar_recurring_preview()}`
-                                : ""}</span
+                                ? `${entry.column.name} · ${m.calendar_recurring_preview()}`
+                                : entry.column.name}</span
                           >
                         </span>
                       </label>
@@ -1038,8 +1102,7 @@
         disabled={exporting ||
           preparing_periods ||
           calculating_estimate ||
-          valid_selected_entry_keys.length === 0 ||
-          estimate.too_large}
+          valid_selected_entry_keys.length === 0}
         onclick={() => void export_calendar()}
       >
         {#if exporting}
@@ -1060,3 +1123,9 @@
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>
+
+<LargeExportDialog
+  bind:open={large_confirm_open}
+  description={large_warning}
+  onConfirm={() => void export_calendar(true)}
+/>

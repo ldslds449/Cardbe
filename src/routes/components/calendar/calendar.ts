@@ -603,3 +603,61 @@ export function build_calendar_days(
     search_task_ids,
   ).days;
 }
+
+/**
+ * The days of an exported month or week. Every entry is listed once, on the
+ * first day it is displayed; its range tells how far it extends. With
+ * `current_month_only`, days outside the month stay empty and ranges are
+ * clipped to it.
+ */
+export function build_calendar_export_days(
+  columns: Column[],
+  visible_month: Date,
+  today: Date,
+  search_text: string,
+  archives: Archive[],
+  show_archived: boolean,
+  show_recurring_previews: boolean,
+  view_mode: CalendarViewMode,
+  search_task_ids: ReadonlySet<string> | null | undefined,
+  current_month_only: boolean,
+): CalendarDay[] {
+  const { days, weeks } = build_calendar(
+    columns,
+    visible_month,
+    today,
+    search_text,
+    archives,
+    show_archived,
+    show_recurring_previews,
+    view_mode,
+    search_task_ids,
+  );
+  const shown = days.filter(
+    (day) => !current_month_only || day.in_current_month,
+  );
+  const first_day = day_number(shown[0].date);
+  const last_day = day_number(shown[shown.length - 1].date);
+  const listed = new Set<CalendarTask>();
+  return days.map((day, index) => {
+    if (current_month_only && !day.in_current_month) {
+      return { ...day, tasks: [] };
+    }
+    const tasks = weeks[Math.floor(index / 7)].entries[index % 7].filter(
+      (entry) => !listed.has(entry),
+    );
+    tasks.forEach((entry) => listed.add(entry));
+    sort_by_anchor_time(tasks);
+    return {
+      ...day,
+      tasks: tasks.map((entry) => ({
+        ...entry,
+        range: {
+          ...entry.range,
+          start_day: Math.max(entry.range.start_day, first_day),
+          end_day: Math.min(entry.range.end_day, last_day),
+        },
+      })),
+    };
+  });
+}

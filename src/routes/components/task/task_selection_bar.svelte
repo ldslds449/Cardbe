@@ -9,6 +9,7 @@
   import ArchiveIcon from "@lucide/svelte/icons/archive";
   import CircleCheckIcon from "@lucide/svelte/icons/circle-check";
   import RotateCcwIcon from "@lucide/svelte/icons/rotate-ccw";
+  import CopyIcon from "@lucide/svelte/icons/copy";
   import ColumnsIcon from "@lucide/svelte/icons/columns-3";
   import GaugeIcon from "@lucide/svelte/icons/gauge";
   import MoveRightIcon from "@lucide/svelte/icons/move-right";
@@ -40,6 +41,7 @@
     onLoadFlowTabs: () => Promise<FlowTab[] | null>;
     onAddToFlow: (tab: FlowTab) => void;
     onAddToPlan: () => void;
+    onDuplicate: () => void;
     onArchive: () => void;
     onDelete: () => void;
     onClear: () => void;
@@ -59,6 +61,7 @@
     onLoadFlowTabs,
     onAddToFlow,
     onAddToPlan,
+    onDuplicate,
     onArchive,
     onDelete,
     onClear,
@@ -247,6 +250,16 @@
     onclick={() => onPin(!all_pinned)}
   >
     <PinIcon class={all_pinned ? "fill-current" : "rotate-45"} />
+  </Button>
+  <Button
+    variant="ghost"
+    size="icon-sm"
+    class="rounded-full"
+    aria-label={m.task_duplicate_action()}
+    title={m.task_duplicate_action()}
+    onclick={onDuplicate}
+  >
+    <CopyIcon />
   </Button>
   <Button
     variant="ghost"

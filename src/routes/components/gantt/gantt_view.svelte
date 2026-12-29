@@ -9,6 +9,11 @@
   import * as Empty from "#lib/components/ui/empty/index.js";
   import ArchiveIcon from "@lucide/svelte/icons/archive";
   import ChartGanttIcon from "@lucide/svelte/icons/chart-gantt";
+  import DownloadIcon from "@lucide/svelte/icons/download";
+  import ListChecksIcon from "@lucide/svelte/icons/list-checks";
+  import XIcon from "@lucide/svelte/icons/x";
+  import ColumnsIcon from "@lucide/svelte/icons/columns-3";
+  import MoveRightIcon from "@lucide/svelte/icons/move-right";
   import CopyIcon from "@lucide/svelte/icons/copy";
   import FullscreenIcon from "@lucide/svelte/icons/fullscreen";
   import LinkIcon from "@lucide/svelte/icons/link";
@@ -29,6 +34,14 @@
   import type { Task } from "../../type/task.svelte";
   import { display_task_color } from "../../utils/task-color";
   import TaskActionItems from "../task/task_action_items.svelte";
+  import GanttExportDialog from "../dialog/gantt_export_dialog.svelte";
+  import {
+    gantt_group_name,
+    gantt_lower_label,
+    gantt_range_label,
+    gantt_status_label,
+    gantt_upper_label,
+  } from "./gantt-labels";
   import DeleteTaskDialog from "../task/delete_task_dialog.svelte";
   import PriorityIndicator from "../task/priority_indicator.svelte";
   import UnarchiveTaskDialog from "../archive/unarchive_task_dialog.svelte";
@@ -45,10 +58,12 @@
     task_dates,
     type TaskDateRange,
     type TaskDates,
+    move_task_dates,
   } from "../../utils/task-date-range";
   import {
     build_gantt_rows,
     build_gantt_timeline,
+    gantt_column_rows,
     gantt_header_cells,
     visible_cells,
     visible_row_range,
@@ -56,6 +71,7 @@
     type GanttRow,
     type GanttScale,
     type GanttTask,
+    select_gantt_task,
   } from "./gantt";
 
   const LIST_WIDTH = 256;
@@ -75,6 +91,8 @@
   interface GanttViewProps {
     // Keys the remembered timeline position; null always opens at today.
     board_id?: number | null;
+    // Title and default file name of exports.
+    board_name?: string;
     columns: Column[];
     archives?: Archive[];
     search_text?: string;
@@ -86,17 +104,22 @@
     onCopyTaskLink?: (task: Task) => void;
     onEditTask?: (task: Task) => void;
     onDuplicateTask?: (task: Task) => void;
+    onDuplicateTasks?: (task_ids: string[]) => void;
     onSaveAsTemplate?: (task: Task) => void;
     onExportTask?: (task: Task) => void;
     onArchiveTask?: (task: Task) => void;
     onUnarchiveTask?: (column_id: string, task_id: string) => void;
     onDeleteTask?: (task: Task) => void;
     onRescheduleTask?: (task: Task, dates: TaskDates) => void;
+    // Moves the selected tasks together as one change.
+    onShiftTasks?: (task_ids: string[], days: number) => void;
+    onMoveTasks?: (task_ids: string[], column_id: string) => void;
     read_only?: boolean;
   }
 
   let {
     board_id = null,
+    board_name = "",
     columns,
     archives = [],
     search_text = "",
@@ -108,15 +131,19 @@
     onCopyTaskLink,
     onEditTask = () => {},
     onDuplicateTask = () => {},
+    onDuplicateTasks = () => {},
     onSaveAsTemplate = () => {},
     onExportTask = () => {},
     onArchiveTask = () => {},
     onUnarchiveTask = () => {},
     onDeleteTask = () => {},
     onRescheduleTask = () => {},
+    onShiftTasks = () => {},
+    onMoveTasks = () => {},
     read_only = false,
   }: GanttViewProps = $props();
 
+  let export_dialog_open = $state(false);
   let delete_confirm_open = $state(false);
   let delete_target = $state<Task | null>(null);
   let unarchive_dialog_open = $state(false);
@@ -190,8 +217,94 @@
   let total_width = $derived(LIST_WIDTH + timeline.width);
   let body_height = $derived(gantt.rows.length * ROW_HEIGHT);
 
+  let selected_ids = $state<ReadonlySet<string>>(new Set());
+  let selection_anchor: string | null = null;
+  // Hidden, archived, and removed tasks drop out, so only visible bars move.
+  let selected_task_ids = $derived(
+    selected_ids.size === 0
+      ? []
+      : gantt.rows.flatMap((row) =>
+          row.kind === "task" &&
+          !row.entry.archived &&
+          selected_ids.has(row.entry.task.id)
+            ? [row.entry.task.id]
+            : [],
+        ),
+  );
+  let selecting = $derived(selected_task_ids.length > 0);
+
+  function clear_selection() {
+    selected_ids = new Set();
+    selection_anchor = null;
+  }
+
+  $effect(() => {
+    void board_id;
+    void read_only;
+    return clear_selection;
+  });
+
+  function select_entry(entry: GanttTask, range = false) {
+    selected_ids = select_gantt_task(
+      gantt.rows,
+      new Set(selected_task_ids),
+      entry.task.id,
+      range ? selection_anchor : null,
+    );
+    selection_anchor = entry.task.id;
+  }
+
+  /** The tasks moving with this one: the selection when it is part of it. */
+  function move_group(task: Task): string[] {
+    return selected_task_ids.length > 1 && selected_task_ids.includes(task.id)
+      ? selected_task_ids
+      : [task.id];
+  }
+
+  function handle_window_keydown(event: KeyboardEvent) {
+    if (
+      !selecting ||
+      active_drag ||
+      row_drag ||
+      event.defaultPrevented ||
+      document.querySelector(
+        '[role="dialog"], [role="alertdialog"], [role="menu"]',
+      )
+    ) {
+      return;
+    }
+    if (event.key === "Escape") {
+      clear_selection();
+      return;
+    }
+    // Selecting with the mouse leaves no bar focused, so the selection moves
+    // from anywhere but a text field. Unhandled, Alt+Left navigates back.
+    const days = alt_arrow_days(event);
+    if (
+      days !== 0 &&
+      !event.shiftKey &&
+      !(
+        event.target instanceof Element &&
+        event.target.closest("input, textarea, select, [contenteditable]")
+      )
+    ) {
+      event.preventDefault();
+      onShiftTasks(selected_task_ids, days);
+    }
+  }
+
+  /** Days moved by Alt+Left or Alt+Right; 0 for any other key. */
+  function alt_arrow_days(event: KeyboardEvent): number {
+    if (!event.altKey || event.ctrlKey || event.metaKey) {
+      return 0;
+    }
+    return event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
+  }
+
   interface ActiveDrag {
     task: Task;
+    /** Every task moved by this drag, including `task`. */
+    task_ids: string[];
     mode: CalendarDragMode;
     grab_day: number;
     origin_x: number;
@@ -201,9 +314,12 @@
   }
 
   interface DragPreview {
-    task_id: string;
+    task_ids: ReadonlySet<string>;
+    mode: CalendarDragMode;
+    /** Days between the grabbed day and the pointer. */
+    days: number;
+    /** The dragged task's dates; null when it cannot be dropped here. */
     dates: TaskDates | null;
-    range: TaskDateRange | null;
   }
 
   interface ActivePan {
@@ -215,6 +331,8 @@
 
   let active_drag: ActiveDrag | null = null;
   let drag_preview = $state<DragPreview | null>(null);
+  // The task whose edge is being dragged, including back at its original day.
+  let resizing_task_id = $state<string | null>(null);
   // A press that turned into a drag must not also open the task.
   let suppress_click = false;
   let edge_scroll_frame = 0;
@@ -412,6 +530,7 @@
       );
       stop_drag();
       stop_pan();
+      stop_row_drag();
     };
   });
 
@@ -481,6 +600,7 @@
     window.getSelection()?.removeAllRanges();
     active_drag = {
       task: entry.task,
+      task_ids: mode === "move" ? move_group(entry.task) : [entry.task.id],
       mode,
       grab_day: grab_day_for(entry.range, mode),
       origin_x: event.clientX,
@@ -521,6 +641,7 @@
     }
     if (!drag.moved) {
       drag.moved = true;
+      resizing_task_id = drag.mode === "move" ? null : drag.task.id;
       edge_scroll_frame = requestAnimationFrame(edge_scroll);
     }
     const offset = Math.round(distance / timeline.day_width);
@@ -535,9 +656,10 @@
       drag.grab_day + offset,
     );
     drag_preview = {
-      task_id: drag.task.id,
+      task_ids: new Set(drag.task_ids),
+      mode: drag.mode,
+      days: offset,
       dates,
-      range: dates ? task_date_range(dates) : null,
     };
   }
 
@@ -583,7 +705,11 @@
     }
     suppress_click = true;
     if (preview?.dates) {
-      onRescheduleTask(drag.task, preview.dates);
+      if (drag.task_ids.length > 1) {
+        onShiftTasks(drag.task_ids, preview.days);
+      } else {
+        onRescheduleTask(drag.task, preview.dates);
+      }
     }
   }
 
@@ -600,6 +726,7 @@
   function stop_drag() {
     active_drag = null;
     drag_preview = null;
+    resizing_task_id = null;
     window.removeEventListener("pointermove", handle_pointer_move);
     window.removeEventListener("pointerup", handle_pointer_up);
     window.removeEventListener("pointercancel", stop_drag);
@@ -607,6 +734,156 @@
     scroller?.removeEventListener("scroll", update_drag_preview);
     cancelAnimationFrame(edge_scroll_frame);
     edge_scroll_frame = 0;
+  }
+
+  interface RowDrag {
+    task: Task;
+    /** Every task moved by this drag, including `task`. */
+    task_ids: string[];
+    origin_x: number;
+    origin_y: number;
+    x: number;
+    y: number;
+    moved: boolean;
+  }
+
+  // Dragging a task in the list moves it to another column.
+  let row_drag = $state<RowDrag | null>(null);
+  let rows_element = $state<HTMLDivElement | null>(null);
+  let row_scroll_frame = 0;
+  const row_drop = $derived.by(() => {
+    // The rows move under a resting pointer while scrolling.
+    void scroll_top;
+    if (!row_drag?.moved || !rows_element || !scroller) {
+      return null;
+    }
+    const view = scroller.getBoundingClientRect();
+    if (
+      row_drag.x < view.left ||
+      row_drag.x > view.right ||
+      row_drag.y < view.top + HEADER_ROW_HEIGHT * 2 ||
+      row_drag.y > view.bottom
+    ) {
+      return null;
+    }
+    const target = gantt_column_rows(
+      gantt.rows,
+      Math.floor(
+        (row_drag.y - rows_element.getBoundingClientRect().top) / ROW_HEIGHT,
+      ),
+    );
+    return target &&
+      tasks_outside_column(row_drag.task_ids, target.column).length > 0
+      ? target
+      : null;
+  });
+
+  function tasks_outside_column(task_ids: string[], column: Column): string[] {
+    const inside = new Set(column.tasks.map((task) => task.id));
+    return task_ids.filter((task_id) => !inside.has(task_id));
+  }
+
+  function move_to_column(task_ids: string[], column: Column) {
+    const moving = tasks_outside_column(task_ids, column);
+    if (moving.length > 0) {
+      onMoveTasks(moving, column.id);
+    }
+  }
+
+  function start_row_drag(event: PointerEvent, entry: GanttTask) {
+    suppress_click = false;
+    // Touch scrolls the list; the context menu moves tasks there.
+    if (
+      event.button !== 0 ||
+      event.pointerType === "touch" ||
+      !entry_editable(entry)
+    ) {
+      return;
+    }
+    event.preventDefault();
+    row_drag = {
+      task: entry.task,
+      task_ids: move_group(entry.task),
+      origin_x: event.clientX,
+      origin_y: event.clientY,
+      x: event.clientX,
+      y: event.clientY,
+      moved: false,
+    };
+    window.addEventListener("pointermove", handle_row_move);
+    window.addEventListener("pointerup", handle_row_up);
+    window.addEventListener("pointercancel", stop_row_drag);
+    window.addEventListener("keydown", handle_row_drag_key);
+  }
+
+  function handle_row_move(event: PointerEvent) {
+    if (!row_drag) {
+      return;
+    }
+    row_drag.x = event.clientX;
+    row_drag.y = event.clientY;
+    if (
+      !row_drag.moved &&
+      Math.hypot(
+        row_drag.x - row_drag.origin_x,
+        row_drag.y - row_drag.origin_y,
+      ) >= DRAG_THRESHOLD
+    ) {
+      row_drag.moved = true;
+      row_scroll_frame = requestAnimationFrame(scroll_rows);
+    }
+  }
+
+  // Scrolls while the pointer is near or past the top or bottom row.
+  function scroll_rows() {
+    if (!row_drag || !scroller) {
+      return;
+    }
+    const view = scroller.getBoundingClientRect();
+    const above =
+      view.top + HEADER_ROW_HEIGHT * 2 + EDGE_SCROLL_ZONE - row_drag.y;
+    const below = row_drag.y - (view.bottom - EDGE_SCROLL_ZONE);
+    const depth = Math.max(above, below);
+    if (depth > 0) {
+      const step = Math.ceil(
+        Math.min(1, depth / EDGE_SCROLL_ZONE) * EDGE_SCROLL_MAX_STEP,
+      );
+      scroller.scrollTop += above > below ? -step : step;
+    }
+    row_scroll_frame = requestAnimationFrame(scroll_rows);
+  }
+
+  function handle_row_up() {
+    const drag = row_drag;
+    const drop = row_drop;
+    stop_row_drag();
+    if (!drag?.moved) {
+      return;
+    }
+    suppress_click = true;
+    if (drop) {
+      move_to_column(drag.task_ids, drop.column);
+    }
+  }
+
+  function handle_row_drag_key(event: KeyboardEvent) {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      if (row_drag?.moved) {
+        suppress_click = true;
+      }
+      stop_row_drag();
+    }
+  }
+
+  function stop_row_drag() {
+    row_drag = null;
+    window.removeEventListener("pointermove", handle_row_move);
+    window.removeEventListener("pointerup", handle_row_up);
+    window.removeEventListener("pointercancel", stop_row_drag);
+    window.removeEventListener("keydown", handle_row_drag_key);
+    cancelAnimationFrame(row_scroll_frame);
+    row_scroll_frame = 0;
   }
 
   // Pressing empty timeline space with a mouse or pen pans the view; touch
@@ -660,113 +937,73 @@
     window.removeEventListener("pointercancel", stop_pan);
   }
 
-  function handle_bar_click(entry: GanttTask) {
-    if (suppress_click) {
-      suppress_click = false;
+  // The same clicks select as on the board; others open the task.
+  function handle_entry_click(event: MouseEvent, entry: GanttTask) {
+    if (
+      entry_editable(entry) &&
+      (event.ctrlKey || event.metaKey || event.shiftKey || selecting)
+    ) {
+      select_entry(entry, event.shiftKey);
       return;
     }
     open_entry(entry);
   }
 
-  function handle_bar_key(event: KeyboardEvent, entry: GanttTask) {
+  function handle_bar_click(event: MouseEvent, entry: GanttTask) {
+    if (suppress_click) {
+      suppress_click = false;
+      return;
+    }
+    handle_entry_click(event, entry);
+  }
+
+  // Moving a task can reorder the rows, which blurs the bar being moved.
+  async function keep_bar_focus(bar: EventTarget | null) {
+    await tick();
     if (
-      !entry_editable(entry) ||
-      !event.altKey ||
-      event.ctrlKey ||
-      event.metaKey ||
-      (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
+      bar instanceof HTMLElement &&
+      bar.isConnected &&
+      document.activeElement === document.body
     ) {
+      bar.focus({ preventScroll: true });
+    }
+  }
+
+  function handle_bar_key(event: KeyboardEvent, entry: GanttTask) {
+    const days = alt_arrow_days(event);
+    if (!entry_editable(entry) || days === 0) {
       return;
     }
     event.preventDefault();
+    void keep_bar_focus(event.currentTarget);
     const mode: CalendarDragMode = event.shiftKey ? "resize-end" : "move";
     if (mode === "resize-end" && entry.range.invalid) {
       return;
     }
+    const group = move_group(entry.task);
+    if (mode === "move" && group.length > 1) {
+      onShiftTasks(group, days);
+      return;
+    }
     const grab_day = grab_day_for(entry.range, mode);
-    const dates = drop_dates(
-      entry.task,
-      mode,
-      grab_day,
-      grab_day + (event.key === "ArrowLeft" ? -1 : 1),
-    );
+    const dates = drop_dates(entry.task, mode, grab_day, grab_day + days);
     if (dates) {
       onRescheduleTask(entry.task, dates);
     }
   }
 
-  function displayed_range(entry: GanttTask): TaskDateRange {
-    return drag_preview?.task_id === entry.task.id &&
-      drag_preview.range &&
-      !entry.archived
-      ? drag_preview.range
-      : entry.range;
-  }
-
-  function format_task_time(
-    date: Date,
-    at_midnight: boolean | undefined,
-    include_year: boolean,
-  ): string {
-    return formatDate(date, {
-      year: include_year ? "numeric" : undefined,
-      month: "short",
-      day: "numeric",
-      ...(is_date_only(date, at_midnight)
-        ? {}
-        : { hour: "2-digit", minute: "2-digit", hour12: false }),
-    });
+  /** The entry's dates during a drag: undefined when it is not part of it. */
+  function preview_dates(entry: GanttTask): TaskDates | null | undefined {
+    if (!drag_preview?.task_ids.has(entry.task.id) || entry.archived) {
+      return undefined;
+    }
+    return drag_preview.mode === "move"
+      ? move_task_dates(task_dates(entry.task), drag_preview.days)
+      : drag_preview.dates;
   }
 
   function range_label(dates: TaskDates): string {
-    const times = [dates.start_time, dates.due_time].filter(
-      (time): time is Date => time !== undefined,
-    );
-    const include_year = times.some(
-      (time) => time.getFullYear() !== today.getFullYear(),
-    );
-    const start = dates.start_time
-      ? format_task_time(
-          dates.start_time,
-          dates.start_at_midnight,
-          include_year,
-        )
-      : "";
-    const due = dates.due_time
-      ? format_task_time(dates.due_time, dates.due_at_midnight, include_year)
-      : "";
-    return start && due
-      ? m.calendar_date_range({ start, end: due })
-      : start || due;
-  }
-
-  function status_label(entry: GanttTask): string {
-    return entry.archived
-      ? m.explorer_archived()
-      : entry.range.kind === "start"
-        ? m.calendar_starts()
-        : entry.range.invalid
-          ? m.calendar_invalid_range()
-          : entry.range.kind === "due"
-            ? m.task_due_date()
-            : "";
-  }
-
-  function upper_label(cell: GanttHeaderCell): string {
-    const date = date_from_day_number(cell.day);
-    return scale === "month"
-      ? formatDate(date, { year: "numeric" })
-      : formatDate(date, { year: "numeric", month: "long" });
-  }
-
-  function lower_label(cell: GanttHeaderCell): string {
-    const date = date_from_day_number(cell.day);
-    if (scale === "day") {
-      return formatNumber(date.getDate());
-    }
-    return scale === "week"
-      ? formatDate(date, { month: "numeric", day: "numeric" })
-      : formatDate(date, { month: "short" });
+    return gantt_range_label(dates, today);
   }
 
   function cell_title(cell: GanttHeaderCell): string {
@@ -789,11 +1026,9 @@
     const weekday = date_from_day_number(day).getDay();
     return weekday === 0 || weekday === 6;
   }
-
-  function group_name(row: Extract<GanttRow, { kind: "group" }>): string {
-    return row.column ? row.column.name : m.explorer_archived();
-  }
 </script>
+
+<svelte:window onkeydown={handle_window_keydown} />
 
 <section
   class="flex h-full min-h-0 min-w-0 flex-col"
@@ -820,7 +1055,38 @@
       </p>
     </div>
 
-    <div class="flex items-center gap-2">
+    <div class="flex flex-wrap items-center gap-2">
+      {#if selecting}
+        <div
+          class="flex h-8 items-center gap-1 rounded-md border border-primary/40 bg-primary/5 pl-3 text-sm"
+        >
+          <span role="status" title={m.gantt_selection_hint()}
+            >{m.task_selection_count({ count: selected_task_ids.length })}</span
+          >
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            aria-label={m.task_selection_clear()}
+            title={m.task_selection_clear()}
+            onclick={clear_selection}
+          >
+            <XIcon />
+          </Button>
+        </div>
+      {/if}
+      <Button
+        variant="outline"
+        size="sm"
+        class="gap-1.5"
+        disabled={gantt.task_count === 0}
+        onclick={() => {
+          refresh_today();
+          export_dialog_open = true;
+        }}
+      >
+        <DownloadIcon class="size-3.5" />
+        {m.calendar_export()}
+      </Button>
       <Button variant="outline" size="sm" onclick={go_to_today}
         >{m.calendar_go_today()}</Button
       >
@@ -867,7 +1133,10 @@
   </header>
 
   {#if !read_only}
-    <p id={keyboard_hint_id} class="sr-only">{m.gantt_keyboard_hint()}</p>
+    <p id={keyboard_hint_id} class="sr-only">
+      {m.gantt_keyboard_hint()}
+      {m.gantt_selection_hint()}
+    </p>
   {/if}
 
   {#if gantt.rows.length === 0}
@@ -912,7 +1181,7 @@
                 <span
                   class="sticky inline-block truncate px-2 leading-7"
                   style={`left: ${LIST_WIDTH}px; max-width: ${cell.width}px;`}
-                  >{upper_label(cell)}</span
+                  >{gantt_upper_label(cell, scale)}</span
                 >
               </div>
             {/each}
@@ -929,13 +1198,25 @@
                 style={`left: ${cell.x}px; width: ${cell.width}px; top: ${HEADER_ROW_HEIGHT}px; height: ${HEADER_ROW_HEIGHT}px;`}
                 title={cell_title(cell)}
               >
-                <span class="truncate px-1">{lower_label(cell)}</span>
+                <span class="truncate px-1"
+                  >{gantt_lower_label(cell, scale)}</span
+                >
               </div>
             {/each}
           </div>
         </div>
 
-        <div class="relative" style={`height: ${body_height}px;`}>
+        <div
+          bind:this={rows_element}
+          class="relative"
+          style={`height: ${body_height}px;`}
+        >
+          {#if row_drop}
+            <div
+              class="pointer-events-none absolute left-0 z-30 bg-primary/10 ring-2 ring-primary ring-inset"
+              style={`top: ${row_drop.start * ROW_HEIGHT}px; height: ${row_drop.count * ROW_HEIGHT}px; width: ${total_width}px;`}
+            ></div>
+          {/if}
           <div
             class="pointer-events-none absolute inset-y-0"
             style={`left: ${LIST_WIDTH}px; width: ${timeline.width}px;`}
@@ -969,7 +1250,9 @@
                   {#if row.column === null}
                     <ArchiveIcon class="size-3.5 text-muted-foreground" />
                   {/if}
-                  <span class="min-w-0 flex-1 truncate">{group_name(row)}</span>
+                  <span class="min-w-0 flex-1 truncate"
+                    >{gantt_group_name(row)}</span
+                  >
                   <span class="tabular-nums text-muted-foreground"
                     >{formatNumber(row.count)}</span
                   >
@@ -983,6 +1266,28 @@
     </ScrollArea>
   {/if}
 </section>
+
+{#if row_drag?.moved}
+  <div
+    class="pointer-events-none fixed z-50 max-w-64 truncate rounded-md border bg-popover px-2.5 py-1 text-sm text-popover-foreground shadow-md"
+    style={`left: ${row_drag.x + 12}px; top: ${row_drag.y + 12}px;`}
+  >
+    {row_drag.task_ids.length > 1
+      ? m.task_selection_count({ count: row_drag.task_ids.length })
+      : row_drag.task.title || m.task_untitled()}
+    {#if row_drop}
+      → {row_drop.column.name}
+    {/if}
+  </div>
+{/if}
+
+<GanttExportDialog
+  bind:open={export_dialog_open}
+  {board_name}
+  rows={gantt.rows}
+  {today}
+  view_scale={scale}
+/>
 
 {#if !read_only}
   <DeleteTaskDialog
@@ -1000,19 +1305,24 @@
 {/if}
 
 {#snippet task_row(entry: GanttTask, row_style: string)}
-  {@const range = displayed_range(entry)}
+  {@const dragged_dates = preview_dates(entry)}
+  {@const range =
+    (dragged_dates && task_date_range(dragged_dates)) || entry.range}
   {@const editable = entry_editable(entry)}
-  {@const previewing = drag_preview?.task_id === entry.task.id}
-  {@const invalid_drop = previewing && drag_preview?.dates === null}
+  {@const selected = editable && selected_ids.has(entry.task.id)}
+  {@const previewing = dragged_dates !== undefined}
+  {@const invalid_drop = dragged_dates === null}
   {@const x = (range.start_day - timeline.first_day) * timeline.day_width}
   {@const width = Math.max(
     8,
     (range.end_day - range.start_day + 1) * timeline.day_width,
   )}
-  {@const label = range_label(
-    previewing && drag_preview?.dates ? drag_preview.dates : entry.task,
-  )}
-  {@const status = status_label(entry)}
+  {@const label = range_label(dragged_dates ?? entry.task)}
+  {@const day_count =
+    resizing_task_id === entry.task.id && !entry.archived && !invalid_drop
+      ? m.gantt_total_days({ count: range.end_day - range.start_day + 1 })
+      : ""}
+  {@const status = gantt_status_label(entry)}
   {@const color = entry_color(entry)}
   <ContextMenu.Root>
     <ContextMenu.Trigger
@@ -1020,7 +1330,7 @@
       style={row_style}
     >
       <div
-        class="sticky left-0 z-20 flex shrink-0 items-center border-r border-b bg-background group-hover/row:bg-muted"
+        class={`sticky left-0 z-20 flex shrink-0 items-center border-r border-b ${selected ? "bg-accent" : "bg-background group-hover/row:bg-muted"}`}
         style={`width: ${LIST_WIDTH}px;`}
       >
         <button
@@ -1030,7 +1340,8 @@
           title={[entry.task.title, entry.column?.name, label, status]
             .filter(Boolean)
             .join(" · ")}
-          onclick={() => open_entry(entry)}
+          onpointerdown={(event) => start_row_drag(event, entry)}
+          onclick={(event) => handle_bar_click(event, entry)}
         >
           <span
             class="h-4 w-1 shrink-0 rounded-full"
@@ -1046,7 +1357,7 @@
         </button>
       </div>
       <div
-        class="relative shrink-0 border-b border-border/50 group-hover/row:bg-muted/30"
+        class={`relative shrink-0 border-b border-border/50 ${selected ? "bg-primary/5" : "group-hover/row:bg-muted/30"}`}
         style={`width: ${timeline.width}px;`}
       >
         <!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -1068,7 +1379,7 @@
               previewing && !invalid_drop
                 ? "border-dashed border-primary shadow-md"
                 : "shadow-xs hover:shadow-sm"
-            } ${editable ? "cursor-grab touch-none select-none active:cursor-grabbing" : "cursor-pointer"}`}
+            } ${selected ? "ring-2 ring-primary" : ""} ${editable ? "cursor-grab touch-none select-none active:cursor-grabbing" : "cursor-pointer"}`}
             style={`background-color: color-mix(in oklab, ${color} 22%, var(--card));${
               previewing
                 ? ""
@@ -1086,7 +1397,8 @@
               ? "Alt+ArrowLeft Alt+ArrowRight Alt+Shift+ArrowLeft Alt+Shift+ArrowRight"
               : undefined}
             onpointerdown={(event) => start_drag(event, entry, "move")}
-            onclick={() => handle_bar_click(entry)}
+            aria-pressed={editable && selecting ? selected : undefined}
+            onclick={(event) => handle_bar_click(event, entry)}
             onkeydown={(event) => handle_bar_key(event, entry)}
           >
             {#if width < 28}
@@ -1112,7 +1424,9 @@
             class={`pointer-events-none absolute left-full ml-2 whitespace-nowrap text-[11px] tabular-nums ${previewing ? "font-medium text-primary" : "text-muted-foreground"}`}
             aria-hidden="true"
           >
-            {width < 56 ? `${entry.task.title} · ${label}` : label}
+            {[width < 56 ? entry.task.title : "", label, day_count]
+              .filter(Boolean)
+              .join(" · ")}
           </span>
         </div>
       </div>
@@ -1146,10 +1460,40 @@
         >
           {#snippet extra()}
             {#if editable}
-              <ContextMenu.Item onclick={() => onDuplicateTask(entry.task)}>
-                <CopyIcon />
-                {m.task_duplicate_action()}
+              <ContextMenu.Item onclick={() => select_entry(entry)}>
+                <ListChecksIcon />
+                {selected ? m.task_deselect() : m.task_select()}
               </ContextMenu.Item>
+              {@const group = move_group(entry.task)}
+              <ContextMenu.Item
+                onclick={() =>
+                  group.length > 1
+                    ? onDuplicateTasks(group)
+                    : onDuplicateTask(entry.task)}
+              >
+                <CopyIcon />
+                {group.length > 1
+                  ? m.task_duplicate_selected({ count: group.length })
+                  : m.task_duplicate_action()}
+              </ContextMenu.Item>
+              <ContextMenu.Sub>
+                <ContextMenu.SubTrigger>
+                  <MoveRightIcon />
+                  {m.task_selection_move()}
+                </ContextMenu.SubTrigger>
+                <ContextMenu.SubContent class="max-w-64 min-w-44">
+                  {#each columns as column (column.id)}
+                    <ContextMenu.Item
+                      disabled={tasks_outside_column(group, column).length ===
+                        0}
+                      onSelect={() => move_to_column(group, column)}
+                    >
+                      <ColumnsIcon />
+                      <span class="truncate">{column.name}</span>
+                    </ContextMenu.Item>
+                  {/each}
+                </ContextMenu.SubContent>
+              </ContextMenu.Sub>
               <ContextMenu.Item onclick={() => onSaveAsTemplate(entry.task)}>
                 <LayoutTemplateIcon />
                 {m.task_template_save()}

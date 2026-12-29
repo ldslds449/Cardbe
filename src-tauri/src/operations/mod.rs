@@ -3,7 +3,7 @@
 //! validated column and task mutations (`columns`, `tasks`) and persistence (`board_write`).
 pub(crate) mod board_write;
 pub(crate) mod columns;
-mod dto;
+pub(crate) mod dto;
 mod handlers;
 pub mod idempotency;
 pub(crate) mod tasks;

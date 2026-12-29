@@ -1539,6 +1539,62 @@ describe("pending task operations", () => {
     });
   });
 
+  it("shifts the dates of selected tasks with one command", async () => {
+    invoke_mock.mockResolvedValue(undefined);
+    const store = create_store();
+    const first = create_task("task_1", "One");
+    first.start_time = new Date(2026, 5, 10, 9);
+    first.due_time = new Date(2026, 5, 12);
+    const second = create_task("task_2", "Two");
+    second.due_time = new Date(2026, 5, 30);
+    const other = create_task("task_3", "Three");
+    other.due_time = new Date(2026, 5, 1);
+    store.columns[0].tasks = [first, second, other];
+
+    await expect(
+      store.shift_tasks_dates(["task_1", "task_2"], 2),
+    ).resolves.toBe(true);
+    expect(
+      store.columns[0].tasks.map((task) => [task.start_time, task.due_time]),
+    ).toEqual([
+      [new Date(2026, 5, 12, 9), new Date(2026, 5, 14)],
+      [undefined, new Date(2026, 6, 2)],
+      [undefined, new Date(2026, 5, 1)],
+    ]);
+    const calls = () =>
+      invoke_mock.mock.calls.filter(
+        ([command]) => command === "shift_tasks_dates",
+      );
+    expect(calls()).toEqual([
+      ["shift_tasks_dates", { taskIds: [1, 2], days: 2, expectedBoardId: 7 }],
+    ]);
+    await expect(store.shift_tasks_dates(["task_1"], 0)).resolves.toBe(false);
+    expect(calls()).toHaveLength(1);
+  });
+
+  it("duplicates selected tasks with one command and reloads the board", async () => {
+    invoke_mock.mockImplementation((command: string) =>
+      command === "get_columns"
+        ? new Promise(() => {})
+        : Promise.resolve(undefined),
+    );
+    const store = create_store();
+    store.columns[0].tasks = [
+      create_task("task_1", "One"),
+      create_task("task_2", "Two"),
+    ];
+
+    await expect(store.duplicate_tasks(["task_1", "task_2"])).resolves.toBe(
+      true,
+    );
+    expect(
+      invoke_mock.mock.calls.filter(([name]) => name === "duplicate_tasks"),
+    ).toEqual([["duplicate_tasks", { taskIds: [1, 2], expectedBoardId: 7 }]]);
+    expect(invoke_mock).toHaveBeenCalledWith("get_columns", {
+      expectedBoardId: 7,
+    });
+  });
+
   it("completes tasks into the done column, or archives without one", async () => {
     // Keep the optimistic board; the refreshed columns come from the backend.
     invoke_mock.mockImplementation((command: string) =>

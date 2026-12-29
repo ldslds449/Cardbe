@@ -115,6 +115,51 @@ export function build_gantt_rows(
   return { rows, task_count, undated_count };
 }
 
+/** The rows of the column shown at a row, or null outside active columns. */
+export function gantt_column_rows(
+  rows: GanttRow[],
+  index: number,
+): { column: Column; start: number; count: number } | null {
+  for (let start = Math.min(index, rows.length - 1); start >= 0; start -= 1) {
+    const row = rows[start];
+    if (row.kind === "group") {
+      return row.column && index <= start + row.count
+        ? { column: row.column, start, count: row.count + 1 }
+        : null;
+    }
+  }
+  return null;
+}
+
+/**
+ * The selection after clicking a task. A range adds every selectable row from
+ * the anchor to the task in display order; otherwise the task is toggled.
+ */
+export function select_gantt_task(
+  rows: GanttRow[],
+  selected: ReadonlySet<string>,
+  task_id: string,
+  anchor_id: string | null = null,
+): Set<string> {
+  const next = new Set(selected);
+  const ids = rows.flatMap((row) =>
+    row.kind === "task" && !row.entry.archived ? [row.entry.task.id] : [],
+  );
+  const anchor = anchor_id === null ? -1 : ids.indexOf(anchor_id);
+  const target = ids.indexOf(task_id);
+  if (anchor !== -1 && target !== -1) {
+    for (const id of ids.slice(
+      Math.min(anchor, target),
+      Math.max(anchor, target) + 1,
+    )) {
+      next.add(id);
+    }
+  } else if (!next.delete(task_id)) {
+    next.add(task_id);
+  }
+  return next;
+}
+
 /** First day of the scale unit (Sunday-based week or month) containing a day. */
 export function unit_start(day: number, scale: GanttScale): number {
   const date = date_from_day_number(day);

@@ -590,6 +590,8 @@
       onAddToFlow={(tab) =>
         void board.add_tasks_to_flow(selected_task_ids, tab)}
       onAddToPlan={() => void board.add_tasks_to_daily_plan(selected_task_ids)}
+      onDuplicate={() =>
+        run_selection_action((task_ids) => board.duplicate_tasks(task_ids))}
       onMove={(column_id) =>
         run_selection_action((task_ids) =>
           board.move_tasks(task_ids, column_id),

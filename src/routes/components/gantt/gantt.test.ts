@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import type { Archive } from "../../type/archive.svelte";
 import type { Column } from "../../type/column.svelte";
 import type { Task } from "../../type/task.svelte";
 import {
   build_gantt_rows,
   build_gantt_timeline,
   gantt_header_cells,
+  gantt_column_rows,
+  select_gantt_task,
   unit_end,
   unit_start,
   visible_cells,
@@ -262,5 +265,68 @@ describe("visible_row_range", () => {
       end: 50,
     });
     expect(visible_row_range(0, 100, 20, 0)).toEqual({ start: 0, end: 0 });
+  });
+});
+
+describe("select_gantt_task", () => {
+  const due_time = new Date(2026, 5, 10);
+  const column = (id: string, ...ids: string[]) =>
+    ({
+      id,
+      name: id,
+      tasks: ids.map((task_id) => make_task({ id: task_id, due_time })),
+    }) as Column;
+  const { rows } = build_gantt_rows(
+    [column("one", "a", "b"), column("two", "c", "d")],
+    "",
+    [{ task: make_task({ id: "z", due_time }) } as never],
+    true,
+  );
+
+  it("toggles one task without changing the given selection", () => {
+    const selected = new Set(["a"]);
+    expect([...select_gantt_task(rows, selected, "c")]).toEqual(["a", "c"]);
+    expect([...select_gantt_task(rows, selected, "a")]).toEqual([]);
+    expect([...selected]).toEqual(["a"]);
+  });
+
+  it("selects a range across groups in either direction", () => {
+    expect([...select_gantt_task(rows, new Set(["b"]), "d", "b")]).toEqual([
+      "b",
+      "c",
+      "d",
+    ]);
+    expect(select_gantt_task(rows, new Set(["d"]), "b", "d")).toEqual(
+      new Set(["b", "c", "d"]),
+    );
+  });
+
+  it("toggles when the anchor is no longer shown", () => {
+    expect([...select_gantt_task(rows, new Set(), "b", "gone")]).toEqual(["b"]);
+  });
+});
+
+describe("gantt_column_rows", () => {
+  it("finds the column rows at a position", () => {
+    const task = (id: string) =>
+      make_task({ id, due_time: new Date(2026, 5, 1) });
+    const { rows } = build_gantt_rows(
+      [
+        make_column("a", [task("task_1"), task("task_2")]),
+        make_column("empty", []),
+        make_column("b", [task("task_3")]),
+      ],
+      "",
+      [{ task: task("task_4") } as Archive],
+      true,
+    );
+    const at = (index: number) => {
+      const found = gantt_column_rows(rows, index);
+      return found && [found.column.id, found.start, found.count];
+    };
+    expect([0, 1, 2].map(at)).toEqual(Array(3).fill(["a", 0, 3]));
+    expect([3, 4].map(at)).toEqual(Array(2).fill(["b", 3, 2]));
+    // The archived group, and positions outside the rows.
+    expect([5, 6, 7, -1].map(at)).toEqual([null, null, null, null]);
   });
 });
