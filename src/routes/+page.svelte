@@ -79,6 +79,8 @@
   import GanttView from "./components/gantt/gantt_view.svelte";
   import { remember_scroll, remembered_scroll } from "./board-scroll-memory";
   import type { GanttScale } from "./components/gantt/gantt";
+  import TableView from "./components/table/table_view.svelte";
+  import { TableViewState } from "./components/table/table-state.svelte";
   import type { TaskDates } from "./utils/task-date-range";
   import NotePanel from "./components/note/note_panel.svelte";
   import CardReferencePreview from "./components/card_reference_preview.svelte";
@@ -118,7 +120,7 @@
   let selected_view = $state<WorkspaceView>("board");
   $effect(() => {
     if (
-      active_view === "statistics" &&
+      (active_view === "statistics" || active_view === "table") &&
       board.active_board_id !== null &&
       board.column_fetch_finish
     ) {
@@ -133,6 +135,7 @@
   let calendar_show_recurring_previews = $state(true);
   let gantt_scale = $state<GanttScale>("day");
   let gantt_show_archived = $state(false);
+  const table_view_state = new TableViewState();
   let workspace_viewport = $state<HTMLDivElement | null>(null);
   // The columns are on screen, rather than a search placeholder that would
   // clamp the scroll position.
@@ -1903,6 +1906,39 @@
                       board.unarchive_task(column_id, task_id)}
                     onDeleteTask={(task) => board.delete_task(task.id)}
                     onRescheduleTask={reschedule_task}
+                    read_only={active_board_read_only}
+                  />
+                </div>
+              {:else if active_view === "table" && !(search_text.trim() && (board.search_pending || board.search_error))}
+                <!-- The table scrolls itself to keep its header in view. -->
+                <div class="min-h-0 min-w-0 flex-1">
+                  <TableView
+                    view={table_view_state}
+                    board_id={board.active_board_id}
+                    columns={board.columns}
+                    archives={board.archives}
+                    {search_text}
+                    search_task_ids={board.search_task_ids}
+                    onViewTask={view_task_by_id}
+                    onViewArchivedTask={view_archived_task}
+                    onCopyTaskLink={copy_task_link}
+                    onEditTask={edit_task_by_id}
+                    onDuplicateTask={(task) => board.duplicate_task(task.id)}
+                    onSaveAsTemplate={open_save_template_dialog}
+                    onExportTask={share_task}
+                    onSetPriority={(task, priority) =>
+                      void board.set_tasks_priority([task.id], priority)}
+                    onCompleteTask={(task) =>
+                      void board.complete_tasks([task.id])}
+                    onToggleChecklistItem={(task, item_id, completed) =>
+                      void board.update_task(
+                        task.id,
+                        with_checklist_item(task, item_id, completed),
+                      )}
+                    onArchiveTask={(task) => board.archive_task(task.id)}
+                    onUnarchiveTask={(column_id, task_id) =>
+                      board.unarchive_task(column_id, task_id)}
+                    onDeleteTask={(task) => board.delete_task(task.id)}
                     read_only={active_board_read_only}
                   />
                 </div>

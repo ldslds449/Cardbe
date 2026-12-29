@@ -5,6 +5,7 @@ export const WORKSPACE_VIEWS = [
   "gantt",
   "flow",
   "statistics",
+  "table",
 ] as const;
 
 export type WorkspaceView = (typeof WORKSPACE_VIEWS)[number];

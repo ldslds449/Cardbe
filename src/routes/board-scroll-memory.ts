@@ -1,7 +1,7 @@
 // Scroll positions remembered per board and view for this session, so
 // switching boards returns each one to where it was left. Each view decides
 // the units: the board stores pixels, the Gantt chart its center day.
-export type ScrollMemoryView = "board" | "gantt";
+export type ScrollMemoryView = "board" | "gantt" | "table";
 
 export interface ScrollPosition {
   x: number;

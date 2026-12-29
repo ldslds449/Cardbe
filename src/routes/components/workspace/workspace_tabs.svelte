@@ -10,6 +10,7 @@
   import ChartGanttIcon from "@lucide/svelte/icons/chart-gantt";
   import ChartNoAxesCombinedIcon from "@lucide/svelte/icons/chart-no-axes-combined";
   import Columns3Icon from "@lucide/svelte/icons/columns-3";
+  import TableIcon from "@lucide/svelte/icons/table";
   import RefreshCwIcon from "@lucide/svelte/icons/refresh-cw";
   import { Badge } from "#lib/components/ui/badge/index.js";
   import { Button } from "#lib/components/ui/button/index.js";
@@ -52,6 +53,7 @@
       label: m.workspace_statistics(),
       icon: ChartNoAxesCombinedIcon,
     },
+    { id: "table", label: m.workspace_table(), icon: TableIcon },
   ]);
 </script>
 

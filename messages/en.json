@@ -222,6 +222,44 @@
       }
     }
   ],
+  "workspace_table": "Table",
+  "table_label": "Task details table",
+  "table_fields": "Fields",
+  "table_details": "Details of “{name}”",
+  "table_expand_all": "Expand all",
+  "table_collapse_all": "Collapse all",
+  "table_empty_title": "No tasks yet",
+  "table_empty_description": "Tasks added to this board appear here with all their details.",
+  "table_duration": "Days",
+  "table_reorder_hint": "Drag a table header, or press Alt+Up or Alt+Down here, to change the order.",
+  "table_duration_days": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} day",
+        "countPlural=*": "{countFormatted} days"
+      }
+    }
+  ],
+  "table_summary": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} task",
+        "countPlural=*": "{countFormatted} tasks"
+      }
+    }
+  ],
   "workspace_navigation": "Workspace navigation",
   "workspace_views": "Workspace views",
   "settings_title": "Settings",

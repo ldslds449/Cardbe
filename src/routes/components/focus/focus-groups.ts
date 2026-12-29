@@ -1,7 +1,11 @@
 import { m } from "#lib/paraglide/messages.js";
 
 import type { AllTaskItem } from "../../board-base.svelte";
-import { priority_label, TASK_PRIORITIES } from "../../type/task.svelte";
+import {
+  priority_label,
+  TASK_PRIORITIES,
+  type Task,
+} from "../../type/task.svelte";
 import type { FocusGroup } from "../../type/focus";
 import { due_limit } from "../../utils/task-date-range";
 
@@ -13,16 +17,24 @@ export interface FocusGroupItems {
 }
 
 // The same buckets and names as the Today view.
-const DUE_BUCKETS = ["overdue", "today", "upcoming", "unscheduled"] as const;
-type DueBucket = (typeof DUE_BUCKETS)[number];
+export const DUE_BUCKETS = [
+  "overdue",
+  "today",
+  "upcoming",
+  "unscheduled",
+] as const;
+export type DueBucket = (typeof DUE_BUCKETS)[number];
 
-function due_bucket(item: AllTaskItem, now: Date): DueBucket {
-  const due = item.task.due_time;
+export function due_bucket(
+  task: Pick<Task, "due_time" | "due_at_midnight">,
+  now: Date,
+): DueBucket {
+  const due = task.due_time;
   if (!due) {
     return "unscheduled";
   }
   // Past its due time, or past the end of the day for a date-only due.
-  if (due_limit(due, item.task.due_at_midnight) < now.getTime()) {
+  if (due_limit(due, task.due_at_midnight) < now.getTime()) {
     return "overdue";
   }
   const tomorrow = new Date(
@@ -33,7 +45,7 @@ function due_bucket(item: AllTaskItem, now: Date): DueBucket {
   return due < tomorrow ? "today" : "upcoming";
 }
 
-function due_bucket_label(bucket: DueBucket): string {
+export function due_bucket_label(bucket: DueBucket): string {
   return {
     overdue: m.explorer_overdue,
     today: m.workspace_today,
@@ -71,7 +83,7 @@ export function group_focus_items(
       const priority = item.task.priority ?? "none";
       add(priority, priority_label(item.task.priority), item);
     } else {
-      const bucket = due_bucket(item, now);
+      const bucket = due_bucket(item.task, now);
       add(bucket, due_bucket_label(bucket), item);
     }
   }

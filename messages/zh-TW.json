@@ -198,6 +198,32 @@
       }
     }
   ],
+  "workspace_table": "表格",
+  "table_label": "任務詳細資訊表格",
+  "table_fields": "欄位資訊",
+  "table_details": "「{name}」的詳細資訊",
+  "table_expand_all": "全部展開",
+  "table_collapse_all": "全部收合",
+  "table_empty_title": "還沒有任務",
+  "table_empty_description": "在這個看板新增任務後，就能在這裡查看完整資訊。",
+  "table_duration": "天數",
+  "table_reorder_hint": "拖曳表頭，或在這裡按 Alt＋上下鍵，即可調整順序。",
+  "table_duration_days": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 天"
+      }
+    }
+  ],
+  "table_summary": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 個任務"
+      }
+    }
+  ],
   "workspace_navigation": "工作區導覽",
   "workspace_views": "工作區檢視",
   "settings_title": "設定",
