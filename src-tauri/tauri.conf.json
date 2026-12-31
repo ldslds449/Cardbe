@@ -74,6 +74,9 @@
       "signingIdentity": "-"
     },
     "windows": {
+      "nsis": {
+        "installerHooks": "installer-hooks.nsh"
+      },
       "wix": {
         "upgradeCode": "e794e04c-ae27-4d9f-8c71-31107af7d84c"
       }
