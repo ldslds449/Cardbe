@@ -349,8 +349,8 @@ pub fn run() {
                 .with_denylist(&["quick-task", "quick-note"])
                 .build(),
         );
-        #[cfg(not(debug_assertions))]
-        {
+        // Checked at runtime so debug builds still compile (and count) the dependency.
+        if !cfg!(debug_assertions) {
             builder = builder.plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
                 deep_link::receive(
                     app,
