@@ -69,6 +69,35 @@ it("prefills an external invitation without joining and clears unrelated prompts
   expect(board.iroh_last_error).toBe(null);
 });
 
+it("defaults to the board open at each opening", () => {
+  const effect = (marker: string) => {
+    const start = source.lastIndexOf("$effect", source.indexOf(marker));
+    return source.slice(start, source.indexOf("\n  });\n", start) + 6);
+  };
+  // Runs the default effect with the given state, as Svelte does on changes.
+  const pick = new Function(
+    "$effect",
+    "open",
+    "selected_board_id",
+    "active",
+    "owned_boards",
+    transpile(
+      `${effect("if (open && selected_board_id === null)")}
+       return selected_board_id;`,
+      { target: ScriptTarget.ESNext },
+    ),
+  ).bind(null, (fn: () => void) => fn());
+  const owned = [{ id: 1 }, { id: 2 }];
+  expect(pick(false, null, { id: 1, shared_role: "owner" }, owned)).toBeNull();
+  expect(pick(true, null, { id: 2, shared_role: "owner" }, owned)).toBe(2);
+  expect(pick(true, null, { id: 3, shared_role: "viewer" }, owned)).toBe(1);
+  expect(pick(true, 1, { id: 2, shared_role: "owner" }, owned)).toBe(1);
+  // Closing forgets the choice, so the next opening starts over.
+  expect(effect('flow = "home";\n    ticket = "";')).toContain(
+    "selected_board_id = null;",
+  );
+});
+
 it("returns from board details to the list without closing sharing", async () => {
   const navigation = component_functions(
     "open_managed_board",

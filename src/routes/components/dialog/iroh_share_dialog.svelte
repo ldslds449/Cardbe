@@ -345,7 +345,8 @@
     board.boards.filter((item) => item.shared_role !== "owner"),
   );
   $effect(() => {
-    if (selected_board_id === null) {
+    // Chosen on each opening, so it follows the board open at that time.
+    if (open && selected_board_id === null) {
       selected_board_id =
         active?.shared_role === "owner"
           ? active.id
@@ -358,6 +359,7 @@
     }
     flow = "home";
     ticket = "";
+    selected_board_id = null;
     board.iroh_last_error = null;
     permission = "viewer";
     invalidate();
