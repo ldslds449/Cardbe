@@ -694,6 +694,24 @@ export abstract class BoardStoreBase {
     }
   }
 
+  /** Saves this device's board list order. */
+  async reorder_boards(ids: number[]) {
+    const rank = new Map(ids.map((id, index) => [id, index]));
+    // Boards that arrived during the drag keep their place at the end.
+    this.boards = [...this.boards].sort(
+      (a, b) => (rank.get(a.id) ?? ids.length) - (rank.get(b.id) ?? ids.length),
+    );
+    try {
+      await invoke("reorder_boards", {
+        boardIds: this.boards.map((board) => board.id),
+      });
+    } catch (e) {
+      logger.error("board.reorder.failed", e);
+      toast.error(translateCommandError(e));
+      await this.get_boards();
+    }
+  }
+
   async switch_board(id: number): Promise<boolean> {
     if (id === this.active_board_id) {
       return true;

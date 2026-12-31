@@ -14,7 +14,7 @@ impl Database {
                  FROM cardbe_boards b
                  LEFT JOIN cardbe_tasks t ON t.board_id = b.id
                  GROUP BY b.id, b.name, b.shared_role, b.sync_status, b.sync_revision
-                 ORDER BY b.id",
+                 ORDER BY b.position IS NULL, b.position, b.id",
             )?
             .query_map([], |row| {
                 Ok(Board {
@@ -461,6 +461,30 @@ impl Database {
             params![id, name],
         )?;
         mark_local_board_change(&tx, id, role)?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    /// Save the device-local order of the board list. `ids` must name every
+    /// board exactly once. This is not a board edit, so nothing is synced.
+    pub fn reorder_boards(&mut self, ids: &[i64]) -> StorageResult<()> {
+        let tx = self.connection.transaction()?;
+        let mut existing = tx
+            .prepare("SELECT id FROM cardbe_boards")?
+            .query_map([], |row| row.get::<_, i64>(0))?
+            .collect::<Result<Vec<_>, _>>()?;
+        let mut requested = ids.to_vec();
+        existing.sort_unstable();
+        requested.sort_unstable();
+        if existing != requested {
+            return Err(DomainError::InvalidArgument.into());
+        }
+        for (position, id) in ids.iter().enumerate() {
+            tx.execute(
+                "UPDATE cardbe_boards SET position=?2 WHERE id=?1",
+                params![id, position as i64],
+            )?;
+        }
         tx.commit()?;
         Ok(())
     }

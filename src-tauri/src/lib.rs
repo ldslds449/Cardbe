@@ -532,6 +532,7 @@ pub fn run() {
             boards::get_board_overviews,
             boards::create_board,
             boards::rename_board,
+            boards::reorder_boards,
             boards::switch_board,
             boards::get_board_archived_count,
             boards::delete_board,

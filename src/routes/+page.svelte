@@ -1678,6 +1678,7 @@
         onSwitch={open_board}
         onCreate={create_board}
         onRename={(id, name) => board.rename_board(id, name)}
+        onReorder={(ids) => void board.reorder_boards(ids)}
         onLoadArchivedCount={(id) => board.get_archived_count(id)}
         onDelete={delete_board}
         focuses={focuses.views}

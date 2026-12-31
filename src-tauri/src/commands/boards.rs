@@ -106,6 +106,26 @@ pub fn rename_board(
 }
 
 #[tauri::command]
+pub fn reorder_boards(
+    state: State<'_, SharedAppData>,
+    board_ids: Vec<i64>,
+) -> Result<(), CommandError> {
+    let mut guard = lock_app(&state)?;
+    guard
+        .database
+        .reorder_boards(&board_ids)
+        .map_err(CommandError::repository)?;
+    // Backups and deletion follow the in-memory order.
+    guard.boards.sort_by_key(|board| {
+        board_ids
+            .iter()
+            .position(|id| *id == board.id)
+            .unwrap_or(usize::MAX)
+    });
+    Ok(())
+}
+
+#[tauri::command]
 pub fn switch_board(state: State<'_, SharedAppData>, board_id: i64) -> Result<(), CommandError> {
     let mut guard = lock_app(&state)?;
     if !guard.boards.iter().any(|board| board.id == board_id) {

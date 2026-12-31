@@ -2580,6 +2580,8 @@
   "focus_from_explorer_partial": "自訂日期範圍、封存時間、依欄位排序等條件無法存進焦點，已略過。",
   "focus_actions": "「{name}」的操作",
   "board_actions": "「{name}」的操作",
+  "board_move_up": "上移",
+  "board_move_down": "下移",
   "note_pinned": "已釘選",
   "home_show_all": "顯示全部",
   "home_show_less": "收合",

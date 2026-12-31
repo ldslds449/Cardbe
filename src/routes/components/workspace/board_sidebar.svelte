@@ -12,6 +12,8 @@
   import { desktop_widgets } from "#lib/desktop-widget.svelte.js";
   import PanelsTopLeftIcon from "@lucide/svelte/icons/panels-top-left";
   import "#lib/i18n/locale.svelte.js";
+  import ArrowDownIcon from "@lucide/svelte/icons/arrow-down";
+  import ArrowUpIcon from "@lucide/svelte/icons/arrow-up";
   import EllipsisIcon from "@lucide/svelte/icons/ellipsis";
   import HouseIcon from "@lucide/svelte/icons/house";
   import ListTodoIcon from "@lucide/svelte/icons/list-todo";
@@ -36,9 +38,20 @@
   import { ScrollArea } from "#lib/components/ui/scroll-area/index.js";
   import { Separator } from "#lib/components/ui/separator/index.js";
   import * as Sheet from "#lib/components/ui/sheet/index.js";
-  import type { Snippet } from "svelte";
+  import { DragDropProvider, PointerSensor } from "@dnd-kit-svelte/svelte";
+  import { tick } from "svelte";
+  import type { ComponentProps, Snippet } from "svelte";
+  import type { Attachment } from "svelte/attachments";
+  import { distance_activation_constraint } from "../dnd/activation";
+  import { drag_modifiers, drag_plugins } from "../dnd/plugins";
+  import BoardSortable from "./board_sortable.svelte";
   import type { BoardRole } from "../../board.svelte";
-  import { ALL_TASKS_PAGE_ID, HOME_PAGE_ID, NOTES_PAGE_ID } from "./workspace";
+  import {
+    ALL_TASKS_PAGE_ID,
+    HOME_PAGE_ID,
+    NOTES_PAGE_ID,
+    reordered_ids,
+  } from "./workspace";
   import { MAX_FOCUSES, type Focus } from "../../type/focus";
   import { StoredWidth } from "../note/stored-width.svelte";
 
@@ -61,6 +74,7 @@
     onSwitch,
     onCreate,
     onRename,
+    onReorder,
     onLoadArchivedCount,
     onDelete,
     focuses,
@@ -88,6 +102,7 @@
     onSwitch: (id: number) => void;
     onCreate: (name: string) => Promise<boolean>;
     onRename: (id: number, name: string) => Promise<boolean>;
+    onReorder: (ids: number[]) => void;
     onLoadArchivedCount: (id: number) => Promise<number | null>;
     onDelete: (id: number) => Promise<boolean>;
     focuses: Focus[];
@@ -176,6 +191,67 @@
         archived_count = count;
       }
     });
+  }
+  // Keyboard users reorder with Alt+Arrow or the menu, so only pointers drag.
+  const sensors = [
+    PointerSensor.configure({
+      activationConstraints: () => [distance_activation_constraint(8)] as never,
+    }),
+  ];
+  type DragProps = ComponentProps<typeof DragDropProvider>;
+  const board_ids = $derived(boards.map((item) => item.id));
+  let drag_order = $state.raw<number[] | null>(null);
+  const shown_boards = $derived(
+    drag_order
+      ? drag_order.flatMap((id) => boards.filter((item) => item.id === id))
+      : boards,
+  );
+  function drag_over(
+    event: Parameters<NonNullable<DragProps["onDragOver"]>>[0],
+  ) {
+    const { source, target } = event.operation;
+    if (source?.type === "board" && target?.type === "board") {
+      drag_order =
+        reordered_ids(
+          drag_order ?? board_ids,
+          Number(source.id),
+          Number(target.id),
+        ) ?? drag_order;
+    }
+  }
+  function drag_end(event: Parameters<NonNullable<DragProps["onDragEnd"]>>[0]) {
+    const order = drag_order;
+    drag_order = null;
+    if (!event.canceled && order && order.join() !== board_ids.join()) {
+      onReorder(order);
+    }
+  }
+  function move_board(id: number, offset: number) {
+    const order = reordered_ids(
+      board_ids,
+      id,
+      board_ids[board_ids.indexOf(id) + offset],
+    );
+    if (order) {
+      onReorder(order);
+    }
+  }
+  async function board_keydown(
+    event: KeyboardEvent & { currentTarget: HTMLElement },
+    id: number,
+  ) {
+    if (
+      !event.altKey ||
+      (event.key !== "ArrowUp" && event.key !== "ArrowDown")
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const row = event.currentTarget;
+    move_board(id, event.key === "ArrowUp" ? -1 : 1);
+    // Moving the row in the list drops its focus.
+    await tick();
+    row.focus();
   }
   function select_board(id: number) {
     onSwitch(id);
@@ -314,7 +390,7 @@
   </ContextMenu.Root>
 {/snippet}
 
-{#snippet board_row(item: BoardItem)}
+{#snippet board_row(item: BoardItem, handle: Attachment<Element>)}
   {#snippet items(kind: "context" | "dropdown")}
     {@const Item = kind === "context" ? ContextMenu.Item : DropdownMenu.Item}
     {@const Separator =
@@ -326,8 +402,19 @@
       <Item onclick={() => open_rename_dialog(item)}
         ><PencilIcon />
         {m.board_rename_action()}</Item
-      ><Separator />
+      >
     {/if}
+    <Item
+      disabled={item.id === board_ids[0]}
+      onclick={() => move_board(item.id, -1)}
+      ><ArrowUpIcon />{m.board_move_up()}</Item
+    >
+    <Item
+      disabled={item.id === board_ids.at(-1)}
+      onclick={() => move_board(item.id, 1)}
+      ><ArrowDownIcon />{m.board_move_down()}</Item
+    >
+    <Separator />
     <Item
       variant="destructive"
       disabled={boards.length <= 1}
@@ -342,7 +429,10 @@
       <button
         type="button"
         class={`relative flex min-h-10 w-full min-w-0 items-center gap-2 rounded-md py-1.5 ps-3 pe-2 text-left text-sm transition-colors ${current ? "bg-muted font-medium text-foreground before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
+        {@attach handle}
         onclick={() => select_board(item.id)}
+        onkeydown={(event) => void board_keydown(event, item.id)}
+        aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
         aria-current={current ? "page" : undefined}
         title={item.shared_role === "owner"
           ? item.name
@@ -543,11 +633,23 @@
           {@render add_button(m.board_new(), false, open_create_dialog)}
         </div>
         {#if boards.length > 0}
-          <div class="space-y-0.5">
-            {#each boards as item (item.id)}
-              {@render board_row(item)}
-            {/each}
-          </div>
+          <DragDropProvider
+            {sensors}
+            plugins={drag_plugins}
+            modifiers={drag_modifiers}
+            onDragOver={drag_over}
+            onDragEnd={drag_end}
+          >
+            <div class="space-y-0.5">
+              {#each shown_boards as item, index (item.id)}
+                <BoardSortable id={item.id} {index}>
+                  {#snippet children(handle)}
+                    {@render board_row(item, handle)}
+                  {/snippet}
+                </BoardSortable>
+              {/each}
+            </div>
+          </DragDropProvider>
         {:else}
           <p class="px-3 py-8 text-center text-sm text-muted-foreground">
             {m.board_empty()}

@@ -3429,6 +3429,54 @@ fn boards_isolate_same_ids_and_restore_active_board() {
 }
 
 #[test]
+fn board_order_persists_locally_and_keeps_new_boards_last() {
+    let dir = test_dir("board-order");
+    fs::create_dir_all(&dir).unwrap();
+    let mut loaded = load(&dir).unwrap();
+    let first = loaded.database.active_board_id();
+    let second = loaded.database.create_board("Second").unwrap().id;
+    let third = loaded.database.create_board("Third").unwrap().id;
+    loaded
+        .database
+        .set_shared_board(second, BoardRole::Viewer, SyncStatus::Synced, 4)
+        .unwrap();
+    let order = |database: &Database| {
+        database
+            .boards()
+            .unwrap()
+            .iter()
+            .map(|board| board.id)
+            .collect::<Vec<_>>()
+    };
+
+    loaded
+        .database
+        .reorder_boards(&[third, second, first])
+        .unwrap();
+    for invalid in [
+        vec![],
+        vec![first, second],
+        vec![first, second, second],
+        vec![first, second, third, 999],
+    ] {
+        assert!(loaded.database.reorder_boards(&invalid).is_err());
+    }
+    let fourth = loaded.database.create_board("Fourth").unwrap().id;
+    // Reordering is a preference of this device, not a change to sync.
+    let boards = loaded.database.boards().unwrap();
+    let shared = boards.iter().find(|board| board.id == second).unwrap();
+    assert_eq!(shared.sync_status, SyncStatus::Synced);
+    assert_eq!(shared.sync_revision, 4);
+    drop(loaded);
+
+    let reopened = load(&dir).unwrap();
+    assert_eq!(order(&reopened.database), [third, second, first, fourth]);
+    assert_eq!(reopened.database.active_board_id(), first);
+    drop(reopened);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn cross_board_template_copy_preserves_source_and_syncs_independent_copy() {
     let dir = test_dir("cross-board-template-copy");
     fs::create_dir_all(&dir).unwrap();

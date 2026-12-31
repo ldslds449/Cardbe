@@ -315,6 +315,8 @@ impl Database {
             "ALTER TABLE cardbe_boards ADD COLUMN shared_role TEXT NOT NULL DEFAULT 'owner'",
             "ALTER TABLE cardbe_boards ADD COLUMN sync_status TEXT NOT NULL DEFAULT 'local'",
             "ALTER TABLE cardbe_boards ADD COLUMN sync_revision INTEGER NOT NULL DEFAULT 0",
+            // Device-local list order; boards never reordered stay NULL and last.
+            "ALTER TABLE cardbe_boards ADD COLUMN position INTEGER",
             "ALTER TABLE cardbe_iroh_invites ADD COLUMN enabled INTEGER NOT NULL DEFAULT 1",
             "ALTER TABLE cardbe_iroh_invites ADD COLUMN created_at TEXT NOT NULL DEFAULT ''",
             "ALTER TABLE cardbe_iroh_conflicts ADD COLUMN loro_update BLOB",

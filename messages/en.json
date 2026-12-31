@@ -2954,6 +2954,8 @@
   "focus_from_explorer_partial": "Some conditions, such as a custom date range, an archive date range, or sorting by column, can’t be kept in a Focus and were left out.",
   "focus_actions": "Actions for “{name}”",
   "board_actions": "Actions for “{name}”",
+  "board_move_up": "Move up",
+  "board_move_down": "Move down",
   "note_pinned": "Pinned",
   "home_show_all": "Show all",
   "home_show_less": "Show less",

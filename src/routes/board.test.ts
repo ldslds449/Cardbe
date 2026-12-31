@@ -536,6 +536,29 @@ describe("Iroh sync", () => {
     },
   );
 
+  it("reorders boards at once and reloads them when saving fails", async () => {
+    const store = create_store();
+    const [first] = store.boards;
+    store.boards = [first, { ...first, id: 8 }, { ...first, id: 9 }];
+    invoke_mock.mockResolvedValue(undefined);
+    const saving = store.reorder_boards([8, 7]);
+    expect(store.boards.map((board) => board.id)).toEqual([8, 7, 9]);
+    await saving;
+    expect(invoke_mock).toHaveBeenCalledWith("reorder_boards", {
+      boardIds: [8, 7, 9],
+    });
+
+    const reload = vi.spyOn(store, "get_boards").mockResolvedValue();
+    invoke_mock.mockImplementation((command) =>
+      command === "reorder_boards"
+        ? Promise.reject({ code: "INVALID_ARGUMENT" })
+        : Promise.resolve(),
+    );
+    await store.reorder_boards([9, 8, 7]);
+    expect(toast.error).toHaveBeenCalled();
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
   it.each([
     "INVITE_DISABLED",
     "SHARE_APPROVAL_REQUIRED",
