@@ -161,7 +161,7 @@ it("removes duplicate host entry and keeps permission review and revocation in s
     "pending",
     "domains",
     "domain",
-    `return ${checkbox.match(/\sdisabled=\{([^}]+)\}/)![1]};`,
+    `return (${checkbox.match(/\sdisabled=\{([^}]+)\}/)![1]});`,
   );
   const hosts = Array.from({ length: 16 }, (_, i) => `host${i}.example.com`);
   expect(disabled(false, hosts, "new.example.com")).toBe(true);

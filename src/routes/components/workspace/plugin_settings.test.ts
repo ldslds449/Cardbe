@@ -162,7 +162,7 @@ it("keeps new-column enabled during background refresh but guards initial loadin
     "boardId",
     "columnsLoading",
     "columns",
-    `return ${condition};`,
+    `return (${condition});`,
   );
   const columns = [{ id: 7, name: "Todo" }];
   expect(isDisabled(false, "1", true, columns)).toBe(false);
@@ -1151,7 +1151,7 @@ it.each([
 
 it("keeps the run button enabled for cancellation while running", () => {
   const expression = source.match(
-    /disabled=\{(!instance.running[\s\S]*?)\}/,
+    /disabled=\{\s*(!instance.running[\s\S]*?)\}/,
   )![1];
   const disabled = new Function(
     "instance",
