@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync, type ChildProcess } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync } from "node:fs";
+import { rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createServer as createNetServer } from "node:net";
@@ -44,6 +45,30 @@ async function stopProcessGroup(child: ChildProcess) {
       throw new Error("Browser processes did not exit");
     }
     await new Promise((resolve) => setTimeout(resolve, 100));
+  }
+}
+
+/**
+ * Removes a browser profile. Windows can keep its files locked for a while
+ * after Chromium is killed; a leftover temporary directory is not a failure.
+ */
+async function removeProfile(profile: string) {
+  try {
+    await rm(profile, {
+      recursive: true,
+      force: true,
+      maxRetries: 10,
+      retryDelay: 200,
+    });
+  } catch (error) {
+    const code = (error as NodeJS.ErrnoException).code ?? "";
+    if (
+      process.platform !== "win32" ||
+      !["EBUSY", "ENOTEMPTY", "EPERM"].includes(code)
+    ) {
+      throw error;
+    }
+    console.warn(`Could not remove the browser profile (${code}): ${profile}`);
   }
 }
 
@@ -996,11 +1021,6 @@ it("blocks XSS in Markdown previews, clipboard content and public shares", async
     }
     await server.close();
     // The only directory removed is the fresh temporary browser profile above.
-    rmSync(profile, {
-      recursive: true,
-      force: true,
-      maxRetries: 5,
-      retryDelay: 200,
-    });
+    await removeProfile(profile);
   }
 }, 160_000);

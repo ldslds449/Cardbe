@@ -33,7 +33,9 @@ function check(condition: unknown, message: string): asserts condition {
 }
 
 async function until(predicate: () => unknown) {
-  for (let i = 0; i < 200; i++) {
+  // Slow machines can need over 5 s while Vite compiles lazily loaded modules.
+  const deadline = performance.now() + 20_000;
+  while (performance.now() < deadline) {
     await tick();
     if (predicate()) {
       return;
