@@ -1,13 +1,24 @@
-import { afterEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeAll, describe, expect, it } from "vite-plus/test";
 import { render } from "svelte/server";
 import { Editor } from "@tiptap/core";
 import { editorMode } from "./mode";
 import RichTextEditor from "./rich-text-editor.svelte";
 import EditorControls from "./editor-controls.svelte";
 import MarkdownRenderer from "../../../routes/components/markdown_renderer.svelte";
+import { getHighlighter } from "../../../routes/components/highlighter.svelte";
 import { createEditorExtensions } from "./extensions";
 import { serializeMarkdown } from "./serialization/markdown";
 import { m } from "#lib/paraglide/messages.js";
+
+// Shiki stops highlighting a line after 500 ms. On slow machines the first use
+// compiles the grammar past that limit, so warm it up before comparing output.
+beforeAll(() => {
+  getHighlighter().codeToTokensBase("const n = 42;", {
+    lang: "typescript",
+    theme: "cardbe",
+    tokenizeTimeLimit: 0,
+  });
+});
 
 afterEach(() => editorMode.set("rich"));
 
