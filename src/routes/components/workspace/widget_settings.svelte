@@ -308,15 +308,21 @@
         variant="outline"
         size="sm"
         disabled={working || unavailable || done}
-        aria-label={placement === "desktop"
-          ? m.widget_add_desktop_named({ name })
-          : m.widget_add_floating_named({ name })}
+        aria-label={
+          placement === "desktop"
+            ? m.widget_add_desktop_named({ name })
+            : m.widget_add_floating_named({ name })
+        }
         title={done ? m.desktop_widget_already_added() : undefined}
         onclick={() => void add(ref, placement)}
       >
-        {#if done}<CheckIcon
-          />{:else if placement === "desktop"}<PanelsTopLeftIcon
-          />{:else}<PictureInPicture2Icon />{/if}
+        {#if done}
+          <CheckIcon />
+        {:else if placement === "desktop"}
+          <PanelsTopLeftIcon />
+        {:else}
+          <PictureInPicture2Icon />
+        {/if}
         {placement === "desktop"
           ? m.widget_placement_desktop()
           : m.widget_placement_floating()}
@@ -333,20 +339,20 @@
         {m.desktop_widget_manager_description()}
       </p>
     </div>
-    <Button size="sm" class="shrink-0" onclick={() => (adding = true)}
-      ><PlusIcon />{m.desktop_widget_add_new()}</Button
-    >
+    <Button size="sm" class="shrink-0" onclick={() => (adding = true)}>
+      <PlusIcon />{m.desktop_widget_add_new()}
+    </Button>
   </div>
   {#if (action_error && !adding) || load_error}
     <div role="alert" class="flex items-center gap-2 text-sm text-destructive">
       <p class="min-w-0 flex-1">
         {translateCommandError((adding ? null : action_error) ?? load_error)}
       </p>
-      {#if load_error}<Button
-          variant="outline"
-          size="sm"
-          onclick={() => (retry += 1)}>{m.common_retry()}</Button
-        >{/if}
+      {#if load_error}
+        <Button variant="outline" size="sm" onclick={() => (retry += 1)}>
+          {m.common_retry()}
+        </Button>
+      {/if}
     </div>
   {/if}
   <ScrollArea orientation="vertical" class="min-h-0 flex-1">
@@ -376,31 +382,37 @@
               size="sm"
               disabled={working}
               onclick={() =>
-                void (is_hidden
-                  ? add(entry.ref, entry.placement)
-                  : hide(entry))}
-              >{is_hidden
-                ? m.desktop_widget_show()
-                : m.desktop_widget_hide()}</Button
+                void (is_hidden ? add(entry.ref, entry.placement) : hide(entry))
+              }
             >
+              {is_hidden ? m.desktop_widget_show() : m.desktop_widget_hide()}
+            </Button>
           {/if}
           <Button
             variant="ghost"
             size="icon-sm"
             class="text-destructive hover:bg-destructive/10 hover:text-destructive"
             disabled={working}
-            aria-label={entry.placement === "desktop"
-              ? m.desktop_widget_remove_named({ name })
-              : m.widget_remove_floating_named({ name })}
-            title={entry.placement === "desktop"
-              ? m.desktop_widget_remove()
-              : m.widget_remove_floating_named({ name })}
-            onclick={() => void remove(entry)}><Trash2Icon /></Button
+            aria-label={
+              entry.placement === "desktop"
+                ? m.desktop_widget_remove_named({ name })
+                : m.widget_remove_floating_named({ name })
+            }
+            title={
+              entry.placement === "desktop"
+                ? m.desktop_widget_remove()
+                : m.widget_remove_floating_named({ name })
+            }
+            onclick={() => void remove(entry)}
           >
+            <Trash2Icon />
+          </Button>
         </Card.Root>
-      {:else}<p class="px-4 py-12 text-center text-sm text-muted-foreground">
+      {:else}
+        <p class="px-4 py-12 text-center text-sm text-muted-foreground">
           {m.desktop_widget_none()}
-        </p>{/each}
+        </p>
+      {/each}
     </div>
   </ScrollArea>
 </div>
@@ -409,9 +421,9 @@
   <Dialog.Content class="flex h-[min(36rem,85vh)] flex-col sm:max-w-lg">
     <Dialog.Header>
       <Dialog.Title>{m.desktop_widget_add_new()}</Dialog.Title>
-      <Dialog.Description
-        >{m.desktop_widget_add_description()}</Dialog.Description
-      >
+      <Dialog.Description>
+        {m.desktop_widget_add_description()}
+      </Dialog.Description>
     </Dialog.Header>
     {#if action_error}
       <p role="alert" class="text-sm text-destructive">
@@ -420,9 +432,9 @@
     {/if}
     <Tabs.Root bind:value={tab} class="flex min-h-0 flex-1 flex-col">
       <Tabs.List class="grid w-full grid-cols-2">
-        <Tabs.Trigger value="focus"
-          >{m.desktop_widget_focus_type()}</Tabs.Trigger
-        >
+        <Tabs.Trigger value="focus">
+          {m.desktop_widget_focus_type()}
+        </Tabs.Trigger>
         <Tabs.Trigger value="task">{m.desktop_widget_task_type()}</Tabs.Trigger>
       </Tabs.List>
       <Tabs.Content value="focus" class="min-h-0">
@@ -443,11 +455,11 @@
                   false,
                 )}
               </Card.Root>
-            {:else}<p
-                class="px-4 py-12 text-center text-sm text-muted-foreground"
-              >
+            {:else}
+              <p class="px-4 py-12 text-center text-sm text-muted-foreground">
                 {m.desktop_widget_no_focus()}
-              </p>{/each}
+              </p>
+            {/each}
           </div>
         </ScrollArea>
       </Tabs.Content>
@@ -463,20 +475,20 @@
                   variant="outline"
                   class="min-w-0 flex-1 justify-between font-normal"
                 >
-                  <span class="truncate"
-                    >{board.boards.find(
+                  <span class="truncate">
+                    {board.boards.find(
                       (item) => String(item.id) === selected_board,
-                    )?.name ?? m.desktop_widget_source_unavailable()}</span
-                  ><ChevronDownIcon />
+                    )?.name ?? m.desktop_widget_source_unavailable()}
+                  </span><ChevronDownIcon />
                 </Button>
               {/snippet}
             </DropdownMenu.Trigger>
             <DropdownMenu.Content align="start" class="max-h-64 min-w-56">
               <DropdownMenu.RadioGroup bind:value={selected_board}>
                 {#each board.boards as item (item.id)}
-                  <DropdownMenu.RadioItem value={String(item.id)}
-                    >{item.name}</DropdownMenu.RadioItem
-                  >
+                  <DropdownMenu.RadioItem value={String(item.id)}>
+                    {item.name}
+                  </DropdownMenu.RadioItem>
                 {/each}
               </DropdownMenu.RadioGroup>
             </DropdownMenu.Content>
@@ -516,11 +528,11 @@
                   loading,
                 )}
               </Card.Root>
-            {:else}<p
-                class="px-4 py-12 text-center text-sm text-muted-foreground"
-              >
+            {:else}
+              <p class="px-4 py-12 text-center text-sm text-muted-foreground">
                 {loading ? m.app_loading() : m.desktop_widget_no_tasks()}
-              </p>{/each}
+              </p>
+            {/each}
           </div>
         </ScrollArea>
       </Tabs.Content>

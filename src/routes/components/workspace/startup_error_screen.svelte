@@ -45,7 +45,9 @@
 
       <Card.Content class="grid gap-3 py-5">
         <div class="flex items-center gap-2 text-sm font-medium">
-          <span class="size-2 rounded-full bg-destructive" aria-hidden="true"
+          <span
+            class="size-2 rounded-full bg-destructive"
+            aria-hidden="true"
           ></span>
           {m.ui_error_details()}
         </div>
@@ -54,7 +56,8 @@
         >
           <pre
             class="whitespace-pre-wrap break-all px-4 py-3 font-mono text-xs leading-relaxed text-foreground selection:bg-primary/20"
-            role="alert">{translateCommandError(error)}</pre>
+            role="alert"
+            >{translateCommandError(error)}</pre>
         </ScrollArea>
         <p class="text-xs text-muted-foreground">
           {m.ui_this_error_is_also_recorded_in_the_cardbe_app_log()}

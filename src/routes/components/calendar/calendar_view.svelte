@@ -824,9 +824,9 @@
           {m.calendar_export()}
         </Button>
       {/if}
-      <Button variant="outline" size="sm" onclick={go_to_today}
-        >{m.calendar_go_today()}</Button
-      >
+      <Button variant="outline" size="sm" onclick={go_to_today}>
+        {m.calendar_go_today()}
+      </Button>
       <div
         class="flex overflow-hidden rounded-md border bg-background shadow-xs"
       >
@@ -834,12 +834,16 @@
           variant="ghost"
           size="icon-sm"
           class="rounded-none border-r"
-          aria-label={view_mode === "week"
-            ? m.calendar_previous_week()
-            : m.calendar_previous_month()}
-          title={view_mode === "week"
-            ? m.calendar_previous_week()
-            : m.calendar_previous_month()}
+          aria-label={
+            view_mode === "week"
+              ? m.calendar_previous_week()
+              : m.calendar_previous_month()
+          }
+          title={
+            view_mode === "week"
+              ? m.calendar_previous_week()
+              : m.calendar_previous_month()
+          }
           onclick={() => change_period(-1)}
         >
           <ChevronLeftIcon />
@@ -848,12 +852,16 @@
           variant="ghost"
           size="icon-sm"
           class="rounded-none"
-          aria-label={view_mode === "week"
-            ? m.calendar_next_week()
-            : m.calendar_next_month()}
-          title={view_mode === "week"
-            ? m.calendar_next_week()
-            : m.calendar_next_month()}
+          aria-label={
+            view_mode === "week"
+              ? m.calendar_next_week()
+              : m.calendar_next_month()
+          }
+          title={
+            view_mode === "week"
+              ? m.calendar_next_week()
+              : m.calendar_next_month()
+          }
           onclick={() => change_period(1)}
         >
           <ChevronRightIcon />
@@ -868,15 +876,19 @@
           size="sm"
           class="rounded-none border-r"
           aria-pressed={view_mode === "month"}
-          onclick={() => set_view_mode("month")}>{m.calendar_month()}</Button
+          onclick={() => set_view_mode("month")}
         >
+          {m.calendar_month()}
+        </Button>
         <Button
           variant={view_mode === "week" ? "secondary" : "ghost"}
           size="sm"
           class="rounded-none"
           aria-pressed={view_mode === "week"}
-          onclick={() => set_view_mode("week")}>{m.calendar_week()}</Button
+          onclick={() => set_view_mode("week")}
         >
+          {m.calendar_week()}
+        </Button>
       </div>
       <Button
         variant={expand_all ? "secondary" : "outline"}
@@ -911,8 +923,9 @@
                 <Badge
                   variant="secondary"
                   class="ml-0.5 h-5 min-w-5 justify-center rounded-full px-1.5 text-[10px] tabular-nums"
-                  >{formatNumber(enabled_display_option_count)}</Badge
                 >
+                  {formatNumber(enabled_display_option_count)}
+                </Badge>
               </Button>
             {/snippet}
           </DropdownMenu.Trigger>
@@ -996,9 +1009,9 @@
                 } ${day.is_today ? "ring-2 ring-inset ring-primary/35" : ""}`}
                 style={`grid-column: ${day_index + 1};`}
                 title={read_only ? undefined : m.calendar_add_hint()}
-                ondblclick={read_only
-                  ? undefined
-                  : () => onAddTask(new Date(day.date))}
+                ondblclick={
+                  read_only ? undefined : () => onAddTask(new Date(day.date))
+                }
               >
                 <div
                   class="mb-1 flex items-center justify-between"
@@ -1009,8 +1022,9 @@
                     {#if day_entries.length > 0}
                       <span
                         class="text-[11px] tabular-nums text-muted-foreground"
-                        >{formatNumber(day_entries.length)}</span
                       >
+                        {formatNumber(day_entries.length)}
+                      </span>
                     {/if}
                     {#if !read_only}
                       <Button
@@ -1243,15 +1257,16 @@
           {#if time_label}
             <span
               class="shrink-0 text-[10px] tabular-nums text-muted-foreground"
-              >{time_label}</span
             >
+              {time_label}
+            </span>
           {/if}
           {#if entry.task.priority}
             <PriorityIndicator priority={entry.task.priority} compact />
           {/if}
-          <span class={`min-w-0 flex-1 truncate ${task_title_class(entry)}`}
-            >{entry.task.title}</span
-          >
+          <span class={`min-w-0 flex-1 truncate ${task_title_class(entry)}`}>
+            {entry.task.title}
+          </span>
           <span class="flex shrink-0 text-muted-foreground">
             {@render task_status_icon(entry)}
           </span>
@@ -1318,13 +1333,14 @@
           {#if entry.task.priority}
             <PriorityIndicator priority={entry.task.priority} compact />
           {/if}
-          <span class={`min-w-0 shrink truncate ${task_title_class(entry)}`}
-            >{entry.task.title}</span
-          >
+          <span class={`min-w-0 shrink truncate ${task_title_class(entry)}`}>
+            {entry.task.title}
+          </span>
           <span
             class="min-w-0 flex-1 truncate text-[10px] tabular-nums text-muted-foreground"
-            >{range_label}</span
           >
+            {range_label}
+          </span>
           <span class="flex shrink-0 text-muted-foreground">
             {@render task_status_icon(entry)}
           </span>
@@ -1372,13 +1388,14 @@
       style={`grid-column: ${ghost.column + 1} / span ${ghost.length}; grid-row: ${ghost.lane + 2};`}
       aria-hidden="true"
     >
-      <span class="min-w-0 shrink truncate font-medium"
-        >{preview.task.title}</span
-      >
+      <span class="min-w-0 shrink truncate font-medium">
+        {preview.task.title}
+      </span>
       <span
         class="min-w-0 flex-1 truncate text-[10px] font-medium tabular-nums text-primary"
-        >{task_range_label(preview.dates)}</span
       >
+        {task_range_label(preview.dates)}
+      </span>
     </div>
   {/if}
 {/snippet}
@@ -1393,12 +1410,13 @@
     aria-hidden="true"
   >
     {#if time_label}
-      <span class="shrink-0 text-[10px] font-medium tabular-nums text-primary"
-        >{time_label}</span
-      >
+      <span class="shrink-0 text-[10px] font-medium tabular-nums text-primary">
+        {time_label}
+      </span>
     {/if}
-    <span class="min-w-0 flex-1 truncate font-medium">{preview.task.title}</span
-    >
+    <span class="min-w-0 flex-1 truncate font-medium">
+      {preview.task.title}
+    </span>
   </div>
 {/snippet}
 
@@ -1423,14 +1441,17 @@
     instance_key={`${key}:${mode}`}
     data={drag_data(entry, mode)}
     aria-hidden={true}
-    title={mode === "resize-start"
-      ? m.calendar_resize_start()
-      : m.calendar_resize_end()}
+    title={
+      mode === "resize-start"
+        ? m.calendar_resize_start()
+        : m.calendar_resize_end()
+    }
     class={`absolute inset-y-0 z-20 flex w-2 cursor-ew-resize touch-none items-center justify-center opacity-0 transition-opacity group-hover:opacity-100 ${
       mode === "resize-start" ? "-left-0.5" : "-right-0.5"
     }`}
   >
-    <span class="h-3.5 w-1 rounded-full bg-foreground/50 hover:bg-foreground/80"
+    <span
+      class="h-3.5 w-1 rounded-full bg-foreground/50 hover:bg-foreground/80"
     ></span>
   </CalendarTaskDraggable>
 {/snippet}
@@ -1551,14 +1572,15 @@
           <PriorityIndicator priority={entry.task.priority} compact />
         {/if}
         <span class="flex min-w-0 flex-1 flex-col">
-          <span class={`truncate ${task_title_class(entry)}`}
-            >{entry.task.title}</span
-          >
+          <span class={`truncate ${task_title_class(entry)}`}>
+            {entry.task.title}
+          </span>
           {#if detail}
             <span
               class="truncate text-[10px] tabular-nums text-muted-foreground"
-              >{detail}</span
             >
+              {detail}
+            </span>
           {/if}
         </span>
         <span class="flex shrink-0 text-muted-foreground">

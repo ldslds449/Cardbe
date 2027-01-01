@@ -55,9 +55,9 @@
             {/if}
           </Field.Field>
           <Field.Field>
-            <Button disabled={selected_column_id.length === 0} type="submit"
-              >{submit_label}</Button
-            >
+            <Button disabled={selected_column_id.length === 0} type="submit">
+              {submit_label}
+            </Button>
           </Field.Field>
         </Field.Group>
       </Field.Set>

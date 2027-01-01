@@ -207,12 +207,16 @@
           {entry.label}
         </h3>
         <Badge
-          variant={entry.key === "overdue" && entry.items.length > 0
-            ? "destructive"
-            : "secondary"}
-          class={entry.key === "today" && entry.items.length > 0
-            ? "border-warning/30 bg-warning/10 text-warning"
-            : ""}
+          variant={
+            entry.key === "overdue" && entry.items.length > 0
+              ? "destructive"
+              : "secondary"
+          }
+          class={
+            entry.key === "today" && entry.items.length > 0
+              ? "border-warning/30 bg-warning/10 text-warning"
+              : ""
+          }
         >
           {formatNumber(group_sizes.get(entry.key) ?? entry.items.length)}
         </Badge>
@@ -272,8 +276,10 @@
       <Button
         variant="outline"
         disabled={loading}
-        onclick={() => void load_page(false)}>{m.focus_load_more()}</Button
+        onclick={() => void load_page(false)}
       >
+        {m.focus_load_more()}
+      </Button>
     </div>
   {/if}
 {/if}

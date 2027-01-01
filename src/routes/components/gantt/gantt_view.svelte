@@ -1045,9 +1045,9 @@
         </h2>
       </div>
       <p class="mt-1 text-sm text-muted-foreground">
-        <span class="font-medium text-foreground"
-          >{m.gantt_summary({ count: gantt.task_count })}</span
-        >
+        <span class="font-medium text-foreground">
+          {m.gantt_summary({ count: gantt.task_count })}
+        </span>
         {#if gantt.undated_count > 0}
           <span class="mx-1.5" aria-hidden="true">·</span>
           {m.gantt_undated_summary({ count: gantt.undated_count })}
@@ -1060,9 +1060,9 @@
         <div
           class="flex h-8 items-center gap-1 rounded-md border border-primary/40 bg-primary/5 pl-3 text-sm"
         >
-          <span role="status" title={m.gantt_selection_hint()}
-            >{m.task_selection_count({ count: selected_task_ids.length })}</span
-          >
+          <span role="status" title={m.gantt_selection_hint()}>
+            {m.task_selection_count({ count: selected_task_ids.length })}
+          </span>
           <Button
             variant="ghost"
             size="icon-sm"
@@ -1087,23 +1087,30 @@
         <DownloadIcon class="size-3.5" />
         {m.calendar_export()}
       </Button>
-      <Button variant="outline" size="sm" onclick={go_to_today}
-        >{m.calendar_go_today()}</Button
-      >
+      <Button variant="outline" size="sm" onclick={go_to_today}>
+        {m.calendar_go_today()}
+      </Button>
       <div
         class="flex overflow-hidden rounded-md border bg-background shadow-xs"
         role="group"
         aria-label={m.gantt_scale()}
       >
-        {#each [{ id: "day", label: m.gantt_scale_day() }, { id: "week", label: m.gantt_scale_week() }, { id: "month", label: m.gantt_scale_month() }] as option, index (option.id)}
+        {#each
+          [
+            { id: "day", label: m.gantt_scale_day() },
+            { id: "week", label: m.gantt_scale_week() },
+            { id: "month", label: m.gantt_scale_month() },
+          ] as option, index (option.id)
+        }
           <Button
             variant={scale === option.id ? "secondary" : "ghost"}
             size="sm"
             class={`rounded-none ${index < 2 ? "border-r" : ""}`}
             aria-pressed={scale === option.id}
             onclick={() => void set_scale(option.id as GanttScale)}
-            >{option.label}</Button
           >
+            {option.label}
+          </Button>
         {/each}
       </div>
       <DropdownMenu.Root>
@@ -1115,8 +1122,9 @@
               <Badge
                 variant="secondary"
                 class="ml-0.5 h-5 min-w-5 justify-center rounded-full px-1.5 text-[10px] tabular-nums"
-                >{formatNumber(Number(show_archived))}</Badge
               >
+                {formatNumber(Number(show_archived))}
+              </Badge>
             </Button>
           {/snippet}
         </DropdownMenu.Trigger>
@@ -1181,8 +1189,9 @@
                 <span
                   class="sticky inline-block truncate px-2 leading-7"
                   style={`left: ${LIST_WIDTH}px; max-width: ${cell.width}px;`}
-                  >{gantt_upper_label(cell, scale)}</span
                 >
+                  {gantt_upper_label(cell, scale)}
+                </span>
               </div>
             {/each}
             {#each visible_lower_cells as cell (cell.key)}
@@ -1198,9 +1207,9 @@
                 style={`left: ${cell.x}px; width: ${cell.width}px; top: ${HEADER_ROW_HEIGHT}px; height: ${HEADER_ROW_HEIGHT}px;`}
                 title={cell_title(cell)}
               >
-                <span class="truncate px-1"
-                  >{gantt_lower_label(cell, scale)}</span
-                >
+                <span class="truncate px-1">
+                  {gantt_lower_label(cell, scale)}
+                </span>
               </div>
             {/each}
           </div>
@@ -1250,12 +1259,12 @@
                   {#if row.column === null}
                     <ArchiveIcon class="size-3.5 text-muted-foreground" />
                   {/if}
-                  <span class="min-w-0 flex-1 truncate"
-                    >{gantt_group_name(row)}</span
-                  >
-                  <span class="tabular-nums text-muted-foreground"
-                    >{formatNumber(row.count)}</span
-                  >
+                  <span class="min-w-0 flex-1 truncate">
+                    {gantt_group_name(row)}
+                  </span>
+                  <span class="tabular-nums text-muted-foreground">
+                    {formatNumber(row.count)}
+                  </span>
                 </div>
                 <div class="flex-1 border-b bg-muted/40"></div>
               </div>
@@ -1352,8 +1361,9 @@
           {/if}
           <span
             class={`min-w-0 flex-1 truncate ${entry.archived ? "text-muted-foreground line-through" : "font-medium"}`}
-            >{entry.task.title}</span
           >
+            {entry.task.title}
+          </span>
         </button>
       </div>
       <div
@@ -1393,9 +1403,11 @@
               range: [label, status].filter(Boolean).join(" · "),
             })}
             aria-describedby={editable ? keyboard_hint_id : undefined}
-            aria-keyshortcuts={editable
-              ? "Alt+ArrowLeft Alt+ArrowRight Alt+Shift+ArrowLeft Alt+Shift+ArrowRight"
-              : undefined}
+            aria-keyshortcuts={
+              editable
+                ? "Alt+ArrowLeft Alt+ArrowRight Alt+Shift+ArrowLeft Alt+Shift+ArrowRight"
+                : undefined
+            }
             onpointerdown={(event) => start_drag(event, entry, "move")}
             aria-pressed={editable && selecting ? selected : undefined}
             onclick={(event) => handle_bar_click(event, entry)}
@@ -1411,9 +1423,9 @@
               <TriangleAlertIcon class="size-3 shrink-0 text-destructive" />
             {/if}
             {#if width >= 56}
-              <span class="min-w-0 flex-1 truncate font-medium"
-                >{entry.task.title}</span
-              >
+              <span class="min-w-0 flex-1 truncate font-medium">
+                {entry.task.title}
+              </span>
             {/if}
           </button>
           {#if editable && !entry.range.invalid}
@@ -1469,7 +1481,8 @@
                 onclick={() =>
                   group.length > 1
                     ? onDuplicateTasks(group)
-                    : onDuplicateTask(entry.task)}
+                    : onDuplicateTask(entry.task)
+                }
               >
                 <CopyIcon />
                 {group.length > 1
@@ -1484,8 +1497,9 @@
                 <ContextMenu.SubContent class="max-w-64 min-w-44">
                   {#each columns as column (column.id)}
                     <ContextMenu.Item
-                      disabled={tasks_outside_column(group, column).length ===
-                        0}
+                      disabled={
+                        tasks_outside_column(group, column).length === 0
+                      }
                       onSelect={() => move_to_column(group, column)}
                     >
                       <ColumnsIcon />
@@ -1516,13 +1530,16 @@
     class={`absolute inset-y-0 z-10 flex w-2 cursor-ew-resize touch-none select-none items-center justify-center opacity-0 transition-opacity group-hover/bar:opacity-100 ${
       mode === "resize-start" ? "-left-1" : "-right-1"
     }`}
-    title={mode === "resize-start"
-      ? m.calendar_resize_start()
-      : m.calendar_resize_end()}
+    title={
+      mode === "resize-start"
+        ? m.calendar_resize_start()
+        : m.calendar_resize_end()
+    }
     aria-hidden="true"
     onpointerdown={(event) => start_drag(event, entry, mode)}
   >
-    <span class="h-3.5 w-1 rounded-full bg-foreground/50 hover:bg-foreground/80"
+    <span
+      class="h-3.5 w-1 rounded-full bg-foreground/50 hover:bg-foreground/80"
     ></span>
   </div>
 {/snippet}

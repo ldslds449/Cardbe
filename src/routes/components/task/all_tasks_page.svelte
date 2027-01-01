@@ -197,13 +197,16 @@
     >
       <ListTodoIcon class="size-4 shrink-0 text-primary" />
       {m.all_tasks_title()}
-      <span class="text-sm font-normal text-muted-foreground" aria-live="polite"
-        >{counts.value
+      <span
+        class="text-sm font-normal text-muted-foreground"
+        aria-live="polite"
+      >
+        {counts.value
           ? m.task_count({ count: counts.value[applied.status] })
           : has_more
             ? m.explorer_loaded({ count })
-            : m.task_count({ count })}</span
-      >
+            : m.task_count({ count })}
+      </span>
     </h2>
     {#if onSaveAsFocus}
       <Button
@@ -221,12 +224,16 @@
     <div class="flex flex-wrap items-end gap-3">
       <InputGroup.Root class="min-w-[14rem] flex-[2]">
         <InputGroup.Input
-          placeholder={filters.board_ids === null
-            ? m.explorer_search_all()
-            : m.explorer_search_selected()}
-          aria-label={filters.board_ids === null
-            ? m.explorer_search_all()
-            : m.explorer_search_selected()}
+          placeholder={
+            filters.board_ids === null
+              ? m.explorer_search_all()
+              : m.explorer_search_selected()
+          }
+          aria-label={
+            filters.board_ids === null
+              ? m.explorer_search_all()
+              : m.explorer_search_selected()
+          }
           bind:value={filters.search_text}
         />
         <InputGroup.Addon><SearchIcon /></InputGroup.Addon>
@@ -243,9 +250,9 @@
         {/if}
       </InputGroup.Root>
       <div class="min-w-[10rem] flex-1">
-        <span id="all-tasks-board-label" class="sr-only"
-          >{m.explorer_scope()}</span
-        >
+        <span id="all-tasks-board-label" class="sr-only">
+          {m.explorer_scope()}
+        </span>
         <BoardScopeMenu
           id="all-tasks-board"
           {boards}
@@ -260,14 +267,16 @@
     <div class="flex flex-wrap items-end gap-3">
       <label
         class="grid min-w-[8rem] flex-1 gap-1 text-xs font-medium text-muted-foreground"
-        >{m.explorer_sort_by()}
+      >
+        {m.explorer_sort_by()}
         <Select.Root
           type="single"
           value={filters.effective_sort}
           onValueChange={(value) =>
             filters.set_sort(
               (value ?? filters.sort_options[0]?.id ?? "due") as SortMode,
-            )}
+            )
+          }
         >
           <Select.Trigger
             class="h-9 w-full min-w-0"
@@ -286,12 +295,14 @@
       </label>
       <label
         class="grid min-w-[8rem] flex-1 gap-1 text-xs font-medium text-muted-foreground"
-        >{m.focus_group()}
+      >
+        {m.focus_group()}
         <Select.Root
           type="single"
           value={filters.group}
           onValueChange={(value) =>
-            (filters.group = (value ?? "none") as FocusGroup)}
+            (filters.group = (value ?? "none") as FocusGroup)
+          }
         >
           <Select.Trigger class="h-9 w-full min-w-0">
             {groups.find((option) => option.id === filters.group)?.label}
@@ -305,12 +316,14 @@
       </label>
       <label
         class="grid min-w-[8rem] flex-1 gap-1 text-xs font-medium text-muted-foreground"
-        >{m.task_due_date()}
+      >
+        {m.task_due_date()}
         <Select.Root
           type="single"
           value={filters.due}
           onValueChange={(value) =>
-            (filters.due = (value ?? "all") as DueFilter)}
+            (filters.due = (value ?? "all") as DueFilter)
+          }
         >
           <Select.Trigger class="h-9 w-full min-w-0">
             {due_options.find((option) => option.id === filters.due)?.label}
@@ -335,11 +348,11 @@
                 class="h-9 w-full min-w-0 justify-between font-normal"
                 aria-labelledby="all-tasks-priority-label all-tasks-priority-selection"
               >
-                <span id="all-tasks-priority-selection" class="truncate"
-                  >{filters.priorities.length > 0
+                <span id="all-tasks-priority-selection" class="truncate">
+                  {filters.priorities.length > 0
                     ? priority_filter_label
-                    : m.explorer_any_priority()}</span
-                >
+                    : m.explorer_any_priority()}
+                </span>
                 <ChevronDownIcon class="size-4" />
               </Button>
             {/snippet}
@@ -397,12 +410,15 @@
             type="single"
             value={filters.archive_time}
             onValueChange={(value) =>
-              (filters.archive_time = (value ?? "all") as ArchiveTimeFilter)}
+              (filters.archive_time = (value ?? "all") as ArchiveTimeFilter)
+            }
           >
             <Select.Trigger class="h-9 w-full min-w-0">
-              {archive_options.find(
-                (option) => option.id === filters.archive_time,
-              )?.label}
+              {
+                archive_options.find(
+                  (option) => option.id === filters.archive_time,
+                )?.label
+              }
             </Select.Trigger>
             <Select.Content>
               {#each archive_options as option (option.id)}
@@ -444,9 +460,11 @@
       </div>
       <p
         id="all-tasks-due-range-help"
-        class={invalid_due_range
-          ? "text-xs text-destructive"
-          : "text-xs text-muted-foreground"}
+        class={
+          invalid_due_range
+            ? "text-xs text-destructive"
+            : "text-xs text-muted-foreground"
+        }
         role={invalid_due_range ? "alert" : undefined}
       >
         {invalid_due_range ? m.explorer_range_invalid() : m.explorer_due_help()}
@@ -471,9 +489,11 @@
       </div>
       <p
         id="all-tasks-archive-range-help"
-        class={invalid_archive_range
-          ? "text-xs text-destructive"
-          : "text-xs text-muted-foreground"}
+        class={
+          invalid_archive_range
+            ? "text-xs text-destructive"
+            : "text-xs text-muted-foreground"
+        }
         role={invalid_archive_range ? "alert" : undefined}
       >
         {invalid_archive_range
@@ -490,9 +510,9 @@
           <Empty.Header>
             <Empty.Media variant="icon"><ListTodoIcon /></Empty.Media>
             <Empty.Title>{m.explorer_no_boards()}</Empty.Title>
-            <Empty.Description
-              >{m.explorer_select_board_hint()}</Empty.Description
-            >
+            <Empty.Description>
+              {m.explorer_select_board_hint()}
+            </Empty.Description>
           </Empty.Header>
         </Empty.Root>
       {:else}
@@ -501,7 +521,8 @@
           bind:has_more
           {load_key}
           load={(now, cursor, limit) =>
-            load_task_page(task_filter_query(applied, now), cursor, limit)}
+            load_task_page(task_filter_query(applied, now), cursor, limit)
+          }
           group={filters.group}
           label={m.all_tasks_title()}
           {boards}
@@ -517,8 +538,9 @@
               <Empty.Header>
                 <Empty.Media variant="icon"><SearchXIcon /></Empty.Media>
                 <Empty.Title>{m.explorer_no_matching()}</Empty.Title>
-                <Empty.Description>{m.explorer_search_hint()}</Empty.Description
-                >
+                <Empty.Description>
+                  {m.explorer_search_hint()}
+                </Empty.Description>
               </Empty.Header>
               {#if filters.searching || filters.active_filter_count > 0}
                 <Empty.Content>
@@ -526,8 +548,9 @@
                     variant="outline"
                     title={m.explorer_clear_search_hint()}
                     onclick={() => filters.clear()}
-                    >{m.explorer_clear_search_filters()}</Button
                   >
+                    {m.explorer_clear_search_filters()}
+                  </Button>
                 </Empty.Content>
               {/if}
             </Empty.Root>

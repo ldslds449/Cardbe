@@ -41,31 +41,37 @@
         class="h-9 w-full min-w-0 justify-between font-normal"
         aria-labelledby={`${id}-label ${id}-selection`}
       >
-        <span id={`${id}-selection`} class="truncate"
-          >{board_scope_name(board_ids, boards)}</span
-        >
+        <span id={`${id}-selection`} class="truncate">
+          {board_scope_name(board_ids, boards)}
+        </span>
         <ChevronDownIcon class="size-4" />
       </Button>
     {/snippet}
   </DropdownMenu.Trigger>
   <DropdownMenu.Content class="max-h-80" align="start">
     <DropdownMenu.CheckboxItem
-      checked={board_ids === null ||
-        (boards.length > 0 && board_ids.length === boards.length)}
-      indeterminate={board_ids !== null &&
+      checked={
+        board_ids === null ||
+        (boards.length > 0 && board_ids.length === boards.length)
+      }
+      indeterminate={
+        board_ids !== null &&
         board_ids.length > 0 &&
-        board_ids.length < boards.length}
+        board_ids.length < boards.length
+      }
       closeOnSelect={false}
       onCheckedChange={(checked) => onChange(checked ? null : [])}
-      >{m.explorer_all_boards()}</DropdownMenu.CheckboxItem
     >
+      {m.explorer_all_boards()}
+    </DropdownMenu.CheckboxItem>
     <DropdownMenu.Separator />
     {#each boards as board (board.id)}
       <DropdownMenu.CheckboxItem
         checked={board_ids === null || board_ids.includes(board.id)}
         closeOnSelect={false}
         onCheckedChange={(checked) => select_board(board.id, checked)}
-        >{board.name}
+      >
+        {board.name}
         {#if board.is_shared || board.shared_role !== "owner"}
           <Badge variant="outline" class="ml-auto text-[11px]">
             {board.shared_role === "viewer"
@@ -74,8 +80,8 @@
                 ? m.board_can_edit()
                 : m.explorer_shared()}
           </Badge>
-        {/if}</DropdownMenu.CheckboxItem
-      >
+        {/if}
+      </DropdownMenu.CheckboxItem>
     {/each}
   </DropdownMenu.Content>
 </DropdownMenu.Root>

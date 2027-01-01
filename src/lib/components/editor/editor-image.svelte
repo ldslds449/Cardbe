@@ -78,10 +78,10 @@
   <span
     class="inline-block rounded-md border px-2 py-1 text-sm text-muted-foreground"
     role="img"
-    aria-label={loading
-      ? m.editor_image_loading()
-      : m.editor_image_unavailable()}
-    >{alt ||
-      (loading ? m.editor_image_loading() : m.editor_image_unavailable())}</span
+    aria-label={
+      loading ? m.editor_image_loading() : m.editor_image_unavailable()
+    }
   >
+    {alt || (loading ? m.editor_image_loading() : m.editor_image_unavailable())}
+  </span>
 {/if}

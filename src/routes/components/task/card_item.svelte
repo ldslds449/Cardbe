@@ -250,14 +250,16 @@
       tabindex={read_only ? 0 : undefined}
       onclick={read_only ? onViewTask : handle_select_click}
       onmousedown={read_only ? undefined : handle_select_mousedown}
-      onkeydown={read_only
-        ? (event) => {
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              onViewTask();
+      onkeydown={
+        read_only
+          ? (event) => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                onViewTask();
+              }
             }
-          }
-        : undefined}
+          : undefined
+      }
     >
       <Card.Header class="w-full px-4">
         <Card.Title
@@ -295,9 +297,9 @@
             >
               <HourglassIcon class="size-3.5 shrink-0" />
               <span aria-hidden="true">{formatNumber(waiting_count)}</span>
-              <span class="sr-only"
-                >{m.task_waiting_count({ count: waiting_count })}</span
-              >
+              <span class="sr-only">
+                {m.task_waiting_count({ count: waiting_count })}
+              </span>
             </span>
           {/if}
           {#if due_metadata != undefined}
@@ -318,9 +320,9 @@
                   title={recurrence_label(task.recurrence)}
                 >
                   <Repeat2Icon class="size-3.5 shrink-0" />
-                  <span class="sr-only"
-                    >{recurrence_label(task.recurrence)}</span
-                  >
+                  <span class="sr-only">
+                    {recurrence_label(task.recurrence)}
+                  </span>
                 </span>
               {/if}
             </span>
@@ -338,11 +340,11 @@
               title={m.task_description_length({ count: description_length })}
             >
               <FileTextIcon class="size-3.5 shrink-0" />
-              <span class="sr-only"
-                >{m.task_description_length({
+              <span class="sr-only">
+                {m.task_description_length({
                   count: description_length,
-                })}</span
-              >
+                })}
+              </span>
               <span aria-hidden="true">{formatNumber(description_length)}</span>
             </span>
           {/if}
@@ -417,7 +419,10 @@
           </div>
         </div>
       {/if}
-      {#if task.items.length > 0 || (task.description.trim().length > 0 && (expand_content || content_open))}
+      {#if
+        task.items.length > 0 ||
+        (task.description.trim().length > 0 && (expand_content || content_open))
+      }
         <Card.Content
           class="w-full break-normal [overflow-wrap:anywhere] px-4 text-muted-foreground"
         >
@@ -430,11 +435,16 @@
             />
           {/if}
           <!-- Not a Collapsible: it measures each card on mount, with no animation to size. -->
-          {#if task.description.trim().length > 0 && (expand_content || content_open)}
+          {#if
+            task.description.trim().length > 0 &&
+            (expand_content || content_open)
+          }
             <div
-              class={task.items.length > 0
-                ? "mt-3 rounded-md bg-muted/40 px-3 py-2"
-                : "rounded-md bg-muted/40 px-3 py-2"}
+              class={
+                task.items.length > 0
+                  ? "mt-3 rounded-md bg-muted/40 px-3 py-2"
+                  : "rounded-md bg-muted/40 px-3 py-2"
+              }
             >
               <CollapsibleBlock
                 max_height={160}
@@ -495,13 +505,15 @@
     onView={onViewTask}
     {onCopyLink}
     onEdit={read_only ? undefined : onEditTask}
-    onArchive={read_only
-      ? undefined
-      : () => {
-          // The archived trigger disappears; avoid restoring focus to it.
-          prevent_menu_focus_restore = true;
-          onArchiveTask();
-        }}
+    onArchive={
+      read_only
+        ? undefined
+        : () => {
+            // The archived trigger disappears; avoid restoring focus to it.
+            prevent_menu_focus_restore = true;
+            onArchiveTask();
+          }
+    }
     onDelete={read_only ? undefined : () => (delete_confirm_open = true)}
   >
     {#snippet extra()}
@@ -533,7 +545,8 @@
               <RadioGroup
                 value={task.priority ?? "none"}
                 onValueChange={(value) =>
-                  onSetPriority(is_task_priority(value) ? value : undefined)}
+                  onSetPriority(is_task_priority(value) ? value : undefined)
+                }
               >
                 {#each [...TASK_PRIORITIES].reverse() as priority (priority)}
                   <RadioItem value={priority}>
@@ -563,9 +576,7 @@
               </Item>
             {/if}
             {#if onAddToPlan}
-              <Item onclick={onAddToPlan}>
-                <SunIcon />{m.daily_plan_add()}
-              </Item>
+              <Item onclick={onAddToPlan}><SunIcon />{m.daily_plan_add()}</Item>
             {/if}
             {#if onAddToFlow && flow_tabs?.length === 1}
               {@const tab = flow_tabs[0]}
@@ -622,9 +633,7 @@
                 <LayoutTemplateIcon />{m.task_template_save()}
               </Item>
             {/if}
-            <Item onclick={onExportTask}>
-              <Share2Icon />{m.task_share()}
-            </Item>
+            <Item onclick={onExportTask}><Share2Icon />{m.task_share()}</Item>
           </SubContent>
         </Sub>
       {/if}

@@ -51,7 +51,7 @@
     {#each outline as heading (heading.start)}
       <DropdownMenu.Item
         style="padding-inline-start: {0.5 +
-          (heading.level - top_level) * 0.75}rem"
+        (heading.level - top_level) * 0.75}rem"
         onSelect={() => (selected = heading)}
       >
         <span class="truncate">{heading.text}</span>

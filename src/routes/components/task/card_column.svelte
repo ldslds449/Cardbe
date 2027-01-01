@@ -188,18 +188,18 @@
                 onclick={() => (sort_dialog_open = true)}
               >
                 <ArrowUpDownIcon class="size-3 shrink-0" />
-                <span class="truncate"
-                  >{sort_field_label(primary_sort.field)}</span
-                >
-                <span aria-hidden="true"
-                  >{primary_sort.direction === "asc" ? "↑" : "↓"}</span
-                >
+                <span class="truncate">
+                  {sort_field_label(primary_sort.field)}
+                </span>
+                <span aria-hidden="true">
+                  {primary_sort.direction === "asc" ? "↑" : "↓"}
+                </span>
                 {#if sort_rules.length > 1}
-                  <span aria-hidden="true" class="tabular-nums"
-                    >{m.column_sort_more({
+                  <span aria-hidden="true" class="tabular-nums">
+                    {m.column_sort_more({
                       count: formatNumber(sort_rules.length - 1),
-                    })}</span
-                  >
+                    })}
+                  </span>
                 {/if}
               </button>
             {/if}
@@ -268,14 +268,12 @@
             <ContextMenu.Item onclick={() => onToggleDone(!done)}>
               <CircleCheckIcon />
               <div class="flex flex-col">
-                <span
-                  >{done
-                    ? m.column_done_unset()
-                    : m.column_done_set_action()}</span
-                >
-                <span class="text-xs text-muted-foreground"
-                  >{m.column_done_hint()}</span
-                >
+                <span>
+                  {done ? m.column_done_unset() : m.column_done_set_action()}
+                </span>
+                <span class="text-xs text-muted-foreground">
+                  {m.column_done_hint()}
+                </span>
               </div>
             </ContextMenu.Item>
           {/if}
@@ -284,16 +282,16 @@
           <ContextMenu.Item onclick={() => onToggleNotifyMuted(!notify_muted)}>
             {#if notify_muted}<BellIcon />{:else}<BellOffIcon />{/if}
             <div class="flex flex-col">
-              <span
-                >{notify_muted
+              <span>
+                {notify_muted
                   ? m.column_notify_unmute()
-                  : m.column_notify_mute()}</span
-              >
-              <span class="text-xs text-muted-foreground"
-                >{notify_muted
+                  : m.column_notify_mute()}
+              </span>
+              <span class="text-xs text-muted-foreground">
+                {notify_muted
                   ? m.column_notify_muted_hint()
-                  : m.column_notify_active_hint()}</span
-              >
+                  : m.column_notify_active_hint()}
+              </span>
             </div>
           </ContextMenu.Item>
         {/if}
@@ -310,8 +308,8 @@
             }}
           >
             <TrashIcon />
-            {m.column_delete()}</ContextMenu.Item
-          >
+            {m.column_delete()}
+          </ContextMenu.Item>
         {/if}
       </ContextMenu.Content>
     {/if}
@@ -339,8 +337,10 @@
           onclick={() => {
             delete_confirm_open = false;
             onDeleteColumn();
-          }}>{m.common_delete()}</AlertDialog.Action
+          }}
         >
+          {m.common_delete()}
+        </AlertDialog.Action>
       </AlertDialog.Footer>
     </AlertDialog.Content>
   </AlertDialog.Root>

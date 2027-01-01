@@ -272,8 +272,10 @@
           size="sm"
           class="h-full flex-1 rounded-none border-0 border-r shadow-none last:border-r-0 focus-visible:z-10"
           aria-pressed={value === id}
-          onclick={() => onSelect(id)}>{text}</Button
+          onclick={() => onSelect(id)}
         >
+          {text}
+        </Button>
       {/each}
     </div>
   </fieldset>
@@ -310,7 +312,8 @@
             />
           </label>
           <p class="text-xs text-muted-foreground sm:col-span-2">
-            {m.gantt_summary({ count: task_count })} · {m.export_max_months({
+            {m.gantt_summary({ count: task_count })} ·
+            {m.export_max_months({
               count: MAX_EXPORT_MONTHS,
             })}
           </p>
@@ -402,9 +405,8 @@
           {#if pages.length === 0}
             {m.gantt_export_empty()}
           {:else if format === "pdf"}
-            {m.ui_vector_pdf_scalable_text_and_graphics()} · {m.export_page_count(
-              { count: pages.length },
-            )}
+            {m.ui_vector_pdf_scalable_text_and_graphics()} ·
+            {m.export_page_count({ count: pages.length })}
           {:else if png_size}
             {formatNumber(png_size.width)} × {formatNumber(png_size.height)} px
           {/if}
@@ -431,9 +433,9 @@
     <Dialog.Footer class="shrink-0 border-t bg-background px-6 py-4">
       <Dialog.Close>
         {#snippet child({ props })}
-          <Button {...props} variant="outline" disabled={exporting}
-            >{m.common_cancel()}</Button
-          >
+          <Button {...props} variant="outline" disabled={exporting}>
+            {m.common_cancel()}
+          </Button>
         {/snippet}
       </Dialog.Close>
       <Button

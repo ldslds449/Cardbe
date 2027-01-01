@@ -137,14 +137,9 @@
           class="grid grid-cols-[auto_1fr_auto] items-center gap-x-2 gap-y-0.5"
         >
           {#each bands as band (band.key)}
-            <svg class="size-2.5" viewBox="0 0 1 1" aria-hidden="true"
-              ><rect
-                width="1"
-                height="1"
-                rx="0.2"
-                style:fill={band.fill}
-              /></svg
-            >
+            <svg class="size-2.5" viewBox="0 0 1 1" aria-hidden="true">
+              <rect width="1" height="1" rx="0.2" style:fill={band.fill} />
+            </svg>
             <dt class="truncate text-muted-foreground">{band.name}</dt>
             <dd class="text-right tabular-nums">
               {formatNumber(band.value(point))}
@@ -173,9 +168,9 @@
   <ul class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
     {#each bands as band (band.key)}
       <li class="flex min-w-0 items-center gap-1">
-        <svg class="size-3 shrink-0" viewBox="0 0 1 1" aria-hidden="true"
-          ><rect width="1" height="1" rx="0.2" style:fill={band.fill} /></svg
-        >
+        <svg class="size-3 shrink-0" viewBox="0 0 1 1" aria-hidden="true">
+          <rect width="1" height="1" rx="0.2" style:fill={band.fill} />
+        </svg>
         <span class="max-w-40 truncate">{band.name}</span>
       </li>
     {/each}

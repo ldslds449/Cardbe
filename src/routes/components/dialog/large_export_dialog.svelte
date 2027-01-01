@@ -36,9 +36,9 @@
     </AlertDialog.Header>
     <AlertDialog.Footer>
       <AlertDialog.Cancel>{m.common_cancel()}</AlertDialog.Cancel>
-      <AlertDialog.Action onclick={confirm_export}
-        >{m.export_large_confirm()}</AlertDialog.Action
-      >
+      <AlertDialog.Action onclick={confirm_export}>
+        {m.export_large_confirm()}
+      </AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>
 </AlertDialog.Root>

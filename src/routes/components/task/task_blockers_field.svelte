@@ -54,9 +54,9 @@
 <Field.Field>
   <div class="flex items-center justify-between gap-2">
     <div class="flex items-center gap-1.5">
-      <Field.FieldLabel id="task-blockers-label"
-        >{m.task_blockers()}</Field.FieldLabel
-      >
+      <Field.FieldLabel id="task-blockers-label">
+        {m.task_blockers()}
+      </Field.FieldLabel>
       <div class="group/blockers-help relative inline-flex">
         <Button
           type="button"

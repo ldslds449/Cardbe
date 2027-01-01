@@ -105,9 +105,9 @@
       <div class="flex items-center gap-3 pe-8">
         <div class="min-w-0 flex-1 space-y-1">
           <Dialog.Title>{m.ui_task_templates()}</Dialog.Title>
-          <Dialog.Description
-            >{m.template_manager_description()}</Dialog.Description
-          >
+          <Dialog.Description>
+            {m.template_manager_description()}
+          </Dialog.Description>
         </div>
         {#if !read_only && templates.length > 0}
           <Button size="sm" variant="outline" onclick={onCreate}>
@@ -123,8 +123,9 @@
         <Empty.Header>
           <Empty.Media variant="icon"><LayoutTemplateIcon /></Empty.Media>
           <Empty.Title>{m.ui_no_task_templates()}</Empty.Title>
-          <Empty.Description>{m.template_empty_description()}</Empty.Description
-          >
+          <Empty.Description>
+            {m.template_empty_description()}
+          </Empty.Description>
         </Empty.Header>
         {#if !read_only}
           <Empty.Content>
@@ -162,8 +163,9 @@
                   selected_id = template.id;
                 }}
               >
-                <span class="truncate text-sm font-medium">{template.name}</span
-                >
+                <span class="truncate text-sm font-medium">
+                  {template.name}
+                </span>
                 <span class="truncate text-xs text-muted-foreground">
                   {template.task.title || m.task_template_untitled()}
                 </span>
@@ -184,9 +186,11 @@
                 </h3>
                 <p
                   class="truncate text-sm text-muted-foreground"
-                  style:color={selected.task.color
-                    ? display_task_color(selected.task.color)
-                    : undefined}
+                  style:color={
+                    selected.task.color
+                      ? display_task_color(selected.task.color)
+                      : undefined
+                  }
                 >
                   {selected.task.title || m.task_template_untitled()}
                 </p>
@@ -276,9 +280,9 @@
                             <CircleIcon
                               class="mt-0.5 size-4 shrink-0 text-muted-foreground"
                             />
-                            <span class="min-w-0 [overflow-wrap:anywhere]"
-                              >{item.text || m.task_item()}</span
-                            >
+                            <span class="min-w-0 [overflow-wrap:anywhere]">
+                              {item.text || m.task_item()}
+                            </span>
                           </li>
                         {/each}
                       </ul>
@@ -293,9 +297,9 @@
                     {#if selected.task.description.trim()}
                       <Markdown md={selected.task.description} />
                     {:else}
-                      <span class="text-muted-foreground"
-                        >{m.task_description_empty()}</span
-                      >
+                      <span class="text-muted-foreground">
+                        {m.task_description_empty()}
+                      </span>
                     {/if}
                   </dd>
                 </div>
@@ -316,20 +320,21 @@
                   </p>
                 {:else}
                   <Field.Field class="min-w-40 flex-1">
-                    <Field.FieldLabel id="template-column-label"
-                      >{m.template_add_to()}</Field.FieldLabel
-                    >
+                    <Field.FieldLabel id="template-column-label">
+                      {m.template_add_to()}
+                    </Field.FieldLabel>
                     <Select.Root type="single" bind:value={column_id}>
                       <Select.Trigger
                         class="w-full"
                         aria-labelledby="template-column-label"
-                        >{column_name ?? m.archive_choose()}</Select.Trigger
                       >
+                        {column_name ?? m.archive_choose()}
+                      </Select.Trigger>
                       <Select.Content>
                         {#each columns as column (column.id)}
-                          <Select.Item value={column.id} label={column.name}
-                            >{column.name}</Select.Item
-                          >
+                          <Select.Item value={column.id} label={column.name}>
+                            {column.name}
+                          </Select.Item>
                         {/each}
                       </Select.Content>
                     </Select.Root>

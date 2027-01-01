@@ -83,21 +83,27 @@
     >
       {@html svg}
     </ZoomableView>
-    {#if failed}<p
+    {#if failed}
+      <p
         class="pointer-events-none absolute bottom-1 left-1 rounded-sm bg-background/90 px-1.5 text-xs text-muted-foreground"
         role="status"
       >
         {m.editor_mermaid_stale()}
-      </p>{/if}
+      </p>
+    {/if}
   {:else}
-    {#if failed}<p class="text-sm text-muted-foreground" role="status">
+    {#if failed}
+      <p class="text-sm text-muted-foreground" role="status">
         {m.editor_mermaid_error()}
-      </p>{/if}
-    {#if showSource}<ScrollArea
+      </p>
+    {/if}
+    {#if showSource}
+      <ScrollArea
         orientation="horizontal"
         class="code-scroll min-w-0 max-w-full overflow-hidden rounded-md border"
       >
         <pre><code>{source}</code></pre>
-      </ScrollArea>{/if}
+      </ScrollArea>
+    {/if}
   {/if}
 </div>

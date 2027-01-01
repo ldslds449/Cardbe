@@ -628,8 +628,9 @@
                     <div
                       class="flex min-w-0 items-center justify-between gap-2"
                     >
-                      <span class="min-w-0 flex-1 truncate">{legacy.title}</span
-                      >
+                      <span class="min-w-0 flex-1 truncate">
+                        {legacy.title}
+                      </span>
                       <Button
                         class="shrink-0 whitespace-nowrap"
                         size="sm"
@@ -637,9 +638,11 @@
                         disabled={active_board_id === null}
                         onclick={() =>
                           active_board_id !== null &&
-                          rebind_managed_share(legacy.id, active_board_id)}
-                        >{m.ui_assign_to_this_board()}</Button
+                          rebind_managed_share(legacy.id, active_board_id)
+                        }
                       >
+                        {m.ui_assign_to_this_board()}
+                      </Button>
                     </div>
                   {/each}
                   <p class="text-muted-foreground">
@@ -682,14 +685,18 @@
                             title={`${candidate.title} — Right-click for actions`}
                           >
                             <span class="flex min-w-0 items-center gap-2">
-                              <span class="min-w-0 truncate text-sm font-medium"
-                                >{candidate.title}</span
+                              <span
+                                class="min-w-0 truncate text-sm font-medium"
                               >
+                                {candidate.title}
+                              </span>
                               <span
                                 class={`size-1.5 shrink-0 rounded-full ${candidate_enabled ? "bg-success" : "bg-muted-foreground/50"}`}
-                                aria-label={candidate_enabled
-                                  ? m.explorer_active()
-                                  : "Disabled"}
+                                aria-label={
+                                  candidate_enabled
+                                    ? m.explorer_active()
+                                    : "Disabled"
+                                }
                               ></span>
                             </span>
                             <span
@@ -697,18 +704,18 @@
                               title={board_name(candidate.board_id)}
                             >
                               <span
-                                class={candidate_enabled
-                                  ? "text-success"
-                                  : undefined}
+                                class={
+                                  candidate_enabled ? "text-success" : undefined
+                                }
                               >
                                 {candidate_enabled
                                   ? m.explorer_active()
                                   : m.ui_disabled()}
                               </span>
                               <span aria-hidden="true">·</span>
-                              <span class="truncate"
-                                >{board_name(candidate.board_id)}</span
-                              >
+                              <span class="truncate">
+                                {board_name(candidate.board_id)}
+                              </span>
                               {" · "}
                               {candidate.expires_at
                                 ? m.share_expires_date({
@@ -744,12 +751,15 @@
                           onclick={() =>
                             candidate_enabled
                               ? void disable(candidate)
-                              : void enable(candidate)}
+                              : void enable(candidate)
+                          }
                         >
                           <PowerIcon
-                            class={candidate_enabled
-                              ? "size-4 text-success"
-                              : "size-4 text-muted-foreground"}
+                            class={
+                              candidate_enabled
+                                ? "size-4 text-success"
+                                : "size-4 text-muted-foreground"
+                            }
                           />
                           {candidate_enabled
                             ? m.ui_disable_view()
@@ -793,11 +803,11 @@
                 aria-current={!share ? "page" : undefined}
               >
                 <PlusIcon />
-                <span id="new-share-heading"
-                  >{share
+                <span id="new-share-heading">
+                  {share
                     ? m.ui_new_published_view()
-                    : m.ui_creating_published_view()}</span
-                >
+                    : m.ui_creating_published_view()}
+                </span>
               </Button>
             </section>
           </div>
@@ -841,14 +851,15 @@
                         class="size-3.5 shrink-0 text-muted-foreground"
                         aria-hidden="true"
                       />
-                      <span class="shrink-0 text-muted-foreground"
-                        >{m.ui_source_board()}</span
-                      >
+                      <span class="shrink-0 text-muted-foreground">
+                        {m.ui_source_board()}
+                      </span>
                       <span
                         class="min-w-0 truncate font-medium"
                         title={board_name(share.board_id)}
-                        >{board_name(share.board_id)}</span
                       >
+                        {board_name(share.board_id)}
+                      </span>
                     </p>
                     <p class="mt-1 text-sm text-muted-foreground">
                       {is_managed_share_enabled(share)
@@ -900,9 +911,11 @@
                     value={share.url}
                     readonly
                     aria-label={m.ui_web_address()}
-                    class={!is_managed_share_enabled(share)
-                      ? "text-muted-foreground"
-                      : ""}
+                    class={
+                      !is_managed_share_enabled(share)
+                        ? "text-muted-foreground"
+                        : ""
+                    }
                   />
                   <Button
                     variant="outline"
@@ -973,9 +986,9 @@
                   {#if selected_labels.length > 0}
                     <div class="mt-1 flex flex-wrap gap-1.5">
                       {#each selected_labels as label (label)}
-                        <span class="rounded-md bg-muted px-2 py-0.5 text-xs"
-                          >{label}</span
-                        >
+                        <span class="rounded-md bg-muted px-2 py-0.5 text-xs">
+                          {label}
+                        </span>
                       {/each}
                     </div>
                   {:else}
@@ -1010,11 +1023,11 @@
                     id="share-board-select"
                     class="w-full bg-background font-normal data-[size=default]:h-10"
                   >
-                    <span class="truncate"
-                      >{selected_board_id === null
+                    <span class="truncate">
+                      {selected_board_id === null
                         ? ""
-                        : board_name(selected_board_id)}</span
-                    >
+                        : board_name(selected_board_id)}
+                    </span>
                   </Select.Trigger>
                   <Select.Content>
                     {#each owned_boards as target (target.id)}
@@ -1025,16 +1038,16 @@
                     {/each}
                   </Select.Content>
                 </Select.Root>
-                <span class="text-xs font-normal text-muted-foreground"
-                  >{m.ui_the_new_link_will_publish_content_from_this_board()}</span
-                >
+                <span class="text-xs font-normal text-muted-foreground">
+                  {m.ui_the_new_link_will_publish_content_from_this_board()}
+                </span>
               </div>
             {:else}
               <p class="text-sm text-muted-foreground">
                 {m.ui_sharing_from()}
-                <span class="font-medium text-foreground"
-                  >{board_name(selected_board_id ?? undefined)}</span
-                >
+                <span class="font-medium text-foreground">
+                  {board_name(selected_board_id ?? undefined)}
+                </span>
               </p>
             {/if}
             <label class="grid gap-1.5 text-sm font-medium">
@@ -1067,12 +1080,12 @@
                       class={`mt-0.5 size-4 shrink-0 ${!reuse_link_open ? "text-primary" : "text-muted-foreground"}`}
                     />
                     <span>
-                      <span class="block text-sm font-medium"
-                        >{m.ui_new_address()}</span
-                      >
-                      <span class="mt-0.5 block text-xs text-muted-foreground"
-                        >{m.ui_best_for_a_new_audience()}</span
-                      >
+                      <span class="block text-sm font-medium">
+                        {m.ui_new_address()}
+                      </span>
+                      <span class="mt-0.5 block text-xs text-muted-foreground">
+                        {m.ui_best_for_a_new_audience()}
+                      </span>
                     </span>
                   </button>
                   <button
@@ -1084,12 +1097,12 @@
                       class={`mt-0.5 size-4 shrink-0 ${reuse_link_open ? "text-primary" : "text-muted-foreground"}`}
                     />
                     <span>
-                      <span class="block text-sm font-medium"
-                        >{m.ui_reuse_previous_address()}</span
-                      >
-                      <span class="mt-0.5 block text-xs text-muted-foreground"
-                        >{m.ui_reconnect_an_old_shared_url()}</span
-                      >
+                      <span class="block text-sm font-medium">
+                        {m.ui_reuse_previous_address()}
+                      </span>
+                      <span class="mt-0.5 block text-xs text-muted-foreground">
+                        {m.ui_reconnect_an_old_shared_url()}
+                      </span>
                     </span>
                   </button>
                 </div>
@@ -1098,9 +1111,12 @@
                     id="reuse-share-link-options"
                     class="grid gap-2 rounded-lg border bg-muted/20 p-3"
                   >
-                    <label for="previous-share-link" class="text-sm font-medium"
-                      >{m.ui_previous_address_or_share_id()}</label
+                    <label
+                      for="previous-share-link"
+                      class="text-sm font-medium"
                     >
+                      {m.ui_previous_address_or_share_id()}
+                    </label>
                     <Input
                       id="previous-share-link"
                       bind:value={requested_link}
@@ -1125,8 +1141,9 @@
                 <label
                   for="share-expiration-enabled"
                   class="text-sm font-medium"
-                  >{m.ui_set_web_address_expiration()}</label
                 >
+                  {m.ui_set_web_address_expiration()}
+                </label>
               </div>
               {#if expiration_enabled}
                 <Popover.Root bind:open={expiration_open}>
@@ -1228,13 +1245,17 @@
           <Button
             variant="outline"
             disabled={publishing || revoking}
-            onclick={cancel_editing}>{m.common_cancel()}</Button
+            onclick={cancel_editing}
           >
+            {m.common_cancel()}
+          </Button>
           <Button
-            disabled={publishing ||
+            disabled={
+              publishing ||
               revoking ||
               (effective_selection.selected_column_ids.length === 0 &&
-                selected_labels.length === 0)}
+                selected_labels.length === 0)
+            }
             onclick={() => void publish()}
           >
             <RefreshCwIcon />
@@ -1242,10 +1263,12 @@
           </Button>
         {:else if !share}
           <Button
-            disabled={publishing ||
+            disabled={
+              publishing ||
               revoking ||
               (effective_selection.selected_column_ids.length === 0 &&
-                selected_labels.length === 0)}
+                selected_labels.length === 0)
+            }
             onclick={() => void publish()}
           >
             {publishing
@@ -1269,9 +1292,9 @@
       </AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>
-      <AlertDialog.Cancel disabled={revoking}
-        >{m.ui_keep_view()}</AlertDialog.Cancel
-      >
+      <AlertDialog.Cancel disabled={revoking}>
+        {m.ui_keep_view()}
+      </AlertDialog.Cancel>
       <Button
         variant="destructive"
         disabled={revoking}

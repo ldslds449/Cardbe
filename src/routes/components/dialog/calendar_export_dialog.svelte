@@ -653,8 +653,10 @@
                 aria-pressed={format === "png"}
                 onclick={() => {
                   format = "png";
-                }}>PNG</Button
+                }}
               >
+                PNG
+              </Button>
               <Button
                 variant={format === "pdf" ? "secondary" : "ghost"}
                 size="sm"
@@ -662,8 +664,10 @@
                 aria-pressed={format === "pdf"}
                 onclick={() => {
                   format = "pdf";
-                }}>PDF</Button
+                }}
               >
+                PDF
+              </Button>
             </div>
           </fieldset>
           <fieldset class="grid gap-2">
@@ -678,8 +682,10 @@
                 aria-pressed={theme === "light"}
                 onclick={() => {
                   theme = "light";
-                }}>{m.ui_light()}</Button
+                }}
               >
+                {m.ui_light()}
+              </Button>
               <Button
                 variant={theme === "dark" ? "secondary" : "ghost"}
                 size="sm"
@@ -687,8 +693,10 @@
                 aria-pressed={theme === "dark"}
                 onclick={() => {
                   theme = "dark";
-                }}>{m.ui_dark()}</Button
+                }}
               >
+                {m.ui_dark()}
+              </Button>
             </div>
           </fieldset>
           {#if format === "png"}
@@ -718,8 +726,10 @@
                   aria-pressed={png_layout === "combined"}
                   onclick={() => {
                     png_layout = "combined";
-                  }}>{m.ui_single_image()}</Button
+                  }}
                 >
+                  {m.ui_single_image()}
+                </Button>
                 <Button
                   variant={png_layout === "separate" ? "secondary" : "ghost"}
                   size="sm"
@@ -727,8 +737,10 @@
                   aria-pressed={png_layout === "separate"}
                   onclick={() => {
                     png_layout = "separate";
-                  }}>{m.ui_separate_images()}</Button
+                  }}
                 >
+                  {m.ui_separate_images()}
+                </Button>
               </div>
               {#if png_layout === "separate"}
                 <p class="text-xs text-muted-foreground">
@@ -740,12 +752,19 @@
 
           {#if format === "pdf"}
             <fieldset class="grid gap-2 sm:col-span-2">
-              <legend class="text-sm font-medium">{m.ui_pdf_page_size()}</legend
-              >
+              <legend class="text-sm font-medium">
+                {m.ui_pdf_page_size()}
+              </legend>
               <div
                 class="flex h-9 items-stretch overflow-hidden rounded-md border bg-background"
               >
-                {#each [["fit", m.ui_fit_content()], ["a4", m.export_a4_landscape()], ["a3", m.export_a3_landscape()]] as [value, label]}
+                {#each
+                  [
+                    ["fit", m.ui_fit_content()],
+                    ["a4", m.export_a4_landscape()],
+                    ["a3", m.export_a3_landscape()],
+                  ] as [value, label]
+                }
                   <Button
                     variant={pdf_paper === value ? "secondary" : "ghost"}
                     size="sm"
@@ -753,8 +772,10 @@
                     aria-pressed={pdf_paper === value}
                     onclick={() => {
                       pdf_paper = value as CalendarPdfPaper;
-                    }}>{label}</Button
+                    }}
                   >
+                    {label}
+                  </Button>
                 {/each}
               </div>
             </fieldset>
@@ -771,10 +792,9 @@
                   onclick={() => {
                     pdf_pagination = "single";
                   }}
-                  >{view_mode === "month"
-                    ? m.ui_months()
-                    : m.ui_one_page()}</Button
                 >
+                  {view_mode === "month" ? m.ui_months() : m.ui_one_page()}
+                </Button>
                 <Button
                   variant={pdf_pagination === "weeks" ? "secondary" : "ghost"}
                   size="sm"
@@ -782,8 +802,10 @@
                   aria-pressed={pdf_pagination === "weeks"}
                   onclick={() => {
                     pdf_pagination = "weeks";
-                  }}>{m.ui_weeks()}</Button
+                  }}
                 >
+                  {m.ui_weeks()}
+                </Button>
               </div>
             </fieldset>
           {/if}
@@ -826,17 +848,19 @@
               class="flex flex-wrap items-center justify-between gap-2 text-xs"
             >
               {#if format === "pdf"}
-                <span class="text-muted-foreground"
-                  >{m.ui_vector_pdf_scalable_text_and_graphics()}</span
-                >
-                <span class="text-muted-foreground"
-                  >{m.export_page_count({ count: estimate.page_count })}</span
-                >
+                <span class="text-muted-foreground">
+                  {m.ui_vector_pdf_scalable_text_and_graphics()}
+                </span>
+                <span class="text-muted-foreground">
+                  {m.export_page_count({ count: estimate.page_count })}
+                </span>
               {:else}
                 <span
-                  class={estimate.large
-                    ? "font-medium text-warning"
-                    : "text-muted-foreground"}
+                  class={
+                    estimate.large
+                      ? "font-medium text-warning"
+                      : "text-muted-foreground"
+                  }
                 >
                   {estimate.width.toLocaleString(getLocale())}
                   × {estimate.height.toLocaleString(getLocale())} px ·
@@ -850,11 +874,11 @@
                   {m.export_canvas_memory()}
                 </span>
                 {#if png_layout === "separate"}
-                  <span class="text-muted-foreground"
-                    >{m.export_image_count({
+                  <span class="text-muted-foreground">
+                    {m.export_image_count({
                       count: estimate.page_count,
-                    })}</span
-                  >
+                    })}
+                  </span>
                 {/if}
               {/if}
             </div>
@@ -903,8 +927,9 @@
             </div>
             <span
               class="shrink-0 text-[10px] uppercase tracking-wide opacity-50"
-              >{m.common_preview()}</span
             >
+              {m.common_preview()}
+            </span>
           </div>
           <div
             class="grid grid-cols-7 gap-px overflow-hidden rounded border border-current/15 bg-current/15"
@@ -977,32 +1002,36 @@
             />
           </div>
           <div class="flex items-center justify-between gap-3">
-            <span class="text-xs tabular-nums text-muted-foreground"
-              >{search.trim()
+            <span class="text-xs tabular-nums text-muted-foreground">
+              {search.trim()
                 ? m.export_matching_entries({
                     count: visible_entry_keys.length,
                   })
                 : m.export_available_entries({
                     count: visible_entry_keys.length,
-                  })}</span
-            >
+                  })}
+            </span>
             <div class="flex gap-1">
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={visible_entry_keys.length === 0 ||
-                  all_visible_selected}
+                disabled={
+                  visible_entry_keys.length === 0 || all_visible_selected
+                }
                 onclick={() => set_visible_selected(true)}
-                >{m.ui_select_all()}</Button
               >
+                {m.ui_select_all()}
+              </Button>
               <Button
                 variant="ghost"
                 size="sm"
-                disabled={visible_entry_keys.length === 0 ||
-                  no_visible_selected}
+                disabled={
+                  visible_entry_keys.length === 0 || no_visible_selected
+                }
                 onclick={() => set_visible_selected(false)}
-                >{m.ui_clear_all()}</Button
               >
+                {m.ui_clear_all()}
+              </Button>
             </div>
           </div>
 
@@ -1021,22 +1050,24 @@
                   >
                     <Checkbox
                       checked={selected_in_day === day_keys.length}
-                      indeterminate={selected_in_day > 0 &&
-                        selected_in_day < day_keys.length}
+                      indeterminate={
+                        selected_in_day > 0 && selected_in_day < day_keys.length
+                      }
                       onCheckedChange={(checked) =>
-                        set_day_selected(day, checked === true)}
+                        set_day_selected(day, checked === true)
+                      }
                     />
-                    <span class="min-w-0 flex-1 truncate text-sm font-medium"
-                      >{day.date.toLocaleDateString(getLocale(), {
+                    <span class="min-w-0 flex-1 truncate text-sm font-medium">
+                      {day.date.toLocaleDateString(getLocale(), {
                         weekday: "short",
                         year: "numeric",
                         month: "short",
                         day: "numeric",
-                      })}</span
-                    >
-                    <span class="text-xs tabular-nums text-muted-foreground"
-                      >{selected_in_day}/{formatNumber(day_keys.length)}</span
-                    >
+                      })}
+                    </span>
+                    <span class="text-xs tabular-nums text-muted-foreground">
+                      {selected_in_day}/{formatNumber(day_keys.length)}
+                    </span>
                   </label>
                   <div class="border-t px-2 py-1">
                     {#each day.tasks as entry (calendar_entry_key(day, entry))}
@@ -1048,30 +1079,37 @@
                           class="mt-0.5"
                           checked={selected_entry_keys.includes(key)}
                           onCheckedChange={(checked) =>
-                            set_entry_selected(key, checked === true)}
+                            set_entry_selected(key, checked === true)
+                          }
                         />
                         <span class="min-w-0 flex-1">
-                          <span class="block truncate text-sm"
-                            >{#if format_time(entry.task.due_time, entry.task.due_at_midnight)}
-                              <span class="mr-1 text-muted-foreground"
-                                >{format_time(
+                          <span class="block truncate text-sm">
+                            {#if
+                              format_time(
+                                entry.task.due_time,
+                                entry.task.due_at_midnight,
+                              )
+                            }
+                              <span class="mr-1 text-muted-foreground">
+                                {format_time(
                                   entry.task.due_time,
                                   entry.task.due_at_midnight,
-                                )}</span
-                              >
+                                )}
+                              </span>
                             {/if}
-                            {entry.task.title || m.task_untitled()}</span
-                          >
+                            {entry.task.title || m.task_untitled()}
+                          </span>
                           <span
                             class="block truncate text-xs text-muted-foreground"
-                            >{span_label(entry)
+                          >
+                            {span_label(entry)
                               ? `${span_label(entry)} · `
                               : ""}{entry.archived
                               ? m.explorer_archived()
                               : entry.preview
                                 ? `${entry.column.name} · ${m.calendar_recurring_preview()}`
-                                : entry.column.name}</span
-                          >
+                                : entry.column.name}
+                          </span>
                         </span>
                       </label>
                     {/each}
@@ -1085,24 +1123,26 @@
             </div>
           </ScrollArea>
         </div>
-      </div></ScrollArea
-    >
+      </div>
+    </ScrollArea>
 
     <Dialog.Footer
       class="relative z-20 shrink-0 border-t bg-background px-6 py-4"
     >
       <Dialog.Close>
         {#snippet child({ props })}
-          <Button {...props} variant="outline" disabled={exporting}
-            >{m.common_cancel()}</Button
-          >
+          <Button {...props} variant="outline" disabled={exporting}>
+            {m.common_cancel()}
+          </Button>
         {/snippet}
       </Dialog.Close>
       <Button
-        disabled={exporting ||
+        disabled={
+          exporting ||
           preparing_periods ||
           calculating_estimate ||
-          valid_selected_entry_keys.length === 0}
+          valid_selected_entry_keys.length === 0
+        }
         onclick={() => void export_calendar()}
       >
         {#if exporting}

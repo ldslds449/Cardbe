@@ -312,42 +312,51 @@
       collapsed && "border-transparent",
     ]}
   >
-    {#if !desktop}{#if daily_plan}<SunIcon
-          class="size-3.5 shrink-0 text-muted-foreground"
-        />{:else}<ListFilterIcon
-          class="size-3.5 shrink-0 text-muted-foreground"
-        />{/if}{/if}
+    {#if !desktop}
+      {#if daily_plan}
+        <SunIcon class="size-3.5 shrink-0 text-muted-foreground" />
+      {:else}
+        <ListFilterIcon class="size-3.5 shrink-0 text-muted-foreground" />
+      {/if}
+    {/if}
     <h1
-      class={desktop
-        ? "min-w-0 flex-1 truncate text-base font-semibold"
-        : "min-w-0 flex-1 truncate text-sm leading-5 font-semibold"}
+      class={
+        desktop
+          ? "min-w-0 flex-1 truncate text-base font-semibold"
+          : "min-w-0 flex-1 truncate text-sm leading-5 font-semibold"
+      }
     >
       {daily_plan ? m.daily_plan_title() : (view?.name ?? "")}
     </h1>
     {#if view && task_count !== null}
       <span
         class="shrink-0 text-xs text-muted-foreground tabular-nums"
-        title={has_more
-          ? m.focus_float_count_partial({ count: formatNumber(task_count) })
-          : m.focus_float_count({ count: formatNumber(task_count) })}
-        >{formatNumber(task_count)}{has_more ? "+" : ""}</span
+        title={
+          has_more
+            ? m.focus_float_count_partial({ count: formatNumber(task_count) })
+            : m.focus_float_count({ count: formatNumber(task_count) })
+        }
       >
+        {formatNumber(task_count)}{has_more ? "+" : ""}
+      </span>
     {/if}
-    {#if !desktop}<Button
+    {#if !desktop}
+      <Button
         variant="ghost"
         size="icon-xs"
-        aria-label={collapsed
-          ? m.floating_window_restore()
-          : m.floating_window_collapse()}
-        title={collapsed
-          ? m.floating_window_restore()
-          : m.floating_window_collapse()}
+        aria-label={
+          collapsed ? m.floating_window_restore() : m.floating_window_collapse()
+        }
+        title={
+          collapsed ? m.floating_window_restore() : m.floating_window_collapse()
+        }
         aria-expanded={!collapsed}
         disabled={loading || resizing}
         onclick={() => void toggle_collapsed()}
       >
         {#if collapsed}<Maximize2Icon />{:else}<MinusIcon />{/if}
-      </Button>{/if}
+      </Button>
+    {/if}
   </header>
 
   {#if !collapsed || daily_plan}
@@ -381,9 +390,9 @@
                   class="flex items-center gap-1.5 px-1.5 pt-1 pb-0.5 text-xs font-medium text-muted-foreground"
                 >
                   <span class="truncate">{group.label}</span>
-                  <span class="tabular-nums"
-                    >{formatNumber(group.items.length)}</span
-                  >
+                  <span class="tabular-nums">
+                    {formatNumber(group.items.length)}
+                  </span>
                 </h2>
               {/if}
               <ul>
@@ -417,8 +426,10 @@
                         class={[
                           "block truncate text-sm",
                           finished && "text-muted-foreground line-through",
-                        ]}>{item.task.title || m.task_untitled()}</span
+                        ]}
                       >
+                        {item.task.title || m.task_untitled()}
+                      </span>
                       <span
                         class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground group-data-[widget-size=small]/widget:hidden"
                       >
@@ -446,8 +457,9 @@
               size="sm"
               class="w-full"
               onclick={() => void open_in_cardbe()}
-              >{m.focus_float_show_all()}</Button
             >
+              {m.focus_float_show_all()}
+            </Button>
           {/if}
         {/if}
       </div>

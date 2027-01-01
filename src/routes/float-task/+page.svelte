@@ -452,19 +452,23 @@
 >
   <div class="flex min-h-0 flex-1 flex-col">
     <header
-      class={desktop
-        ? "relative shrink-0 px-4 pt-4 pb-3 pe-12"
-        : collapsed
-          ? "relative flex min-h-10 shrink-0 items-center px-3 pe-12"
-          : "relative shrink-0 px-3 pt-2.5 pb-1.5 pe-12"}
+      class={
+        desktop
+          ? "relative shrink-0 px-4 pt-4 pb-3 pe-12"
+          : collapsed
+            ? "relative flex min-h-10 shrink-0 items-center px-3 pe-12"
+            : "relative shrink-0 px-3 pt-2.5 pb-1.5 pe-12"
+      }
       bind:this={header}
     >
       <h1
-        class={desktop
-          ? "line-clamp-2 text-lg leading-6 font-semibold [overflow-wrap:anywhere]"
-          : collapsed
-            ? "min-w-0 flex-1 truncate text-sm leading-5 font-semibold"
-            : "line-clamp-2 text-sm leading-5 font-semibold [overflow-wrap:anywhere]"}
+        class={
+          desktop
+            ? "line-clamp-2 text-lg leading-6 font-semibold [overflow-wrap:anywhere]"
+            : collapsed
+              ? "min-w-0 flex-1 truncate text-sm leading-5 font-semibold"
+              : "line-clamp-2 text-sm leading-5 font-semibold [overflow-wrap:anywhere]"
+        }
         style:color={task ? display_task_color(task.color) : undefined}
       >
         {task?.title ?? (loading ? "" : m.task_missing())}
@@ -476,21 +480,27 @@
           </p>
         {/if}
       {/if}
-      {#if !desktop}<Button
+      {#if !desktop}
+        <Button
           variant="ghost"
           size="icon-xs"
           class="absolute top-2 right-3"
-          aria-label={collapsed
-            ? m.floating_window_restore()
-            : m.floating_window_collapse()}
-          title={collapsed
-            ? m.floating_window_restore()
-            : m.floating_window_collapse()}
+          aria-label={
+            collapsed
+              ? m.floating_window_restore()
+              : m.floating_window_collapse()
+          }
+          title={
+            collapsed
+              ? m.floating_window_restore()
+              : m.floating_window_collapse()
+          }
           aria-expanded={!collapsed}
           onclick={toggle_collapsed}
         >
           {#if collapsed}<Maximize2Icon />{:else}<MinusIcon />{/if}
-        </Button>{/if}
+        </Button>
+      {/if}
     </header>
 
     {#if !collapsed && !title_only}

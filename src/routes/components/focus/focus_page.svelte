@@ -66,7 +66,8 @@
       <TaskResultList
         load_key={JSON.stringify(view)}
         load={(now, cursor, limit) =>
-          load_focus_results(view, now, cursor, limit)}
+          load_focus_results(view, now, cursor, limit)
+        }
         group={view.group}
         label={view.name}
         {boards}
@@ -82,9 +83,9 @@
             <Empty.Header>
               <Empty.Media variant="icon"><SearchXIcon /></Empty.Media>
               <Empty.Title>{m.focus_empty()}</Empty.Title>
-              <Empty.Description
-                >{m.focus_empty_description()}</Empty.Description
-              >
+              <Empty.Description>
+                {m.focus_empty_description()}
+              </Empty.Description>
             </Empty.Header>
             <Empty.Content>
               <Button variant="outline" onclick={onEdit}>

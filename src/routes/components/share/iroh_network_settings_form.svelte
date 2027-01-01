@@ -50,9 +50,9 @@
         <Card.Title class="text-base">{m.share_network_method()}</Card.Title>
       </Card.Header>
       <Card.Content class="grid gap-2 px-4 pb-4">
-        <Label for="network-mode" class="sr-only"
-          >{m.share_network_mode()}</Label
-        >
+        <Label for="network-mode" class="sr-only">
+          {m.share_network_mode()}
+        </Label>
         <Select.Root
           type="single"
           value={network.mode}
@@ -61,12 +61,14 @@
           <Select.Trigger
             id="network-mode"
             class="w-full"
-            aria-describedby="network-mode-help">{mode_label}</Select.Trigger
+            aria-describedby="network-mode-help"
           >
+            {mode_label}
+          </Select.Trigger>
           <Select.Content>
-            <Select.Item value="automatic"
-              >{m.share_network_automatic()}</Select.Item
-            >
+            <Select.Item value="automatic">
+              {m.share_network_automatic()}
+            </Select.Item>
             <Select.Item value="direct">{m.share_network_direct()}</Select.Item>
             <Select.Item value="relay">{m.share_network_relay()}</Select.Item>
           </Select.Content>
@@ -92,9 +94,9 @@
         class="group flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <span class="flex-1">{m.share_network_advanced()}</span>
-        {#if network.customized}<Badge variant="secondary"
-            >{m.share_network_customized()}</Badge
-          >{/if}
+        {#if network.customized}
+          <Badge variant="secondary">{m.share_network_customized()}</Badge>
+        {/if}
         <ChevronDownIcon
           class="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
         />
@@ -105,9 +107,9 @@
             <Label for="network-discovery">{m.share_network_addresses()}</Label>
             <Select.Root
               type="single"
-              value={network.settings.discovery_enabled
-                ? "automatic"
-                : "manual"}
+              value={
+                network.settings.discovery_enabled ? "automatic" : "manual"
+              }
               onValueChange={(value) => {
                 network.settings.discovery_enabled = value === "automatic";
                 network.clear_error("discovery_urls");
@@ -117,17 +119,18 @@
                 id="network-discovery"
                 class="w-full"
                 aria-describedby="network-discovery-help"
-                >{network.settings.discovery_enabled
-                  ? m.share_network_find()
-                  : m.share_network_manual()}</Select.Trigger
               >
+                {network.settings.discovery_enabled
+                  ? m.share_network_find()
+                  : m.share_network_manual()}
+              </Select.Trigger>
               <Select.Content>
-                <Select.Item value="automatic"
-                  >{m.share_network_find()}</Select.Item
-                >
-                <Select.Item value="manual"
-                  >{m.share_network_manual()}</Select.Item
-                >
+                <Select.Item value="automatic">
+                  {m.share_network_find()}
+                </Select.Item>
+                <Select.Item value="manual">
+                  {m.share_network_manual()}
+                </Select.Item>
               </Select.Content>
             </Select.Root>
             <p
@@ -148,10 +151,12 @@
               step={1}
               bind:value={network.settings.listen_port}
               disabled={!network.settings.direct_ip_enabled}
-              aria-describedby={"network-listen-port-help" +
+              aria-describedby={
+                "network-listen-port-help" +
                 (network.field_errors.listen_port
                   ? " network-listen-port-error"
-                  : "")}
+                  : "")
+              }
               aria-invalid={Boolean(network.field_errors.listen_port)}
               oninput={() => network.clear_error("listen_port")}
             />
@@ -166,22 +171,23 @@
                 id="network-listen-port-error"
                 class="text-sm font-normal text-destructive"
                 role="alert"
-                >{network.field_errors.listen_port === "port_range"
-                  ? m.share_network_port_error()
-                  : translateCommandError(
-                      network.field_errors.listen_port,
-                    )}</span
               >
+                {network.field_errors.listen_port === "port_range"
+                  ? m.share_network_port_error()
+                  : translateCommandError(network.field_errors.listen_port)}
+              </span>
             {/if}
           </label>
           <label class="grid gap-2 text-sm font-medium">
             {m.share_network_fixed_addresses()}
             <Textarea
               id="network-direct-addresses"
-              aria-describedby={"network-direct-addresses-help" +
+              aria-describedby={
+                "network-direct-addresses-help" +
                 (network.field_errors.direct_addresses
                   ? " network-direct-addresses-error"
-                  : "")}
+                  : "")
+              }
               bind:value={network.direct_addresses_text}
               disabled={!network.settings.direct_ip_enabled}
               aria-invalid={Boolean(network.field_errors.direct_addresses)}
@@ -192,31 +198,34 @@
             <span
               id="network-direct-addresses-help"
               class="font-normal text-muted-foreground"
-              >{m.share_network_fixed_help()}</span
             >
-            {#if !network.settings.direct_ip_enabled}<span
-                class="text-xs font-normal text-muted-foreground"
-                >{m.share_network_enable_direct()}</span
-              >{/if}
+              {m.share_network_fixed_help()}
+            </span>
+            {#if !network.settings.direct_ip_enabled}
+              <span class="text-xs font-normal text-muted-foreground">
+                {m.share_network_enable_direct()}
+              </span>
+            {/if}
             {#if network.field_errors.direct_addresses}
               <span
                 id="network-direct-addresses-error"
                 class="text-sm font-normal text-destructive"
                 role="alert"
-                >{translateCommandError(
-                  network.field_errors.direct_addresses,
-                )}</span
               >
+                {translateCommandError(network.field_errors.direct_addresses)}
+              </span>
             {/if}
           </label>
           <label class="grid gap-2 text-sm font-medium">
             {m.share_network_relay_urls()}
             <Textarea
               id="network-relay-urls"
-              aria-describedby={"network-relay-urls-help" +
+              aria-describedby={
+                "network-relay-urls-help" +
                 (network.field_errors.relay_urls
                   ? " network-relay-urls-error"
-                  : "")}
+                  : "")
+              }
               bind:value={network.relay_urls_text}
               disabled={!network.settings.relay_enabled}
               aria-invalid={Boolean(network.field_errors.relay_urls)}
@@ -227,29 +236,34 @@
             <span
               id="network-relay-urls-help"
               class="font-normal text-muted-foreground"
-              >{m.share_network_relay_help_urls()}</span
             >
-            {#if !network.settings.relay_enabled}<span
-                class="text-xs font-normal text-muted-foreground"
-                >{m.share_network_enable_relay()}</span
-              >{/if}
+              {m.share_network_relay_help_urls()}
+            </span>
+            {#if !network.settings.relay_enabled}
+              <span class="text-xs font-normal text-muted-foreground">
+                {m.share_network_enable_relay()}
+              </span>
+            {/if}
             {#if network.field_errors.relay_urls}
               <span
                 id="network-relay-urls-error"
                 class="text-sm font-normal text-destructive"
                 role="alert"
-                >{translateCommandError(network.field_errors.relay_urls)}</span
               >
+                {translateCommandError(network.field_errors.relay_urls)}
+              </span>
             {/if}
           </label>
           <label class="grid gap-2 text-sm font-medium">
             {m.share_network_discovery_urls()}
             <Textarea
               id="network-discovery-urls"
-              aria-describedby={"network-discovery-urls-help" +
+              aria-describedby={
+                "network-discovery-urls-help" +
                 (network.field_errors.discovery_urls
                   ? " network-discovery-urls-error"
-                  : "")}
+                  : "")
+              }
               bind:value={network.discovery_urls_text}
               disabled={!network.settings.discovery_enabled}
               aria-invalid={Boolean(network.field_errors.discovery_urls)}
@@ -260,21 +274,22 @@
             <span
               id="network-discovery-urls-help"
               class="font-normal text-muted-foreground"
-              >{m.share_network_discovery_help_urls()}</span
             >
-            {#if !network.settings.discovery_enabled}<span
-                class="text-xs font-normal text-muted-foreground"
-                >{m.share_network_enable_discovery()}</span
-              >{/if}
+              {m.share_network_discovery_help_urls()}
+            </span>
+            {#if !network.settings.discovery_enabled}
+              <span class="text-xs font-normal text-muted-foreground">
+                {m.share_network_enable_discovery()}
+              </span>
+            {/if}
             {#if network.field_errors.discovery_urls}
               <span
                 id="network-discovery-urls-error"
                 class="text-sm font-normal text-destructive"
                 role="alert"
-                >{translateCommandError(
-                  network.field_errors.discovery_urls,
-                )}</span
               >
+                {translateCommandError(network.field_errors.discovery_urls)}
+              </span>
             {/if}
           </label>
         </div>
@@ -311,22 +326,28 @@
     <Button
       variant="outline"
       disabled={network.saving}
-      onclick={() => network.reset()}>{m.share_network_defaults()}</Button
+      onclick={() => network.reset()}
     >
+      {m.share_network_defaults()}
+    </Button>
     <div class="flex gap-2">
       <Button
         variant="outline"
         class="min-w-24"
         disabled={network.saving || !network.dirty}
-        onclick={ondiscard}>{m.share_network_discard()}</Button
+        onclick={ondiscard}
       >
+        {m.share_network_discard()}
+      </Button>
       <Button
         class="min-w-24"
         aria-busy={network.saving}
         onclick={onsave}
-        disabled={network.saving ||
+        disabled={
+          network.saving ||
           !network.has_transport ||
-          (!network.dirty && !network.restart_failed)}
+          (!network.dirty && !network.restart_failed)
+        }
       >
         {network.saving
           ? m.share_network_applying()

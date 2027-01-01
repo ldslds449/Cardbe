@@ -464,33 +464,38 @@
           onDeleteColumn={() => board.delete_column(column.id)}
           onUpdateColumnName={(name) => board.update_column(column.id, name)}
           onUpdateSort={(sort_rules) =>
-            board.update_column(column.id, column.name, sort_rules)}
+            board.update_column(column.id, column.name, sort_rules)
+          }
           done={column.id === done_column_id}
           onToggleDone={(done) =>
-            board.set_done_column(done ? column.id : null)}
+            board.set_done_column(done ? column.id : null)
+          }
           onAddTask={() => onAddTask(column_idx)}
           onImportTask={() => onImportTask(column.id)}
           onArchiveAllTasks={() => board.archive_all_tasks(column.id)}
-          onSelectAllTasks={read_only
-            ? undefined
-            : () => select_column_tasks(column_idx)}
+          onSelectAllTasks={
+            read_only ? undefined : () => select_column_tasks(column_idx)
+          }
           width={layout_widths.column_width(board.active_board_id)}
           onResize={(width, commit) =>
-            layout_widths.set_column_width(
-              board.active_board_id,
-              width,
-              commit,
-            )}
+            layout_widths.set_column_width(board.active_board_id, width, commit)
+          }
           {read_only}
           notify_muted={board.is_column_notify_muted(column.id)}
           onToggleNotifyMuted={(muted) =>
-            void board.set_column_notify_muted(column.id, muted)}
+            void board.set_column_notify_muted(column.id, muted)
+          }
         >
           <!-- Callbacks use the stored (manual) position. -->
           {@const task_positions = new Map(
             column.tasks.map((task, task_idx) => [task.id, task_idx]),
           )}
-          {#each sorted_column_tasks(column, board.columns) as task, display_idx (board.task_render_key(task.id))}
+          {#each
+            sorted_column_tasks(
+              column,
+              board.columns,
+            ) as task, display_idx (board.task_render_key(task.id))
+          }
             {@const task_idx = task_positions.get(task.id) ?? display_idx}
             {#if !task_matches_search(task, search_text, search_task_ids)}
               <!-- Hidden by the current search. -->
@@ -507,7 +512,8 @@
                     event,
                     board.task_render_key(task.id),
                     card_focus_target,
-                  )}
+                  )
+                }
               ></div>
             {:else}
               <CardItem
@@ -521,7 +527,8 @@
                   task.id,
                 )}
                 onToggleContent={() =>
-                  board.task_expansion.toggle(board.active_board_id, task.id)}
+                  board.task_expansion.toggle(board.active_board_id, task.id)
+                }
                 onViewTask={() => onViewTask(task, column_idx, task_idx)}
                 onEditTask={() => onEditTask(column_idx, task_idx)}
                 onCopyLink={onCopyTaskLink && (() => onCopyTaskLink(task))}
@@ -535,30 +542,36 @@
                 onLoadFlowTabs={() => board.get_flow_tabs()}
                 onAddToFlow={(tab) => void board.add_task_to_flow(task.id, tab)}
                 onAddToPlan={() =>
-                  void board.add_tasks_to_daily_plan([task.id])}
+                  void board.add_tasks_to_daily_plan([task.id])
+                }
                 onSetPriority={(priority) =>
-                  void board.set_tasks_priority([task.id], priority)}
+                  void board.set_tasks_priority([task.id], priority)
+                }
                 done={column.id === done_column_id}
                 onComplete={() => void board.complete_tasks([task.id])}
                 onReopen={() => ask_to_reopen([task.id], task.title)}
-                waiting_count={column.id === done_column_id
-                  ? 0
-                  : waiting_count(task)}
+                waiting_count={
+                  column.id === done_column_id ? 0 : waiting_count(task)
+                }
                 selected={selected_ids.has(task.id)}
                 {selecting}
-                onSelect={read_only
-                  ? undefined
-                  : (event) => select_task(column_idx, task.id, event)}
+                onSelect={
+                  read_only
+                    ? undefined
+                    : (event) => select_task(column_idx, task.id, event)
+                }
                 onTogglePin={() =>
                   void board.update_task(task.id, {
                     ...task,
                     pinned: !task.pinned,
-                  })}
+                  })
+                }
                 onToggleChecklistItem={(item_id, completed) =>
                   void board.update_task(
                     task.id,
                     with_checklist_item(task, item_id, completed),
-                  )}
+                  )
+                }
                 {read_only}
                 attach={lazy_cards.item(board.task_render_key(task.id))}
               />
@@ -575,31 +588,39 @@
       columns={board.columns}
       onPin={(pinned) => void board.set_tasks_pinned(selected_task_ids, pinned)}
       onSetPriority={(priority) =>
-        void board.set_tasks_priority(selected_task_ids, priority)}
+        void board.set_tasks_priority(selected_task_ids, priority)
+      }
       has_open={selected_tasks.some((task) => !done_task_ids.has(task.id))}
       has_done={selected_tasks.some((task) => done_task_ids.has(task.id))}
       onComplete={() =>
-        run_selection_action((task_ids) => board.complete_tasks(task_ids))}
+        run_selection_action((task_ids) => board.complete_tasks(task_ids))
+      }
       onReopen={() =>
         ask_to_reopen(
           selected_tasks
             .filter((task) => done_task_ids.has(task.id))
             .map((task) => task.id),
-        )}
+        )
+      }
       onLoadFlowTabs={() => board.get_flow_tabs()}
       onAddToFlow={(tab) =>
-        void board.add_tasks_to_flow(selected_task_ids, tab)}
+        void board.add_tasks_to_flow(selected_task_ids, tab)
+      }
       onAddToPlan={() => void board.add_tasks_to_daily_plan(selected_task_ids)}
       onDuplicate={() =>
-        run_selection_action((task_ids) => board.duplicate_tasks(task_ids))}
+        run_selection_action((task_ids) => board.duplicate_tasks(task_ids))
+      }
       onMove={(column_id) =>
         run_selection_action((task_ids) =>
           board.move_tasks(task_ids, column_id),
-        )}
+        )
+      }
       onArchive={() =>
-        run_selection_action((task_ids) => board.archive_tasks(task_ids))}
+        run_selection_action((task_ids) => board.archive_tasks(task_ids))
+      }
       onDelete={() =>
-        run_selection_action((task_ids) => board.delete_tasks(task_ids))}
+        run_selection_action((task_ids) => board.delete_tasks(task_ids))
+      }
       onClear={clear_selection}
     />
   {/if}
@@ -608,13 +629,15 @@
 <ChooseColumnDialog
   bind:open={reopen_open}
   title={m.task_reopen()}
-  description={reopen_request?.title !== undefined
-    ? m.task_reopen_description({
-        name: reopen_request.title || m.task_untitled(),
-      })
-    : m.task_reopen_selected_description({
-        count: reopen_request?.task_ids.length ?? 0,
-      })}
+  description={
+    reopen_request?.title !== undefined
+      ? m.task_reopen_description({
+          name: reopen_request.title || m.task_untitled(),
+        })
+      : m.task_reopen_selected_description({
+          count: reopen_request?.task_ids.length ?? 0,
+        })
+  }
   confirm_label={m.task_reopen()}
   columns={open_columns}
   onConfirm={(column_id) => {

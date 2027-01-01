@@ -85,8 +85,9 @@
       bind:ref
       class="w-[65px] focus:bg-accent focus:text-accent-foreground"
       onkeydown={handleKeyDown}
-      >{period === "AM" ? m.time_am() : m.time_pm()}</Select.Trigger
     >
+      {period === "AM" ? m.time_am() : m.time_pm()}
+    </Select.Trigger>
     <Select.Content>
       <Select.Item value="AM">{m.time_am()}</Select.Item>
       <Select.Item value="PM">{m.time_pm()}</Select.Item>

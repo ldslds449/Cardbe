@@ -300,25 +300,27 @@
   <span class="block w-full space-y-1.5">
     {#each shown as row (row.key)}
       <span class="flex items-center gap-2 text-xs">
-        <span class="w-20 shrink-0 truncate text-muted-foreground"
-          >{row.label}</span
-        >
+        <span class="w-20 shrink-0 truncate text-muted-foreground">
+          {row.label}
+        </span>
         <span class="h-2 min-w-0 flex-1 overflow-hidden rounded-full bg-muted">
           <span
             class={["block h-full rounded-full", tone_class[row.tone]]}
             style:width="{(row.count / widest) * 100}%"
           ></span>
         </span>
-        <span class="w-8 shrink-0 text-right tabular-nums text-muted-foreground"
-          >{formatNumber(row.count)}</span
+        <span
+          class="w-8 shrink-0 text-right tabular-nums text-muted-foreground"
         >
+          {formatNumber(row.count)}
+        </span>
       </span>
     {/each}
   </span>
   {#if rows.length > PREVIEW_ROWS}
-    <span class="text-xs text-muted-foreground"
-      >{more_label(rows.length - PREVIEW_ROWS)}</span
-    >
+    <span class="text-xs text-muted-foreground">
+      {more_label(rows.length - PREVIEW_ROWS)}
+    </span>
   {/if}
 {/snippet}
 
@@ -338,9 +340,9 @@
     <h2 {id} class="min-w-0 flex-1 font-semibold tracking-tight">
       {title}
       {#if count !== null}
-        <span class="font-normal text-muted-foreground"
-          >· {formatNumber(count)}</span
-        >
+        <span class="font-normal text-muted-foreground">
+          · {formatNumber(count)}
+        </span>
       {/if}
     </h2>
     {#if more === "notes"}
@@ -383,8 +385,9 @@
 {#snippet preview_empty(label: string)}
   <span
     class="flex flex-1 items-center justify-center py-3 text-center text-xs text-muted-foreground"
-    >{label}</span
   >
+    {label}
+  </span>
 {/snippet}
 
 <ScrollArea class="min-h-0 min-w-0 flex-1" orientation="vertical">
@@ -418,7 +421,11 @@
         {@render section_empty(m.focus_list_empty())}
       {:else}
         <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {#each show_all.focus ? sorted_focuses : sorted_focuses.slice(0, SECTION_TILES) as view (view.id)}
+          {#each
+            show_all.focus
+              ? sorted_focuses
+              : sorted_focuses.slice(0, SECTION_TILES) as view (view.id)
+          }
             {@const overview = focus_overviews.get(view.id)}
             <li>
               <button
@@ -469,7 +476,11 @@
         { label: m.board_new(), onclick: onCreateBoard },
       )}
       <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {#each show_all.board ? sorted_boards : sorted_boards.slice(0, SECTION_TILES) as item (item.id)}
+        {#each
+          show_all.board
+            ? sorted_boards
+            : sorted_boards.slice(0, SECTION_TILES) as item (item.id)
+        }
           {@const board_columns = columns?.get(item.id) ?? []}
           <li>
             <button
@@ -540,8 +551,9 @@
                 </span>
                 <span
                   class="line-clamp-2 text-xs break-normal [overflow-wrap:anywhere] text-muted-foreground"
-                  >{excerpt || m.note_empty()}</span
                 >
+                  {excerpt || m.note_empty()}
+                </span>
               </button>
             </li>
           {/each}

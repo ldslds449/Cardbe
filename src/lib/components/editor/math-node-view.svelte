@@ -57,9 +57,13 @@
           draft = source;
         }}
       >
-        {#if !source.trim()}{m.editor_math_source()}{:else if html}{@html html}{:else}<span
-            class="whitespace-pre-wrap font-mono">{source}</span
-          >{/if}
+        {#if !source.trim()}
+          {m.editor_math_source()}
+        {:else if html}
+          {@html html}
+        {:else}
+          <span class="whitespace-pre-wrap font-mono">{source}</span>
+        {/if}
       </Button>
     {/snippet}
   </Dialog.Trigger>
@@ -78,8 +82,9 @@
       <ScrollArea
         orientation="horizontal"
         class="math-scroll min-w-0 max-w-full overflow-hidden"
-        >{@render trigger()}</ScrollArea
       >
+        {@render trigger()}
+      </ScrollArea>
     {:else}
       {@render trigger()}
     {/if}
@@ -126,11 +131,13 @@
               if (!source.trim()) {
                 remove();
               }
-            }}>{m.common_cancel()}</Button
+            }}
           >
-          <Button type="submit" disabled={!draft.trim()}
-            >{m.common_save()}</Button
-          >
+            {m.common_cancel()}
+          </Button>
+          <Button type="submit" disabled={!draft.trim()}>
+            {m.common_save()}
+          </Button>
         </Dialog.Footer>
       </form>
     </Dialog.Content>

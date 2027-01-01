@@ -766,20 +766,23 @@
     <Select.Trigger
       {id}
       class="w-full"
-      aria-invalid={saveAttempted &&
+      aria-invalid={
+        saveAttempted &&
         (id === "plugin-board"
           ? !boardId
-          : invalid.some((key) => id === "plugin-field-" + key))}
-      ><span class="truncate"
-        >{options.find((option) => option.value === value)?.label ??
-          m.plugin_select()}</span
-      ></Select.Trigger
+          : invalid.some((key) => id === "plugin-field-" + key))
+      }
     >
-    <Select.Content
-      >{#each options as option (option.value)}<Select.Item value={option.value}
-          >{option.label}</Select.Item
-        >{/each}</Select.Content
-    >
+      <span class="truncate">
+        {options.find((option) => option.value === value)?.label ??
+          m.plugin_select()}
+      </span>
+    </Select.Trigger>
+    <Select.Content>
+      {#each options as option (option.value)}
+        <Select.Item value={option.value}>{option.label}</Select.Item>
+      {/each}
+    </Select.Content>
   </Select.Root>
 {/snippet}
 
@@ -804,12 +807,12 @@
     <div class="space-y-6 py-1 ps-1 pe-4">
       <Field.Field orientation="horizontal" class="rounded-md border p-3">
         <Field.Content>
-          <Field.Label for="plugin-safe-mode"
-            >{m.plugin_safe_mode()}</Field.Label
-          >
-          <Field.Description id="plugin-safe-mode-help"
-            >{m.plugin_safe_mode_help()}</Field.Description
-          >
+          <Field.Label for="plugin-safe-mode">
+            {m.plugin_safe_mode()}
+          </Field.Label>
+          <Field.Description id="plugin-safe-mode-help">
+            {m.plugin_safe_mode_help()}
+          </Field.Description>
         </Field.Content>
         <Switch
           id="plugin-safe-mode"
@@ -817,12 +820,15 @@
           disabled={pending || !loaded}
           aria-describedby="plugin-safe-mode-help"
           onCheckedChange={(enabled) =>
-            void action(() => invoke("set_plugin_safe_mode", { enabled }))}
+            void action(() => invoke("set_plugin_safe_mode", { enabled }))
+          }
         />
       </Field.Field>
-      {#if error && !editing}<p role="alert" class="text-sm text-destructive">
+      {#if error && !editing}
+        <p role="alert" class="text-sm text-destructive">
           {pluginErrorMessage(error)}
-        </p>{/if}
+        </p>
+      {/if}
       <section class="space-y-3" aria-label={m.plugin_install()}>
         <h3 class="text-sm font-medium">{m.plugin_install()}</h3>
         <Tabs.Root value="local" class="space-y-4">
@@ -849,24 +855,26 @@
           >
             <div bind:this={dropZone}>
               <Empty.Root
-                class={dragging
-                  ? "gap-4 border border-primary bg-accent py-6 md:p-6"
-                  : "gap-4 border border-input bg-muted/20 py-6 md:p-6"}
+                class={
+                  dragging
+                    ? "gap-4 border border-primary bg-accent py-6 md:p-6"
+                    : "gap-4 border border-input bg-muted/20 py-6 md:p-6"
+                }
               >
                 <Empty.Header>
                   <Empty.Media variant="icon"><FileArchiveIcon /></Empty.Media>
-                  <Empty.Title class="text-sm"
-                    >{m.plugin_drop_file()}</Empty.Title
-                  >
-                  <Empty.Description class="text-xs"
-                    >{m.plugin_local_help()}</Empty.Description
-                  >
+                  <Empty.Title class="text-sm">
+                    {m.plugin_drop_file()}
+                  </Empty.Title>
+                  <Empty.Description class="text-xs">
+                    {m.plugin_local_help()}
+                  </Empty.Description>
                 </Empty.Header>
-                <Button disabled={pending} onclick={install}
-                  >{installation?.status === "installing"
+                <Button disabled={pending} onclick={install}>
+                  {installation?.status === "installing"
                     ? m.plugin_installing()
-                    : m.plugin_choose_file()}</Button
-                >
+                    : m.plugin_choose_file()}
+                </Button>
               </Empty.Root>
             </div>
           </Tabs.Content>
@@ -910,11 +918,11 @@
                 </p>
               </div>
               <div class="flex justify-end">
-                <Button type="submit" disabled={pending || !packageUrl.trim()}
-                  >{installation?.status === "installing"
+                <Button type="submit" disabled={pending || !packageUrl.trim()}>
+                  {installation?.status === "installing"
                     ? m.plugin_installing()
-                    : m.plugin_install_url()}</Button
-                >
+                    : m.plugin_install_url()}
+                </Button>
               </div>
             </form>
           </Tabs.Content>
@@ -944,16 +952,16 @@
                       })
                     : m.plugin_install_failed()}
               </p>
-              {#if installation.source}<p
-                  class="break-all text-xs text-muted-foreground"
-                >
+              {#if installation.source}
+                <p class="break-all text-xs text-muted-foreground">
                   {installation.source}
-                </p>{/if}
-              {#if installation.status === "failed"}<p
-                  class="text-sm text-destructive"
-                >
+                </p>
+              {/if}
+              {#if installation.status === "failed"}
+                <p class="text-sm text-destructive">
                   {pluginErrorMessage(installation.error)}
-                </p>{/if}
+                </p>
+              {/if}
             </div>
           </div>
         {/if}
@@ -965,14 +973,15 @@
           variant="ghost"
           disabled={pending}
           onclick={() => void action(refresh)}
-          ><RefreshCwIcon />{m.plugin_refresh()}</Button
         >
+          <RefreshCwIcon />{m.plugin_refresh()}
+        </Button>
       </div>
-      {#if loaded && !pluginState.packages.length}<p
-          class="text-sm text-muted-foreground"
-        >
+      {#if loaded && !pluginState.packages.length}
+        <p class="text-sm text-muted-foreground">
           {m.plugin_empty()}
-        </p>{/if}
+        </p>
+      {/if}
       {#each pluginState.packages as pkg (pkg.id)}
         <section
           class="space-y-3 rounded-lg border p-4"
@@ -982,9 +991,9 @@
             <div>
               <h3 class="font-semibold">
                 {pluginText(pkg.name)}
-                <span class="text-sm font-normal text-muted-foreground"
-                  >{pkg.version}</span
-                >
+                <span class="text-sm font-normal text-muted-foreground">
+                  {pkg.version}
+                </span>
               </h3>
               <p class="text-sm text-muted-foreground">
                 {pluginText(pkg.description)}
@@ -995,19 +1004,27 @@
                 size="sm"
                 variant="outline"
                 disabled={pending}
-                onclick={() => edit(pkg)}>{m.plugin_add_instance()}</Button
-              ><Button
+                onclick={() => edit(pkg)}
+              >
+                {m.plugin_add_instance()}
+              </Button><Button
                 size="sm"
                 variant="destructive"
                 disabled={pending}
                 onclick={() => {
                   error = null;
                   removal = { kind: "package", id: pkg.id };
-                }}>{m.common_delete()}</Button
+                }}
               >
+                {m.common_delete()}
+              </Button>
             </div>
           </div>
-          {#each pluginState.instances.filter((instance) => instance.plugin_id === pkg.id) as instance (instance.id)}
+          {#each
+            pluginState.instances.filter(
+              (instance) => instance.plugin_id === pkg.id,
+            ) as instance (instance.id)
+          }
             <div class="space-y-2 border-t pt-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <h4 class="font-medium">{instance.name}</h4>
@@ -1022,10 +1039,11 @@
                           instanceId: instance.id,
                           enabled,
                         }),
-                      )}
-                  /><Label for={"plugin-enable-" + instance.id}
-                    >{m.plugin_enabled()}</Label
-                  >
+                      )
+                    }
+                  /><Label for={"plugin-enable-" + instance.id}>
+                    {m.plugin_enabled()}
+                  </Label>
                 </div>
               </div>
               <div
@@ -1046,14 +1064,15 @@
                         <Badge
                           variant="outline"
                           class="max-w-full whitespace-normal break-all"
-                          >{(instance.private_network_domains ?? []).some(
+                        >
+                          {(instance.private_network_domains ?? []).some(
                             (value) =>
                               canonicalPluginDomain(value) ===
                               canonicalPluginDomain(domain),
                           )
                             ? m.plugin_private_network_domain({ domain })
-                            : domain}</Badge
-                        >
+                            : domain}
+                        </Badge>
                       </li>
                     {/each}
                   </ul>
@@ -1070,12 +1089,11 @@
                     : m.plugin_never(),
                 })}
               </p>
-              {#if instance.needs_review}<p
-                  role="status"
-                  class="text-sm text-muted-foreground"
-                >
+              {#if instance.needs_review}
+                <p role="status" class="text-sm text-muted-foreground">
                   {m.plugin_update_instance_review()}
-                </p>{/if}
+                </p>
+              {/if}
               <p class="text-sm text-muted-foreground">
                 {instance.interval_seconds
                   ? m.plugin_schedule_summary({
@@ -1086,36 +1104,42 @@
                     })
                   : m.plugin_manual_only()}
               </p>
-              {#if instance.last_run_status && !instance.running}<p
-                  class="text-sm"
-                >
+              {#if instance.last_run_status && !instance.running}
+                <p class="text-sm">
                   {pluginRunStatus(instance.last_run_status)}
-                </p>{/if}
-              {#if instance.running}<p role="status" class="text-sm">
+                </p>
+              {/if}
+              {#if instance.running}
+                <p role="status" class="text-sm">
                   {m.plugin_running()}
-                </p>{/if}
-              {#if instance.last_error}<p
-                  role="status"
-                  class="text-sm text-destructive"
-                >
+                </p>
+              {/if}
+              {#if instance.last_error}
+                <p role="status" class="text-sm text-destructive">
                   {pluginErrorMessage(instance.last_error)}
-                </p>{/if}
+                </p>
+              {/if}
               <div class="flex flex-wrap gap-2">
-                {#if instance.pending_domain}<Button
+                {#if instance.pending_domain}
+                  <Button
                     size="sm"
                     variant="outline"
                     disabled={pending || pluginState.safe_mode}
                     onclick={() => onReviewDomain?.(instance.id)}
-                    >{m.plugin_review_domain()}</Button
-                  >{/if}
+                  >
+                    {m.plugin_review_domain()}
+                  </Button>
+                {/if}
                 <Button
                   size="sm"
-                  disabled={!instance.running &&
+                  disabled={
+                    !instance.running &&
                     (pending ||
                       !instance.enabled ||
                       instance.needs_review ||
                       !!instance.pending_domain ||
-                      pluginState.safe_mode)}
+                      pluginState.safe_mode)
+                  }
                   onclick={() => {
                     if (instance.running) {
                       void invoke("cancel_plugin_run", {
@@ -1129,24 +1153,25 @@
                       void run(instance);
                     }
                   }}
-                  >{instance.running
-                    ? m.plugin_cancel_run()
-                    : m.plugin_run()}</Button
                 >
+                  {instance.running ? m.plugin_cancel_run() : m.plugin_run()}
+                </Button>
                 <Button
                   size="sm"
                   variant="outline"
                   disabled={pending}
                   onclick={() => edit(pkg, instance)}
-                  >{m.settings_title()}</Button
                 >
+                  {m.settings_title()}
+                </Button>
                 <Button
                   size="sm"
                   variant="outline"
                   disabled={pending}
                   onclick={() => void showHistory(instance.id)}
-                  >{m.plugin_logs()}</Button
                 >
+                  {m.plugin_logs()}
+                </Button>
                 <Button
                   size="sm"
                   variant="destructive"
@@ -1154,8 +1179,10 @@
                   onclick={() => {
                     error = null;
                     removal = { kind: "instance", id: instance.id };
-                  }}>{m.common_delete()}</Button
+                  }}
                 >
+                  {m.common_delete()}
+                </Button>
               </div>
             </div>
           {/each}
@@ -1188,16 +1215,19 @@
   >
     <AlertDialog.Header>
       <AlertDialog.Title>{m.common_delete()}</AlertDialog.Title>
-      <AlertDialog.Description>{m.plugin_remove_help()}</AlertDialog.Description
-      >
+      <AlertDialog.Description>
+        {m.plugin_remove_help()}
+      </AlertDialog.Description>
     </AlertDialog.Header>
-    {#if error}<p role="alert" class="text-sm text-destructive">
+    {#if error}
+      <p role="alert" class="text-sm text-destructive">
         {pluginErrorMessage(error)}
-      </p>{/if}
+      </p>
+    {/if}
     <AlertDialog.Footer>
-      <AlertDialog.Cancel disabled={pending}
-        >{m.common_cancel()}</AlertDialog.Cancel
-      >
+      <AlertDialog.Cancel disabled={pending}>
+        {m.common_cancel()}
+      </AlertDialog.Cancel>
       <Button variant="destructive" disabled={pending} onclick={remove}>
         {#if pending}<Spinner aria-hidden="true" />{/if}{m.common_delete()}
       </Button>
@@ -1217,11 +1247,11 @@
 >
   <Dialog.Content class="flex max-h-[85dvh] flex-col overflow-hidden">
     <Dialog.Header>
-      <Dialog.Title
-        >{m.plugin_update_title({
+      <Dialog.Title>
+        {m.plugin_update_title({
           name: pluginText(updateTarget?.name ?? null),
-        })}</Dialog.Title
-      >
+        })}
+      </Dialog.Title>
       <Dialog.Description>{m.plugin_update_help()}</Dialog.Description>
     </Dialog.Header>
     <ScrollArea class="min-h-0 flex-1">
@@ -1241,18 +1271,24 @@
                 {m.plugin_update_added_domains()}
               </h3>
               <ul class="list-inside list-disc text-sm">
-                {#each addedUpdateDomains as domain (domain)}<li
-                    class="break-all"
-                  >
+                {#each addedUpdateDomains as domain (domain)}
+                  <li class="break-all">
                     {domain}
-                  </li>{/each}
+                  </li>
+                {/each}
               </ul>
             </div>
           {/if}
-          {#if updatePreview.package.allow_custom_domains && !updateTarget?.allow_custom_domains}
+          {#if
+            updatePreview.package.allow_custom_domains &&
+            !updateTarget?.allow_custom_domains
+          }
             <p class="text-sm">{m.plugin_update_custom_domains()}</p>
           {/if}
-          {#if JSON.stringify(updatePreview.package.http_credentials ?? null) !== JSON.stringify(updateTarget?.http_credentials ?? null)}
+          {#if
+            JSON.stringify(updatePreview.package.http_credentials ?? null) !==
+            JSON.stringify(updateTarget?.http_credentials ?? null)
+          }
             <p class="text-sm">{m.plugin_update_credentials()}</p>
           {/if}
           {#if changedUpdateSettings.length}
@@ -1261,11 +1297,11 @@
                 {m.plugin_update_changed_settings()}
               </h3>
               <ul class="list-inside list-disc text-sm">
-                {#each changedUpdateSettings as field (field.key)}<li
-                    class="break-words"
-                  >
+                {#each changedUpdateSettings as field (field.key)}
+                  <li class="break-words">
                     {pluginText(field.label) || field.key}
-                  </li>{/each}
+                  </li>
+                {/each}
               </ul>
             </div>
           {/if}
@@ -1275,21 +1311,27 @@
             </p>
           {/if}
         {/if}
-        {#if pending}<p role="status" class="flex items-center gap-2 text-sm">
+        {#if pending}
+          <p role="status" class="flex items-center gap-2 text-sm">
             <Spinner aria-hidden="true" />{m.plugin_update_working()}
-          </p>{/if}
-        {#if error}<p role="alert" class="text-sm text-destructive">
+          </p>
+        {/if}
+        {#if error}
+          <p role="alert" class="text-sm text-destructive">
             {pluginErrorMessage(error)}
-          </p>{/if}
+          </p>
+        {/if}
       </div>
     </ScrollArea>
     <Dialog.Footer class="shrink-0 border-t pt-4">
       <Button variant="outline" disabled={pending} onclick={closeUpdate}>
         {updateSuccess ? m.common_close() : m.common_cancel()}
       </Button>
-      {#if updatePreview}<Button disabled={pending} onclick={confirmUpdate}
-          >{m.plugin_update()}</Button
-        >{/if}
+      {#if updatePreview}
+        <Button disabled={pending} onclick={confirmUpdate}>
+          {m.plugin_update()}
+        </Button>
+      {/if}
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>
@@ -1300,8 +1342,10 @@
       if (!value) historyId = null;
     }
   }
-  name={pluginState.instances.find((instance) => instance.id === historyId)
-    ?.name ?? m.plugin_logs()}
+  name={
+    pluginState.instances.find((instance) => instance.id === historyId)?.name ??
+    m.plugin_logs()
+  }
   {runs}
   {pending}
   {error}
@@ -1321,11 +1365,9 @@
       class="flex h-[85dvh] max-h-200 flex-col overflow-hidden sm:max-w-lg"
     >
       <Dialog.Header class="shrink-0">
-        <Dialog.Title
-          >{instanceId
-            ? m.settings_title()
-            : m.plugin_add_instance()}</Dialog.Title
-        >
+        <Dialog.Title>
+          {instanceId ? m.settings_title() : m.plugin_add_instance()}
+        </Dialog.Title>
         <Dialog.Description>{pluginText(editing.name)}</Dialog.Description>
       </Dialog.Header>
       <form
@@ -1343,43 +1385,54 @@
           scrollbarYClasses="[&_[data-slot=scroll-area-thumb]]:bg-muted-foreground/50"
         >
           <Field.Group class="py-1 ps-1 pe-4">
-            {#if error}<p
+            {#if error}
+              <p
                 role="alert"
                 data-plugin-error
                 tabindex="-1"
                 class="text-sm text-destructive"
               >
                 {pluginErrorMessage(error)}
-              </p>{/if}
+              </p>
+            {/if}
 
             <Field.Field
               data-disabled={pending}
               data-invalid={saveAttempted && !name.trim()}
             >
-              <Field.Label for="plugin-name">{m.common_name()}</Field.Label
-              ><Input
+              <Field.Label for="plugin-name">
+                {m.common_name()}
+              </Field.Label><Input
                 id="plugin-name"
                 aria-invalid={saveAttempted && !name.trim()}
-                aria-describedby={saveAttempted && !name.trim()
-                  ? "plugin-name-error"
-                  : undefined}
+                aria-describedby={
+                  saveAttempted && !name.trim()
+                    ? "plugin-name-error"
+                    : undefined
+                }
                 bind:value={name}
                 required
                 disabled={pending}
               />
-              {#if saveAttempted && !name.trim()}<Field.Error
-                  id="plugin-name-error">{m.plugin_name_required()}</Field.Error
-                >{/if}
+              {#if saveAttempted && !name.trim()}
+                <Field.Error id="plugin-name-error">
+                  {m.plugin_name_required()}
+                </Field.Error>
+              {/if}
             </Field.Field>
             <Field.Field
               data-disabled={pending}
               data-invalid={saveAttempted && !boardId}
             >
               <div class="flex items-center gap-1">
-                <Field.Label for="plugin-board"
-                  >{m.plugin_target_board()}</Field.Label
-                >
-                {#each editing.settings.filter((field) => field.type === "board") as field (field.key)}
+                <Field.Label for="plugin-board">
+                  {m.plugin_target_board()}
+                </Field.Label>
+                {#each
+                  editing.settings.filter(
+                    (field) => field.type === "board",
+                  ) as field (field.key)
+                }
                   {@render fieldHelp(field)}
                 {/each}
               </div>
@@ -1407,40 +1460,43 @@
                     newBoardName = "";
                     newBoardError = null;
                     newBoardOpen = true;
-                  }}><PlusIcon />{m.board_new()}</Button
+                  }}
                 >
+                  <PlusIcon />{m.board_new()}
+                </Button>
               </div>
             </Field.Field>
-            {#if saveAttempted && !boardId}<Field.Error
-                >{m.plugin_choose_board_first()}</Field.Error
-              >{/if}
+            {#if saveAttempted && !boardId}
+              <Field.Error>{m.plugin_choose_board_first()}</Field.Error>
+            {/if}
             {#each editing.settings as field (field.key)}
               {#if field.type !== "board"}
                 <Field.Field
                   data-disabled={pending}
                   data-invalid={invalid.includes(field.key)}
-                  orientation={field.type === "boolean"
-                    ? "horizontal"
-                    : "vertical"}
+                  orientation={
+                    field.type === "boolean" ? "horizontal" : "vertical"
+                  }
                   class={field.type === "boolean" ? "flex-wrap" : undefined}
                 >
                   <div
                     class="flex items-center gap-1"
                     class:flex-1={field.type === "boolean"}
                   >
-                    <Field.Label for={"plugin-field-" + field.key}
-                      >{pluginText(field.label)}{field.required
-                        ? " *"
-                        : ""}</Field.Label
-                    >
+                    <Field.Label for={"plugin-field-" + field.key}>
+                      {pluginText(field.label)}{field.required ? " *" : ""}
+                    </Field.Label>
                     {@render fieldHelp(field)}
                   </div>
-                  {#if field.type === "boolean"}<Switch
+                  {#if field.type === "boolean"}
+                    <Switch
                       id={"plugin-field-" + field.key}
                       aria-invalid={invalid.includes(field.key)}
-                      aria-describedby={invalid.includes(field.key)
-                        ? "plugin-invalid-" + field.key
-                        : undefined}
+                      aria-describedby={
+                        invalid.includes(field.key)
+                          ? "plugin-invalid-" + field.key
+                          : undefined
+                      }
                       checked={config[field.key] === true}
                       onCheckedChange={(value) => (config[field.key] = value)}
                       disabled={pending}
@@ -1451,11 +1507,13 @@
                         {#if !columns.length}
                           <Input
                             id={"plugin-field-" + field.key}
-                            value={columnsLoading
-                              ? m.ui_loading()
-                              : boardId
-                                ? m.ui_no_columns_yet()
-                                : m.plugin_choose_board_first()}
+                            value={
+                              columnsLoading
+                                ? m.ui_loading()
+                                : boardId
+                                  ? m.ui_no_columns_yet()
+                                  : m.plugin_choose_board_first()
+                            }
                             disabled
                           />
                         {:else}
@@ -1473,16 +1531,19 @@
                       </div>
                       <Button
                         variant="outline"
-                        disabled={pending ||
+                        disabled={
+                          pending ||
                           !boardId ||
-                          (columnsLoading && !columns.length)}
+                          (columnsLoading && !columns.length)
+                        }
                         onclick={() => {
                           newColumnName = "";
                           newColumnError = null;
                           newColumnField = field.key;
                         }}
-                        ><PlusIcon aria-hidden="true" />{m.column_new()}</Button
                       >
+                        <PlusIcon aria-hidden="true" />{m.column_new()}
+                      </Button>
                     </div>
                   {:else if field.type === "select"}
                     {@render picker(
@@ -1498,16 +1559,19 @@
                     <Input
                       id={"plugin-field-" + field.key}
                       aria-invalid={invalid.includes(field.key)}
-                      aria-describedby={"plugin-help-" +
+                      aria-describedby={
+                        "plugin-help-" +
                         field.key +
                         (invalid.includes(field.key)
                           ? " plugin-invalid-" + field.key
-                          : "")}
+                          : "")
+                      }
                       type="password"
                       autocomplete="new-password"
                       value={secrets[field.key] ?? ""}
                       oninput={(event) =>
-                        (secrets[field.key] = event.currentTarget.value)}
+                        (secrets[field.key] = event.currentTarget.value)
+                      }
                       disabled={pending}
                     />
                     <Field.Description id={"plugin-help-" + field.key}>
@@ -1519,29 +1583,37 @@
                     <Input
                       id={"plugin-field-" + field.key}
                       aria-invalid={invalid.includes(field.key)}
-                      aria-describedby={invalid.includes(field.key)
-                        ? "plugin-invalid-" + field.key
-                        : undefined}
+                      aria-describedby={
+                        invalid.includes(field.key)
+                          ? "plugin-invalid-" + field.key
+                          : undefined
+                      }
                       type="number"
                       min={field.min ?? undefined}
                       max={field.max ?? undefined}
                       step="any"
-                      value={typeof config[field.key] === "number"
-                        ? (config[field.key] as number)
-                        : undefined}
+                      value={
+                        typeof config[field.key] === "number"
+                          ? (config[field.key] as number)
+                          : undefined
+                      }
                       oninput={(event) =>
                         (config[field.key] =
                           event.currentTarget.value === ""
                             ? undefined
-                            : event.currentTarget.valueAsNumber)}
+                            : event.currentTarget.valueAsNumber)
+                      }
                       disabled={pending}
                     />
-                  {:else}<Input
+                  {:else}
+                    <Input
                       id={"plugin-field-" + field.key}
                       aria-invalid={invalid.includes(field.key)}
-                      aria-describedby={invalid.includes(field.key)
-                        ? "plugin-invalid-" + field.key
-                        : undefined}
+                      aria-describedby={
+                        invalid.includes(field.key)
+                          ? "plugin-invalid-" + field.key
+                          : undefined
+                      }
                       autocomplete="off"
                       value={String(config[field.key] ?? "")}
                       oninput={(event) => {
@@ -1549,13 +1621,16 @@
                       }}
                       required={field.required}
                       disabled={pending}
-                    />{/if}
-                  {#if invalid.includes(field.key)}<Field.Error
+                    />
+                  {/if}
+                  {#if invalid.includes(field.key)}
+                    <Field.Error
                       id={"plugin-invalid-" + field.key}
                       class="w-full"
                     >
                       {m.plugin_field_invalid()}
-                    </Field.Error>{/if}
+                    </Field.Error>
+                  {/if}
                 </Field.Field>
               {/if}
             {/each}
@@ -1563,9 +1638,9 @@
               data-disabled={pending}
               data-invalid={saveAttempted && invalidInterval}
             >
-              <Field.Label for="plugin-interval"
-                >{m.plugin_interval()}</Field.Label
-              ><Input
+              <Field.Label for="plugin-interval">
+                {m.plugin_interval()}
+              </Field.Label><Input
                 id="plugin-interval"
                 aria-invalid={saveAttempted && invalidInterval}
                 type="number"
@@ -1573,15 +1648,18 @@
                 min="0"
                 step="1"
                 bind:value={interval}
-                aria-describedby={saveAttempted && invalidInterval
-                  ? "plugin-interval-help plugin-interval-error"
-                  : "plugin-interval-help"}
+                aria-describedby={
+                  saveAttempted && invalidInterval
+                    ? "plugin-interval-help plugin-interval-error"
+                    : "plugin-interval-help"
+                }
                 disabled={pending}
               />
-              {#if saveAttempted && invalidInterval}<Field.Error
-                  id="plugin-interval-error"
-                  >{m.plugin_field_invalid()}</Field.Error
-                >{/if}
+              {#if saveAttempted && invalidInterval}
+                <Field.Error id="plugin-interval-error">
+                  {m.plugin_field_invalid()}
+                </Field.Error>
+              {/if}
               <Field.Description id="plugin-interval-help">
                 {m.plugin_interval_help({ seconds: formatNumber(60) })}
               </Field.Description>
@@ -1597,35 +1675,44 @@
               </Collapsible.Trigger>
               <Collapsible.Content class="border-t px-3 py-3">
                 <Field.Group class="gap-4">
-                  <Field.Description>{m.plugin_limits_help()}</Field.Description
-                  >
+                  <Field.Description>
+                    {m.plugin_limits_help()}
+                  </Field.Description>
                   <Field.Field
                     data-disabled={pending}
-                    data-invalid={saveAttempted &&
-                      invalidLimits.includes("timeout_seconds")}
+                    data-invalid={
+                      saveAttempted && invalidLimits.includes("timeout_seconds")
+                    }
                   >
-                    <Field.Label for="plugin-limit-timeout-seconds"
-                      >{m.plugin_limit_timeout()}</Field.Label
-                    ><Input
+                    <Field.Label for="plugin-limit-timeout-seconds">
+                      {m.plugin_limit_timeout()}
+                    </Field.Label><Input
                       id="plugin-limit-timeout-seconds"
-                      aria-invalid={saveAttempted &&
-                        invalidLimits.includes("timeout_seconds")}
+                      aria-invalid={
+                        saveAttempted &&
+                        invalidLimits.includes("timeout_seconds")
+                      }
                       type="number"
                       class="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       min={pluginLimitRanges.timeout_seconds[0]}
                       max={pluginLimitRanges.timeout_seconds[1]}
                       step="1"
                       bind:value={limits.timeout_seconds}
-                      aria-describedby={saveAttempted &&
-                      invalidLimits.includes("timeout_seconds")
-                        ? "plugin-limit-timeout-seconds-help plugin-limit-timeout-seconds-error"
-                        : "plugin-limit-timeout-seconds-help"}
+                      aria-describedby={
+                        saveAttempted &&
+                        invalidLimits.includes("timeout_seconds")
+                          ? "plugin-limit-timeout-seconds-help plugin-limit-timeout-seconds-error"
+                          : "plugin-limit-timeout-seconds-help"
+                      }
                       disabled={pending}
                     />
-                    {#if saveAttempted && invalidLimits.includes("timeout_seconds")}<Field.Error
-                        id="plugin-limit-timeout-seconds-error"
-                        >{m.plugin_field_invalid()}</Field.Error
-                      >{/if}
+                    {#if
+                      saveAttempted && invalidLimits.includes("timeout_seconds")
+                    }
+                      <Field.Error id="plugin-limit-timeout-seconds-error">
+                        {m.plugin_field_invalid()}
+                      </Field.Error>
+                    {/if}
                     <Field.Description id="plugin-limit-timeout-seconds-help">
                       {m.plugin_limit_timeout_help({
                         min: formatNumber(pluginLimitRanges.timeout_seconds[0]),
@@ -1638,31 +1725,37 @@
                   </Field.Field>
                   <Field.Field
                     data-disabled={pending}
-                    data-invalid={saveAttempted &&
-                      invalidLimits.includes("http_requests")}
+                    data-invalid={
+                      saveAttempted && invalidLimits.includes("http_requests")
+                    }
                   >
-                    <Field.Label for="plugin-limit-http-requests"
-                      >{m.plugin_limit_http_requests()}</Field.Label
-                    ><Input
+                    <Field.Label for="plugin-limit-http-requests">
+                      {m.plugin_limit_http_requests()}
+                    </Field.Label><Input
                       id="plugin-limit-http-requests"
-                      aria-invalid={saveAttempted &&
-                        invalidLimits.includes("http_requests")}
+                      aria-invalid={
+                        saveAttempted && invalidLimits.includes("http_requests")
+                      }
                       type="number"
                       class="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       min={pluginLimitRanges.http_requests[0]}
                       max={pluginLimitRanges.http_requests[1]}
                       step="1"
                       bind:value={limits.http_requests}
-                      aria-describedby={saveAttempted &&
-                      invalidLimits.includes("http_requests")
-                        ? "plugin-limit-http-requests-help plugin-limit-http-requests-error"
-                        : "plugin-limit-http-requests-help"}
+                      aria-describedby={
+                        saveAttempted && invalidLimits.includes("http_requests")
+                          ? "plugin-limit-http-requests-help plugin-limit-http-requests-error"
+                          : "plugin-limit-http-requests-help"
+                      }
                       disabled={pending}
                     />
-                    {#if saveAttempted && invalidLimits.includes("http_requests")}<Field.Error
-                        id="plugin-limit-http-requests-error"
-                        >{m.plugin_field_invalid()}</Field.Error
-                      >{/if}
+                    {#if
+                      saveAttempted && invalidLimits.includes("http_requests")
+                    }
+                      <Field.Error id="plugin-limit-http-requests-error">
+                        {m.plugin_field_invalid()}
+                      </Field.Error>
+                    {/if}
                     <Field.Description id="plugin-limit-http-requests-help">
                       {m.plugin_limit_http_requests_help({
                         min: formatNumber(pluginLimitRanges.http_requests[0]),
@@ -1675,31 +1768,37 @@
                   </Field.Field>
                   <Field.Field
                     data-disabled={pending}
-                    data-invalid={saveAttempted &&
-                      invalidLimits.includes("board_queries")}
+                    data-invalid={
+                      saveAttempted && invalidLimits.includes("board_queries")
+                    }
                   >
-                    <Field.Label for="plugin-limit-board-queries"
-                      >{m.plugin_limit_board_queries()}</Field.Label
-                    ><Input
+                    <Field.Label for="plugin-limit-board-queries">
+                      {m.plugin_limit_board_queries()}
+                    </Field.Label><Input
                       id="plugin-limit-board-queries"
-                      aria-invalid={saveAttempted &&
-                        invalidLimits.includes("board_queries")}
+                      aria-invalid={
+                        saveAttempted && invalidLimits.includes("board_queries")
+                      }
                       type="number"
                       class="[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                       min={pluginLimitRanges.board_queries[0]}
                       max={pluginLimitRanges.board_queries[1]}
                       step="1"
                       bind:value={limits.board_queries}
-                      aria-describedby={saveAttempted &&
-                      invalidLimits.includes("board_queries")
-                        ? "plugin-limit-board-queries-help plugin-limit-board-queries-error"
-                        : "plugin-limit-board-queries-help"}
+                      aria-describedby={
+                        saveAttempted && invalidLimits.includes("board_queries")
+                          ? "plugin-limit-board-queries-help plugin-limit-board-queries-error"
+                          : "plugin-limit-board-queries-help"
+                      }
                       disabled={pending}
                     />
-                    {#if saveAttempted && invalidLimits.includes("board_queries")}<Field.Error
-                        id="plugin-limit-board-queries-error"
-                        >{m.plugin_field_invalid()}</Field.Error
-                      >{/if}
+                    {#if
+                      saveAttempted && invalidLimits.includes("board_queries")
+                    }
+                      <Field.Error id="plugin-limit-board-queries-error">
+                        {m.plugin_field_invalid()}
+                      </Field.Error>
+                    {/if}
                     <Field.Description id="plugin-limit-board-queries-help">
                       {m.plugin_limit_board_queries_help({
                         min: formatNumber(pluginLimitRanges.board_queries[0]),
@@ -1712,12 +1811,13 @@
                   </Field.Field>
                   <Field.Field
                     data-disabled={pending}
-                    data-invalid={saveAttempted &&
-                      invalidLimits.includes("memory_mib")}
+                    data-invalid={
+                      saveAttempted && invalidLimits.includes("memory_mib")
+                    }
                   >
-                    <Field.Label for="plugin-limit-memory"
-                      >{m.plugin_limit_memory()}</Field.Label
-                    >
+                    <Field.Label for="plugin-limit-memory">
+                      {m.plugin_limit_memory()}
+                    </Field.Label>
                     <Select.Root
                       type="single"
                       value={String(limits.memory_mib)}
@@ -1729,21 +1829,24 @@
                       <Select.Trigger
                         id="plugin-limit-memory"
                         class="w-full"
-                        aria-invalid={saveAttempted &&
-                          invalidLimits.includes("memory_mib")}
+                        aria-invalid={
+                          saveAttempted && invalidLimits.includes("memory_mib")
+                        }
                         aria-describedby="plugin-limit-memory-help"
-                        >{m.plugin_limit_memory_option({
+                      >
+                        {m.plugin_limit_memory_option({
                           size: formatNumber(limits.memory_mib ?? 0),
-                        })}</Select.Trigger
-                      >
-                      <Select.Content
-                        >{#each pluginMemoryOptions as size (size)}<Select.Item
-                            value={String(size)}
-                            >{m.plugin_limit_memory_option({
+                        })}
+                      </Select.Trigger>
+                      <Select.Content>
+                        {#each pluginMemoryOptions as size (size)}
+                          <Select.Item value={String(size)}>
+                            {m.plugin_limit_memory_option({
                               size: formatNumber(size),
-                            })}</Select.Item
-                          >{/each}</Select.Content
-                      >
+                            })}
+                          </Select.Item>
+                        {/each}
+                      </Select.Content>
                     </Select.Root>
                     <Field.Description id="plugin-limit-memory-help">
                       {m.plugin_limit_memory_help({
@@ -1759,8 +1862,10 @@
                       disabled={pending}
                       onclick={() => {
                         limits = { ...defaultPluginLimits };
-                      }}>{m.plugin_limits_reset()}</Button
+                      }}
                     >
+                      {m.plugin_limits_reset()}
+                    </Button>
                   </div>
                 </Field.Group>
               </Collapsible.Content>
@@ -1775,13 +1880,13 @@
               <h3 id="plugin-permissions-title" class="text-sm font-medium">
                 {m.plugin_permissions()}
               </h3>
-              <Field.Description id="plugin-permissions-help"
-                >{m.plugin_permissions_help()}</Field.Description
-              >
+              <Field.Description id="plugin-permissions-help">
+                {m.plugin_permissions_help()}
+              </Field.Description>
               {#if editing.http_credentials != null && credentialScopes.length}
-                <Field.Description
-                  >{m.plugin_credentials_help()}</Field.Description
-                >
+                <Field.Description>
+                  {m.plugin_credentials_help()}
+                </Field.Description>
                 {#each credentialScopes as scope}
                   <p class="text-sm break-all">
                     {scope.secret
@@ -1821,24 +1926,29 @@
                     <Checkbox
                       id={"plugin-domain-" + domain}
                       checked={domains.includes(domain)}
-                      disabled={pending ||
-                        (!domains.includes(domain) && domains.length >= 16)}
-                      aria-describedby={!domains.length
-                        ? "plugin-permissions-help plugin-api-permissions-hint"
-                        : "plugin-permissions-help"}
+                      disabled={
+                        pending ||
+                        (!domains.includes(domain) && domains.length >= 16)
+                      }
+                      aria-describedby={
+                        !domains.length
+                          ? "plugin-permissions-help plugin-api-permissions-hint"
+                          : "plugin-permissions-help"
+                      }
                       onCheckedChange={(checked) => {
                         domains = checked
                           ? [...domains, domain]
                           : domains.filter((value) => value !== domain);
                       }}
                     />
-                    <Field.Content
-                      ><Field.Label
+                    <Field.Content>
+                      <Field.Label
                         for={"plugin-domain-" + domain}
                         class="break-all font-normal"
-                        >{m.plugin_allow_api_domain({ domain })}</Field.Label
-                      ></Field.Content
-                    >
+                      >
+                        {m.plugin_allow_api_domain({ domain })}
+                      </Field.Label>
+                    </Field.Content>
                   </Field.Field>
                   {#if domains.includes(domain)}
                     <Field.Field
@@ -1859,15 +1969,16 @@
                               );
                         }}
                       />
-                      <Field.Content
-                        ><Field.Label
+                      <Field.Content>
+                        <Field.Label
                           for={"plugin-private-network-" + domain}
                           class="break-all font-normal"
-                          >{m.plugin_allow_private_network({
+                        >
+                          {m.plugin_allow_private_network({
                             domain,
-                          })}</Field.Label
-                        ></Field.Content
-                      >
+                          })}
+                        </Field.Label>
+                      </Field.Content>
                     </Field.Field>
                   {/if}
                 {/each}
@@ -1881,28 +1992,36 @@
                     aria-invalid={saveAttempted && !consent}
                     bind:checked={consent}
                     disabled={pending}
-                    aria-describedby={saveAttempted && !consent
-                      ? "plugin-permissions-help plugin-consent-error"
-                      : "plugin-permissions-help"}
+                    aria-describedby={
+                      saveAttempted && !consent
+                        ? "plugin-permissions-help plugin-consent-error"
+                        : "plugin-permissions-help"
+                    }
                   />
-                  <Field.Content
-                    ><Field.Label for="plugin-consent" class="font-normal"
-                      >{m.plugin_changeset_grant()}</Field.Label
-                    >{#if saveAttempted && !consent}<Field.Error
-                        id="plugin-consent-error"
-                        >{m.plugin_consent_required()}</Field.Error
-                      >{/if}</Field.Content
-                  >
+                  <Field.Content>
+                    <Field.Label for="plugin-consent" class="font-normal">
+                      {m.plugin_changeset_grant()}
+                    </Field.Label>{#if saveAttempted && !consent}
+                      <Field.Error id="plugin-consent-error">
+                        {m.plugin_consent_required()}
+                      </Field.Error>
+                    {/if}
+                  </Field.Content>
                 </Field.Field>
               </Field.Group>
             </Field.Group>
           </Field.Group>
         </ScrollArea>
         <Dialog.Footer class="shrink-0 border-t pt-4">
-          <Button type="submit" disabled={pending}>{m.common_save()}</Button
-          ><Button variant="outline" disabled={pending} onclick={closeEditor}
-            >{m.common_cancel()}</Button
+          <Button type="submit" disabled={pending}>
+            {m.common_save()}
+          </Button><Button
+            variant="outline"
+            disabled={pending}
+            onclick={closeEditor}
           >
+            {m.common_cancel()}
+          </Button>
         </Dialog.Footer>
       </form>
     </Dialog.Content>
@@ -1910,8 +2029,9 @@
       <Dialog.Content class="z-60 sm:max-w-sm">
         <Dialog.Header>
           <Dialog.Title>{m.board_create()}</Dialog.Title>
-          <Dialog.Description>{m.board_create_description()}</Dialog.Description
-          >
+          <Dialog.Description>
+            {m.board_create_description()}
+          </Dialog.Description>
         </Dialog.Header>
         <form
           novalidate
@@ -1922,9 +2042,9 @@
           }}
         >
           <Field.Field data-disabled={creatingBoard}>
-            <Field.Label for="plugin-new-board-name"
-              >{m.board_name()}</Field.Label
-            >
+            <Field.Label for="plugin-new-board-name">
+              {m.board_name()}
+            </Field.Label>
             <Input
               id="plugin-new-board-name"
               bind:value={newBoardName}
@@ -1932,23 +2052,26 @@
               required
               disabled={creatingBoard}
             />
-            {#if newBoardError}<Field.Error
-                >{pluginErrorMessage(newBoardError)}</Field.Error
-              >{/if}
+            {#if newBoardError}
+              <Field.Error>{pluginErrorMessage(newBoardError)}</Field.Error>
+            {/if}
           </Field.Field>
           <Dialog.Footer>
             <Button
               variant="outline"
               disabled={creatingBoard}
-              onclick={() => (newBoardOpen = false)}>{m.common_cancel()}</Button
+              onclick={() => (newBoardOpen = false)}
             >
+              {m.common_cancel()}
+            </Button>
             <Button
               type="submit"
               disabled={creatingBoard || !newBoardName.trim()}
-              >{#if creatingBoard}<Spinner
-                  aria-hidden="true"
-                />{/if}{m.common_create()}</Button
             >
+              {#if creatingBoard}
+                <Spinner aria-hidden="true" />
+              {/if}{m.common_create()}
+            </Button>
           </Dialog.Footer>
         </form>
       </Dialog.Content>
@@ -1965,9 +2088,9 @@
       busy={creatingColumn}
     >
       <Dialog.Content class="z-60 sm:max-w-sm">
-        <Dialog.Header
-          ><Dialog.Title>{m.column_create()}</Dialog.Title></Dialog.Header
-        >
+        <Dialog.Header>
+          <Dialog.Title>{m.column_create()}</Dialog.Title>
+        </Dialog.Header>
         <form
           novalidate
           class="space-y-4"
@@ -1977,9 +2100,9 @@
           }}
         >
           <Field.Field data-disabled={creatingColumn}>
-            <Field.Label for="plugin-new-column-name"
-              >{m.common_name()}</Field.Label
-            >
+            <Field.Label for="plugin-new-column-name">
+              {m.common_name()}
+            </Field.Label>
             <Input
               id="plugin-new-column-name"
               bind:value={newColumnName}
@@ -1987,24 +2110,26 @@
               required
               disabled={creatingColumn}
             />
-            {#if newColumnError}<Field.Error
-                >{pluginErrorMessage(newColumnError)}</Field.Error
-              >{/if}
+            {#if newColumnError}
+              <Field.Error>{pluginErrorMessage(newColumnError)}</Field.Error>
+            {/if}
           </Field.Field>
           <Dialog.Footer>
             <Button
               variant="outline"
               disabled={creatingColumn}
               onclick={() => (newColumnField = null)}
-              >{m.common_cancel()}</Button
             >
+              {m.common_cancel()}
+            </Button>
             <Button
               type="submit"
               disabled={creatingColumn || !newColumnName.trim()}
-              >{#if creatingColumn}<Spinner
-                  aria-hidden="true"
-                />{/if}{m.common_create()}</Button
             >
+              {#if creatingColumn}
+                <Spinner aria-hidden="true" />
+              {/if}{m.common_create()}
+            </Button>
           </Dialog.Footer>
         </form>
       </Dialog.Content>

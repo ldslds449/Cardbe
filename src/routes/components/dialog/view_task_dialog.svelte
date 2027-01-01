@@ -38,9 +38,11 @@
   bind:open
   bind:content_ref
   {expanded}
-  label={expanded
-    ? m.layout_resize_task_description()
-    : m.layout_resize_task_details()}
+  label={
+    expanded
+      ? m.layout_resize_task_description()
+      : m.layout_resize_task_details()
+  }
   onOpenFocus={() => void tick().then(() => view?.focus_initial())}
   onEscapeKeydown={(event) => {
     if (expanded) {

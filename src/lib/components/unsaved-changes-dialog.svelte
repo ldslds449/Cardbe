@@ -77,17 +77,17 @@
   <AlertDialog.Content>
     <AlertDialog.Header>
       <AlertDialog.Title>{m.unsaved_changes_title()}</AlertDialog.Title>
-      <AlertDialog.Description
-        >{m.unsaved_changes_description()}</AlertDialog.Description
-      >
+      <AlertDialog.Description>
+        {m.unsaved_changes_description()}
+      </AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>
-      <AlertDialog.Cancel onclick={() => finish(false)}
-        >{m.unsaved_changes_keep_editing()}</AlertDialog.Cancel
-      >
-      <AlertDialog.Action variant="destructive" onclick={() => finish(true)}
-        >{m.unsaved_changes_discard()}</AlertDialog.Action
-      >
+      <AlertDialog.Cancel onclick={() => finish(false)}>
+        {m.unsaved_changes_keep_editing()}
+      </AlertDialog.Cancel>
+      <AlertDialog.Action variant="destructive" onclick={() => finish(true)}>
+        {m.unsaved_changes_discard()}
+      </AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>
 </AlertDialog.Root>

@@ -64,9 +64,9 @@
     {/if}
 
     <AlertDialog.Footer>
-      <AlertDialog.Cancel disabled={importing}
-        >{m.common_cancel()}</AlertDialog.Cancel
-      >
+      <AlertDialog.Cancel disabled={importing}>
+        {m.common_cancel()}
+      </AlertDialog.Cancel>
       <Button disabled={importing} onclick={() => void onConfirm()}>
         {show_importing ? m.ui_importing() : m.ui_import_as_new_board()}
       </Button>

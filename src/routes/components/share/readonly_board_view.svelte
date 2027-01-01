@@ -44,9 +44,9 @@
           <Card.Title
             class="flex min-w-0 items-center justify-between gap-3 text-base"
           >
-            <span class="min-w-0 flex-1 truncate" title={column.name}
-              >{column.name}</span
-            >
+            <span class="min-w-0 flex-1 truncate" title={column.name}>
+              {column.name}
+            </span>
             <Badge
               variant="secondary"
               class="shrink-0 font-normal tabular-nums"

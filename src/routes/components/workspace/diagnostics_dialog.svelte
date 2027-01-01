@@ -221,9 +221,9 @@
                 <CopyIcon class="size-4 shrink-0" />
                 <span>
                   <span class="block">{m.ui_copy_debug_information()}</span>
-                  <span class="block text-xs font-normal text-muted-foreground"
-                    >{m.ui_three_line_issue_summary()}</span
-                  >
+                  <span class="block text-xs font-normal text-muted-foreground">
+                    {m.ui_three_line_issue_summary()}
+                  </span>
                 </span>
               </Button>
               <Button
@@ -235,8 +235,9 @@
                   <span class="block">{m.ui_export_debug_information()}</span>
                   <span
                     class="block text-xs font-normal text-primary-foreground/70"
-                    >{m.ui_redacted_logs_and_metadata()}</span
                   >
+                    {m.ui_redacted_logs_and_metadata()}
+                  </span>
                 </span>
               </Button>
             </div>

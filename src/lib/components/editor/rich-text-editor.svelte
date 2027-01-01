@@ -163,9 +163,11 @@
       )}
       role="region"
       data-editor-body
-      aria-label={props["aria-label"]
-        ? m.editor_named_preview({ name: props["aria-label"] })
-        : m.editor_preview()}
+      aria-label={
+        props["aria-label"]
+          ? m.editor_named_preview({ name: props["aria-label"] })
+          : m.editor_preview()
+      }
     >
       {#if value.trim()}
         <Markdown md={value} />

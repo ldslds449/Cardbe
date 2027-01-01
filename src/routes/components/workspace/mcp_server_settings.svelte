@@ -320,13 +320,17 @@
     {m.mcp_title()}
     {#if server?.enabled}
       <Badge
-        variant={server.status === "running"
-          ? "default"
-          : server.status === "failed"
-            ? "destructive"
-            : "secondary"}
-        aria-live="polite">{status_label(server.status)}</Badge
+        variant={
+          server.status === "running"
+            ? "default"
+            : server.status === "failed"
+              ? "destructive"
+              : "secondary"
+        }
+        aria-live="polite"
       >
+        {status_label(server.status)}
+      </Badge>
     {/if}
   </legend>
   <Switch
@@ -362,9 +366,9 @@
       </Collapsible.Trigger>
       <Collapsible.Content class="grid gap-3 ps-5 pt-3">
         <div class="grid gap-1.5">
-          <label for="mcp-port" class="text-xs font-medium"
-            >{m.mcp_port()}</label
-          >
+          <label for="mcp-port" class="text-xs font-medium">
+            {m.mcp_port()}
+          </label>
           <form
             class="flex gap-2"
             onsubmit={(event) => {
@@ -388,8 +392,9 @@
               size="sm"
               class="h-8"
               disabled={!port_changed || !valid_port(port)}
-              >{m.mcp_port_apply()}</Button
             >
+              {m.mcp_port_apply()}
+            </Button>
           </form>
           <p id="mcp-port-hint" class="text-xs text-muted-foreground">
             {m.mcp_port_hint()}
@@ -400,11 +405,12 @@
             id="mcp-auto-start"
             checked={server.auto_start}
             onCheckedChange={(checked) =>
-              save_server({ auto_start: checked === true })}
+              save_server({ auto_start: checked === true })
+            }
           />
-          <label for="mcp-auto-start" class="text-sm"
-            >{m.mcp_auto_start()}</label
-          >
+          <label for="mcp-auto-start" class="text-sm">
+            {m.mcp_auto_start()}
+          </label>
         </div>
       </Collapsible.Content>
     </Collapsible.Root>
@@ -414,9 +420,9 @@
     <div class="space-y-2">
       <div class="flex items-center justify-between gap-2">
         <h3 class="text-sm font-medium">{m.mcp_clients_title()}</h3>
-        <Button variant="outline" size="sm" onclick={() => edit(null)}
-          ><PlusIcon />{m.mcp_client_add()}</Button
-        >
+        <Button variant="outline" size="sm" onclick={() => edit(null)}>
+          <PlusIcon />{m.mcp_client_add()}
+        </Button>
       </div>
       {#if server.clients.length === 0}
         <p
@@ -451,8 +457,9 @@
       size="sm"
       class="shrink-0"
       onclick={() => connect(client)}
-      ><PlugIcon />{m.mcp_client_connect()}</Button
     >
+      <PlugIcon />{m.mcp_client_connect()}
+    </Button>
     <DropdownMenu.Root>
       <DropdownMenu.Trigger>
         {#snippet child({ props })}
@@ -516,14 +523,12 @@
   <Dialog.Content class="sm:max-w-md">
     {#if editor}
       <Dialog.Header>
-        <Dialog.Title
-          >{editor.id === null
-            ? m.mcp_client_add()
-            : m.mcp_client_edit()}</Dialog.Title
-        >
-        <Dialog.Description
-          >{m.mcp_client_edit_description()}</Dialog.Description
-        >
+        <Dialog.Title>
+          {editor.id === null ? m.mcp_client_add() : m.mcp_client_edit()}
+        </Dialog.Title>
+        <Dialog.Description>
+          {m.mcp_client_edit_description()}
+        </Dialog.Description>
       </Dialog.Header>
       <form
         class="grid min-w-0 gap-4"
@@ -533,9 +538,9 @@
         }}
       >
         <div class="grid gap-1.5">
-          <label for="mcp-client-name" class="text-xs font-medium"
-            >{m.common_name()}</label
-          >
+          <label for="mcp-client-name" class="text-xs font-medium">
+            {m.common_name()}
+          </label>
           <Input
             id="mcp-client-name"
             class="h-8"
@@ -545,9 +550,9 @@
           />
         </div>
         <fieldset class="grid min-w-0 gap-1.5">
-          <legend class="mb-1.5 text-xs font-medium"
-            >{m.mcp_client_boards()}</legend
-          >
+          <legend class="mb-1.5 text-xs font-medium">
+            {m.mcp_client_boards()}
+          </legend>
           <div class="flex items-center gap-2">
             <Checkbox
               id="mcp-client-all-boards"
@@ -558,9 +563,9 @@
                 }
               }}
             />
-            <label for="mcp-client-all-boards" class="text-sm"
-              >{m.mcp_client_all_boards()}</label
-            >
+            <label for="mcp-client-all-boards" class="text-sm">
+              {m.mcp_client_all_boards()}
+            </label>
           </div>
           {#if !editor.all_boards}
             <ScrollArea
@@ -574,13 +579,16 @@
                       id="mcp-client-board-{item.id}"
                       checked={editor.boards.includes(item.id)}
                       onCheckedChange={(checked) =>
-                        toggle_board(item.id, checked === true)}
+                        toggle_board(item.id, checked === true)
+                      }
                     />
                     <label
                       for="mcp-client-board-{item.id}"
                       class="min-w-0 truncate text-sm"
-                      title={item.name}>{item.name}</label
+                      title={item.name}
                     >
+                      {item.name}
+                    </label>
                   </div>
                 {/each}
               </div>
@@ -598,27 +606,29 @@
               }
             }}
           />
-          <label for="mcp-client-write" class="text-sm"
-            >{m.mcp_client_write()}</label
-          >
+          <label for="mcp-client-write" class="text-sm">
+            {m.mcp_client_write()}
+          </label>
         </div>
         <Dialog.Footer>
           <Button
             type="button"
             variant="outline"
             disabled={saving}
-            onclick={() => (editor = null)}>{m.common_cancel()}</Button
+            onclick={() => (editor = null)}
           >
-          <Button type="submit" disabled={saving || !can_save(editor)}
-            >{editor.id === null ? m.common_add() : m.common_save()}</Button
-          >
+            {m.common_cancel()}
+          </Button>
+          <Button type="submit" disabled={saving || !can_save(editor)}>
+            {editor.id === null ? m.common_add() : m.common_save()}
+          </Button>
         </Dialog.Footer>
       </form>
     {:else if revealed}
       <Dialog.Header>
-        <Dialog.Title
-          >{m.mcp_connect_title({ name: revealed.name })}</Dialog.Title
-        >
+        <Dialog.Title>
+          {m.mcp_connect_title({ name: revealed.name })}
+        </Dialog.Title>
         <Dialog.Description>{m.mcp_connect_description()}</Dialog.Description>
       </Dialog.Header>
       {#if revealed.token !== null && server}
@@ -679,8 +689,10 @@
               if (client) {
                 confirming = { kind: "regenerate", client };
               }
-            }}>{m.mcp_token_regenerate()}</Button
+            }}
           >
+            {m.mcp_token_regenerate()}
+          </Button>
         {/if}
         <Button onclick={() => (revealed = null)}>{m.common_done()}</Button>
       </Dialog.Footer>
@@ -698,23 +710,23 @@
 >
   <AlertDialog.Content>
     <AlertDialog.Header>
-      <AlertDialog.Title
-        >{confirming?.kind === "delete"
+      <AlertDialog.Title>
+        {confirming?.kind === "delete"
           ? m.mcp_client_remove()
-          : m.mcp_token_regenerate()}</AlertDialog.Title
-      >
-      <AlertDialog.Description
-        >{confirming?.kind === "delete"
+          : m.mcp_token_regenerate()}
+      </AlertDialog.Title>
+      <AlertDialog.Description>
+        {confirming?.kind === "delete"
           ? m.mcp_client_remove_confirm({ name: confirming.client.name })
           : m.mcp_token_regenerate_confirm({
               name: confirming?.client.name ?? "",
-            })}</AlertDialog.Description
-      >
+            })}
+      </AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>
-      <AlertDialog.Cancel disabled={saving}
-        >{m.common_cancel()}</AlertDialog.Cancel
-      >
+      <AlertDialog.Cancel disabled={saving}>
+        {m.common_cancel()}
+      </AlertDialog.Cancel>
       <Button
         variant={confirming?.kind === "delete" ? "destructive" : "default"}
         disabled={saving}

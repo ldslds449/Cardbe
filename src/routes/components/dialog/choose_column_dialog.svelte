@@ -67,9 +67,9 @@
       {/if}
     </Field.Field>
     <Dialog.Footer>
-      <Dialog.Close class={buttonVariants({ variant: "outline" })}
-        >{m.common_cancel()}</Dialog.Close
-      >
+      <Dialog.Close class={buttonVariants({ variant: "outline" })}>
+        {m.common_cancel()}
+      </Dialog.Close>
       <Button onclick={confirm}>{confirm_label}</Button>
     </Dialog.Footer>
   </Dialog.Content>

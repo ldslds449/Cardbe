@@ -26,8 +26,8 @@
     <span>{m.share_connection_last()}</span>
     <span class="flex items-center gap-2">
       {#if info && info.paths.length > 0}
-        <Badge variant="outline"
-          >{[
+        <Badge variant="outline">
+          {[
             ...new Set(
               info.paths.map((path) =>
                 path.kind === "Direct"
@@ -37,8 +37,8 @@
                     : m.share_custom_transport(),
               ),
             ),
-          ].join(" + ")}</Badge
-        >
+          ].join(" + ")}
+        </Badge>
       {/if}
       <ChevronDownIcon
         class="size-3.5 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
@@ -76,14 +76,15 @@
                 </p>
                 <code
                   class="block whitespace-pre-wrap break-all rounded-md bg-muted px-2 py-1 select-all"
-                  >{[
+                >
+                  {[
                     ...new Set(
                       info.paths
                         .filter((path) => path.kind === kind)
                         .map((path) => path.address),
                     ),
-                  ].join("\n")}</code
-                >
+                  ].join("\n")}
+                </code>
               </div>
             {/each}
           </Collapsible.Content>

@@ -241,15 +241,15 @@
              without pushing enlarged content past the scrollable start. -->
         <div
           class="flex min-w-full"
-          style:min-height={full_size?.[0]
-            ? `${full_size[0].blockSize}px`
-            : undefined}
+          style:min-height={
+            full_size?.[0] ? `${full_size[0].blockSize}px` : undefined
+          }
         >
           <span
             class={cn("zoom-content zoom-content-scaled m-auto", contentClass)}
-            style:width={fit_width !== null
-              ? `${fit_width * full_scale}px`
-              : undefined}
+            style:width={
+              fit_width !== null ? `${fit_width * full_scale}px` : undefined
+            }
           >
             {@render children()}
           </span>

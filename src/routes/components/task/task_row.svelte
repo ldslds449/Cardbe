@@ -99,9 +99,11 @@
 
 {#snippet marked(text: string)}
   {#each highlight_parts(text, highlight) as part, index (index)}
-    {#if part.match}<mark class="rounded-sm bg-primary/20 text-inherit"
-        >{part.text}</mark
-      >{:else}{part.text}{/if}
+    {#if part.match}
+      <mark class="rounded-sm bg-primary/20 text-inherit">{part.text}</mark>
+    {:else}
+      {part.text}
+    {/if}
   {/each}
 {/snippet}
 
@@ -137,7 +139,8 @@
       aria-label={finished ? reopen_label : m.task_complete()}
       title={finished ? reopen_label : m.task_complete()}
       onclick={() =>
-        finished ? actions.ask_to_reopen(item) : actions.complete(item)}
+        finished ? actions.ask_to_reopen(item) : actions.complete(item)
+      }
     >
       {#if finished}
         <RotateCcwIcon />
@@ -197,9 +200,9 @@
         >
           <HourglassIcon class="size-3.5" />
           <span aria-hidden="true">{formatNumber(item.waiting_count)}</span>
-          <span class="sr-only"
-            >{m.task_waiting_count({ count: item.waiting_count })}</span
-          >
+          <span class="sr-only">
+            {m.task_waiting_count({ count: item.waiting_count })}
+          </span>
         </span>
       {/if}
       {#if item.task.recurrence && !archived}
@@ -209,29 +212,30 @@
         />
       {/if}
       {#if !writable}
-        <Badge variant="outline" class="shrink-0 py-0 text-[11px]"
-          >{m.board_read_only()}</Badge
-        >
+        <Badge variant="outline" class="shrink-0 py-0 text-[11px]">
+          {m.board_read_only()}
+        </Badge>
       {:else if shared}
-        <Badge variant="outline" class="shrink-0 py-0 text-[11px]"
-          >{m.explorer_shared()}</Badge
-        >
+        <Badge variant="outline" class="shrink-0 py-0 text-[11px]">
+          {m.explorer_shared()}
+        </Badge>
       {/if}
       {#each item.task.labels.slice(0, MAX_LABELS) as label (label)}
         <LabelBadge {label} class="shrink-0 py-0 text-[11px]" />
       {/each}
       {#if item.task.labels.length > MAX_LABELS}
-        <span class="shrink-0"
-          >+{formatNumber(item.task.labels.length - MAX_LABELS)}</span
-        >
+        <span class="shrink-0">
+          +{formatNumber(item.task.labels.length - MAX_LABELS)}
+        </span>
       {/if}
     </span>
     {#if item.excerpt}
       <!-- Shows why a search found the task when its title does not. -->
       <span
         class="mt-0.5 block truncate text-xs leading-4 text-muted-foreground"
-        >{@render marked(item.excerpt)}</span
       >
+        {@render marked(item.excerpt)}
+      </span>
     {/if}
   </button>
   {#if busy}

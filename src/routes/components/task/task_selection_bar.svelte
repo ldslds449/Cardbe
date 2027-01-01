@@ -298,8 +298,10 @@
         onclick={() => {
           delete_confirm_open = false;
           onDelete();
-        }}>{m.common_delete()}</AlertDialog.Action
+        }}
       >
+        {m.common_delete()}
+      </AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>
 </AlertDialog.Root>

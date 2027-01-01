@@ -87,12 +87,29 @@
       {/if}
 
       <div class="grid grid-cols-2 gap-2">
-        {#each [{ name: m.resource_usage_cpu_total(), value: cpu, values: cpu_values, scale: cpu_scale, peak: format_cpu(history.length ? peak(cpu_values) : null) }, { name: m.resource_usage_memory_total(), value: memory, values: memory_values, scale: memory_scale, peak: format_memory(history.length ? peak(memory_values) : null) }] as item (item.name)}
+        {#each
+          [
+            {
+              name: m.resource_usage_cpu_total(),
+              value: cpu,
+              values: cpu_values,
+              scale: cpu_scale,
+              peak: format_cpu(history.length ? peak(cpu_values) : null),
+            },
+            {
+              name: m.resource_usage_memory_total(),
+              value: memory,
+              values: memory_values,
+              scale: memory_scale,
+              peak: format_memory(history.length ? peak(memory_values) : null),
+            },
+          ] as item (item.name)
+        }
           <div class="flex flex-col gap-0.5 rounded-md border px-2 py-1.5">
             <span class="text-xs text-muted-foreground">{item.name}</span>
-            <span class="text-base font-semibold tabular-nums"
-              >{item.value}</span
-            >
+            <span class="text-base font-semibold tabular-nums">
+              {item.value}
+            </span>
             <svg
               class="h-6 w-full text-primary"
               viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -127,26 +144,35 @@
       <table class="w-full text-xs tabular-nums">
         <thead class="text-muted-foreground">
           <tr>
-            <th class="py-0.5 text-start font-normal"
-              >{m.resource_usage_process_group()}</th
-            >
-            <th class="py-0.5 text-end font-normal">{m.resource_usage_cpu()}</th
-            >
-            <th class="py-0.5 text-end font-normal"
-              >{m.resource_usage_memory()}</th
-            >
+            <th class="py-0.5 text-start font-normal">
+              {m.resource_usage_process_group()}
+            </th>
+            <th class="py-0.5 text-end font-normal">
+              {m.resource_usage_cpu()}
+            </th>
+            <th class="py-0.5 text-end font-normal">
+              {m.resource_usage_memory()}
+            </th>
           </tr>
         </thead>
         <tbody>
-          {#each [{ name: m.resource_usage_main_process(), group: usage?.main }, { name: m.resource_usage_child_processes(), group: usage?.children }] as row (row.name)}
+          {#each
+            [
+              { name: m.resource_usage_main_process(), group: usage?.main },
+              {
+                name: m.resource_usage_child_processes(),
+                group: usage?.children,
+              },
+            ] as row (row.name)
+          }
             <tr class="border-t">
               <th class="py-0.5 text-start font-normal">{row.name}</th>
-              <td class="py-0.5 text-end"
-                >{format_cpu(row.group?.cpu_percent)}</td
-              >
-              <td class="py-0.5 text-end"
-                >{format_memory(row.group?.memory_bytes)}</td
-              >
+              <td class="py-0.5 text-end">
+                {format_cpu(row.group?.cpu_percent)}
+              </td>
+              <td class="py-0.5 text-end">
+                {format_memory(row.group?.memory_bytes)}
+              </td>
             </tr>
           {/each}
         </tbody>

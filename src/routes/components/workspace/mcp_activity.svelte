@@ -88,8 +88,10 @@
       variant="outline"
       size="sm"
       disabled={activity.length === 0}
-      onclick={() => void clear()}>{m.mcp_activity_clear()}</Button
+      onclick={() => void clear()}
     >
+      {m.mcp_activity_clear()}
+    </Button>
   </div>
   <Collapsible.Content class="space-y-2 pt-1">
     <p class="text-xs text-muted-foreground">{m.mcp_activity_description()}</p>
@@ -116,16 +118,18 @@
                 <time
                   class="shrink-0 text-xs text-muted-foreground"
                   datetime={new Date(call.at).toISOString()}
-                  >{formatDateTime(call.at, {
+                >
+                  {formatDateTime(call.at, {
                     dateStyle: "short",
                     timeStyle: "medium",
-                  })}</time
-                >
+                  })}
+                </time>
               </div>
               <p class="truncate text-xs text-muted-foreground">
                 {client_name(call.client_id)}
                 {#if call.board_id !== null}
-                  · {board_name(call.board_id)}{/if}
+                  · {board_name(call.board_id)}
+                {/if}
                 · {m.mcp_activity_duration({ ms: call.duration_ms })}
               </p>
               {#if call.error}

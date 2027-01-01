@@ -34,9 +34,9 @@
       <Field.Set>
         <Field.Group>
           <Field.Field data-invalid={title_error}>
-            <Field.FieldLabel for="column-name"
-              >{m.common_name()}</Field.FieldLabel
-            >
+            <Field.FieldLabel for="column-name">
+              {m.common_name()}
+            </Field.FieldLabel>
             <Input
               id="column-name"
               placeholder={m.common_name()}
@@ -52,9 +52,9 @@
             {/if}
           </Field.Field>
           <Field.Field>
-            <Button disabled={name.length === 0} type="submit"
-              >{m.common_add()}</Button
-            >
+            <Button disabled={name.length === 0} type="submit">
+              {m.common_add()}
+            </Button>
           </Field.Field>
         </Field.Group>
       </Field.Set>

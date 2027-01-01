@@ -30,11 +30,11 @@
             ? m.share_removed_notice_invitation({ name: notice.board_name })
             : m.share_removed_notice_revoked({ name: notice.board_name })}
           {#if notice.switched_to !== null}
-            <span class="mt-2 block"
-              >{m.share_removed_notice_switched({
+            <span class="mt-2 block">
+              {m.share_removed_notice_switched({
                 name: notice.switched_to,
-              })}</span
-            >
+              })}
+            </span>
           {/if}
         </AlertDialog.Description>
       </AlertDialog.Header>

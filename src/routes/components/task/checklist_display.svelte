@@ -57,9 +57,9 @@
         class="flex items-center justify-between gap-3 text-xs text-muted-foreground"
       >
         <span><ChecklistSummary {items} /></span>
-        <span
-          >{formatNumber(progress_percentage / 100, { style: "percent" })}</span
-        >
+        <span>
+          {formatNumber(progress_percentage / 100, { style: "percent" })}
+        </span>
       </div>
       <div
         class="h-1.5 w-full overflow-hidden rounded-full bg-muted"
@@ -95,13 +95,15 @@
                     (checked) => onToggleItem(item.id, checked)
                   }
                   ondblclick={(event: MouseEvent) => event.stopPropagation()}
-                  aria-label={item.completed
-                    ? m.task_item_mark_incomplete({
-                        name: item.text || m.task_item(),
-                      })
-                    : m.task_item_mark_complete({
-                        name: item.text || m.task_item(),
-                      })}
+                  aria-label={
+                    item.completed
+                      ? m.task_item_mark_incomplete({
+                          name: item.text || m.task_item(),
+                        })
+                      : m.task_item_mark_complete({
+                          name: item.text || m.task_item(),
+                        })
+                  }
                 />
               {:else if item.completed}
                 <CircleCheckIcon

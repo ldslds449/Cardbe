@@ -207,9 +207,9 @@
                   aria-selected={active}
                   aria-controls={active ? panel_id : undefined}
                   tabindex={active ? 0 : -1}
-                  aria-keyshortcuts={read_only
-                    ? undefined
-                    : "Alt+ArrowLeft Alt+ArrowRight"}
+                  aria-keyshortcuts={
+                    read_only ? undefined : "Alt+ArrowLeft Alt+ArrowRight"
+                  }
                   title={tab_label(tab)}
                   class={`h-full max-w-48 rounded-md px-2.5 text-sm font-normal hover:bg-transparent focus-visible:border-transparent focus-visible:ring-0 ${active && !read_only ? "pr-0.5 font-medium" : active ? "font-medium" : ""}`}
                   onclick={() => select(tab.id)}
@@ -222,16 +222,19 @@
                     }
                   }}
                   onkeydown={(event) => tab_keydown(event, index)}
-                  ><span class="truncate">{tab_label(tab)}</span></Button
                 >
+                  <span class="truncate">{tab_label(tab)}</span>
+                </Button>
                 {#if active && !read_only}
                   <DropdownMenu.Root bind:open={menu_open}>
                     <DropdownMenu.Trigger
                       class={`${buttonVariants({ size: "icon-sm", variant: "ghost" })} mr-0.5 size-6 text-muted-foreground hover:bg-muted focus-visible:border-transparent focus-visible:bg-muted focus-visible:ring-0`}
                       aria-label={m.flow_tab_options({ name: tab_label(tab) })}
                       title={m.flow_tab_options({ name: tab_label(tab) })}
-                      disabled={busy}><ChevronDownIcon /></DropdownMenu.Trigger
+                      disabled={busy}
                     >
+                      <ChevronDownIcon />
+                    </DropdownMenu.Trigger>
                     <DropdownMenu.Content
                       align="start"
                       onCloseAutoFocus={(event) => {
@@ -241,16 +244,17 @@
                         }
                       }}
                     >
-                      <DropdownMenu.Item onclick={() => start_rename(tab.id)}
-                        ><PencilIcon />{m.flow_tab_rename()}</DropdownMenu.Item
-                      >
+                      <DropdownMenu.Item onclick={() => start_rename(tab.id)}>
+                        <PencilIcon />{m.flow_tab_rename()}
+                      </DropdownMenu.Item>
                       <DropdownMenu.Separator />
                       <DropdownMenu.Item
                         variant="destructive"
                         disabled={tabs.length <= 1}
                         onclick={() => onDelete(tab.id)}
-                        ><Trash2Icon />{m.flow_tab_delete()}</DropdownMenu.Item
                       >
+                        <Trash2Icon />{m.flow_tab_delete()}
+                      </DropdownMenu.Item>
                     </DropdownMenu.Content>
                   </DropdownMenu.Root>
                 {/if}
@@ -269,7 +273,9 @@
       aria-label={m.flow_tab_add()}
       title={m.flow_tab_add()}
       disabled={busy}
-      onclick={onCreate}><PlusIcon /></Button
+      onclick={onCreate}
     >
+      <PlusIcon />
+    </Button>
   {/if}
 </div>

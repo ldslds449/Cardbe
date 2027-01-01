@@ -39,22 +39,23 @@
 </script>
 
 <Item onclick={onView}><FullscreenIcon />{m.task_view_details()}</Item>
-{#if onCopyLink}<Item onclick={onCopyLink}
-    ><LinkIcon />{m.deep_link_copy_task()}</Item
-  >{/if}
-{#if onEdit}<Item onclick={onEdit}><PencilIcon />{m.task_edit_action()}</Item
-  >{/if}
-{#if onComplete}<Item onSelect={onComplete}
-    ><CircleCheckIcon />{m.task_complete()}</Item
-  >{/if}
+{#if onCopyLink}
+  <Item onclick={onCopyLink}><LinkIcon />{m.deep_link_copy_task()}</Item>
+{/if}
+{#if onEdit}
+  <Item onclick={onEdit}><PencilIcon />{m.task_edit_action()}</Item>
+{/if}
+{#if onComplete}
+  <Item onSelect={onComplete}><CircleCheckIcon />{m.task_complete()}</Item>
+{/if}
 {@render extra?.()}
-{#if onArchive}<Item onSelect={onArchive}
-    ><ArchiveIcon />{m.task_archive_action()}</Item
-  >{/if}
+{#if onArchive}
+  <Item onSelect={onArchive}><ArchiveIcon />{m.task_archive_action()}</Item>
+{/if}
 {@render afterArchive?.()}
 {#if onDelete}
   <Separator />
-  <Item variant="destructive" onclick={onDelete}
-    ><TrashIcon />{m.task_delete()}</Item
-  >
+  <Item variant="destructive" onclick={onDelete}>
+    <TrashIcon />{m.task_delete()}
+  </Item>
 {/if}

@@ -101,48 +101,78 @@
     <LifecycleSection {board_id} {archives} {columns} {now} {onViewTask} />
     <h2 class="mt-2 text-lg font-semibold">{m.statistics_yearly()}</h2>
     <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      {#each [{ label: m.statistics_total_archived(), value: archives.length, detail: m.statistics_all_time() }, { label: m.statistics_archived_year(), value: activity.total, detail: year_label }, { label: m.statistics_active_days(), value: activity.active_days, detail: m.statistics_in_year( { year: year_label } ) }, { label: m.statistics_longest_streak(), value: activity.longest_streak, detail: m.statistics_streak_year( { year: year_label } ) }] as metric}
+      {#each
+        [
+          {
+            label: m.statistics_total_archived(),
+            value: archives.length,
+            detail: m.statistics_all_time(),
+          },
+          {
+            label: m.statistics_archived_year(),
+            value: activity.total,
+            detail: year_label,
+          },
+          {
+            label: m.statistics_active_days(),
+            value: activity.active_days,
+            detail: m.statistics_in_year({ year: year_label }),
+          },
+          {
+            label: m.statistics_longest_streak(),
+            value: activity.longest_streak,
+            detail: m.statistics_streak_year({ year: year_label }),
+          },
+        ] as metric
+      }
         <Card.Root class="gap-3">
-          <Card.Header
-            ><Card.Description>{metric.label}</Card.Description><Card.Title
+          <Card.Header>
+            <Card.Description>{metric.label}</Card.Description><Card.Title
               class="text-3xl tabular-nums"
-              >{formatNumber(metric.value)}</Card.Title
-            ></Card.Header
-          >
-          <Card.Content class="text-xs text-muted-foreground"
-            >{metric.detail}</Card.Content
-          >
+            >
+              {formatNumber(metric.value)}
+            </Card.Title>
+          </Card.Header>
+          <Card.Content class="text-xs text-muted-foreground">
+            {metric.detail}
+          </Card.Content>
         </Card.Root>
       {/each}
     </div>
     <Card.Root>
       <Card.Header class="flex flex-wrap items-center justify-between gap-4">
         <div class="space-y-1">
-          <Card.Title>{m.statistics_activity()}</Card.Title><Card.Description
-            >{m.statistics_year_summary({
+          <Card.Title>{m.statistics_activity()}</Card.Title><Card.Description>
+            {m.statistics_year_summary({
               count: activity.total,
               year: year_label,
-            })}</Card.Description
-          >
+            })}
+          </Card.Description>
         </div>
         <div class="flex items-center gap-2">
           <Button
             variant="outline"
             size="icon-sm"
             aria-label={m.calendar_previous_year()}
-            onclick={() => year--}><ChevronLeftIcon /></Button
+            onclick={() => year--}
           >
+            <ChevronLeftIcon />
+          </Button>
           <span
             class="min-w-12 text-center text-sm font-medium tabular-nums"
-            aria-live="polite">{year_label}</span
+            aria-live="polite"
           >
+            {year_label}
+          </span>
           <Button
             variant="outline"
             size="icon-sm"
             aria-label={m.calendar_next_year()}
             disabled={year >= now.getFullYear()}
-            onclick={() => year++}><ChevronRightIcon /></Button
+            onclick={() => year++}
           >
+            <ChevronRightIcon />
+          </Button>
         </div>
       </Card.Header>
       <Card.Content>
@@ -152,25 +182,25 @@
               class="grid grid-rows-8 gap-1 text-[10px] leading-3 text-muted-foreground"
               aria-hidden="true"
             >
-              {#each weekday_labels as label}<span class="h-3">{label}</span
-                >{/each}
+              {#each weekday_labels as label}
+                <span class="h-3">{label}</span>
+              {/each}
             </div>
             <div class="flex gap-1">
               {#each weeks as week}
                 <div class="flex w-3 flex-col gap-1">
                   <span
                     class="h-3 overflow-visible text-[10px] leading-3 text-muted-foreground"
-                    >{week.some(
-                      (day) => day.in_year && day.date.getDate() === 1,
-                    )
+                  >
+                    {week.some((day) => day.in_year && day.date.getDate() === 1)
                       ? formatDate(
                           week.find(
                             (day) => day.in_year && day.date.getDate() === 1,
                           )!.date,
                           { month: "short" },
                         )
-                      : ""}</span
-                  >
+                      : ""}
+                  </span>
                   {#each week as day}
                     {@const label = m.statistics_day_summary({
                       date: formatDate(day.date, { dateStyle: "full" }),
@@ -194,21 +224,23 @@
         <div
           class="mt-4 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground"
         >
-          <span aria-live="polite"
-            >{selected_day
+          <span aria-live="polite">
+            {selected_day
               ? m.statistics_day_summary({
                   date: formatDate(selected_day.date, { dateStyle: "full" }),
                   count: selected_day.count,
                 })
-              : ""}</span
-          >
+              : ""}
+          </span>
           <div
             class="flex items-center gap-1"
             aria-label={m.statistics_intensity()}
           >
-            <span class="mr-1">{m.statistics_less()}</span
-            >{#each levels as level}<span class={`size-3 rounded-xs ${level}`}
-              ></span>{/each}<span class="ml-1">{m.statistics_more()}</span>
+            <span class="mr-1">{m.statistics_less()}</span>{#each
+              levels as level
+            }
+              <span class={`size-3 rounded-xs ${level}`}></span>
+            {/each}<span class="ml-1">{m.statistics_more()}</span>
           </div>
         </div>
       </Card.Content>

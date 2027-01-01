@@ -212,8 +212,10 @@
       aria-label={m.editor_undo()}
       title={m.editor_undo()}
       disabled={!canUndo()}
-      onclick={() => editor?.chain().focus().undo().run()}><Undo2Icon /></Button
+      onclick={() => editor?.chain().focus().undo().run()}
     >
+      <Undo2Icon />
+    </Button>
     <Button
       type="button"
       variant="ghost"
@@ -221,8 +223,10 @@
       aria-label={m.editor_redo()}
       title={m.editor_redo()}
       disabled={!canRedo()}
-      onclick={() => editor?.chain().focus().redo().run()}><Redo2Icon /></Button
+      onclick={() => editor?.chain().focus().redo().run()}
     >
+      <Redo2Icon />
+    </Button>
 
     <Separator
       orientation="vertical"
@@ -237,8 +241,9 @@
       title={m.editor_heading_1()}
       aria-pressed={isActive("heading", { level: 1 })}
       onclick={() => editor?.chain().focus().toggleHeading({ level: 1 }).run()}
-      ><Heading1Icon /></Button
     >
+      <Heading1Icon />
+    </Button>
     <Button
       type="button"
       variant="ghost"
@@ -247,8 +252,9 @@
       title={m.editor_heading_2()}
       aria-pressed={isActive("heading", { level: 2 })}
       onclick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}
-      ><Heading2Icon /></Button
     >
+      <Heading2Icon />
+    </Button>
     <Button
       type="button"
       variant="ghost"
@@ -257,8 +263,9 @@
       title={m.editor_heading_3()}
       aria-pressed={isActive("heading", { level: 3 })}
       onclick={() => editor?.chain().focus().toggleHeading({ level: 3 }).run()}
-      ><Heading3Icon /></Button
     >
+      <Heading3Icon />
+    </Button>
 
     <Separator
       orientation="vertical"
@@ -273,8 +280,9 @@
       title={m.editor_bold()}
       aria-pressed={isActive("bold")}
       onclick={() => editor?.chain().focus().toggleBold().run()}
-      ><BoldIcon /></Button
     >
+      <BoldIcon />
+    </Button>
     <Button
       type="button"
       variant="ghost"
@@ -283,8 +291,9 @@
       title={m.editor_italic()}
       aria-pressed={isActive("italic")}
       onclick={() => editor?.chain().focus().toggleItalic().run()}
-      ><ItalicIcon /></Button
     >
+      <ItalicIcon />
+    </Button>
     <Button
       type="button"
       variant="ghost"
@@ -293,8 +302,9 @@
       title={m.editor_strike()}
       aria-pressed={isActive("strike")}
       onclick={() => editor?.chain().focus().toggleStrike().run()}
-      ><StrikethroughIcon /></Button
     >
+      <StrikethroughIcon />
+    </Button>
     <Button
       type="button"
       variant="ghost"
@@ -303,19 +313,22 @@
       title={m.editor_inline_code_help()}
       aria-pressed={isActive("code")}
       onclick={() => editor?.chain().focus().toggleCode().run()}
-      ><CodeIcon /></Button
     >
+      <CodeIcon />
+    </Button>
     <Button
       type="button"
       variant="ghost"
       size="icon-sm"
-      aria-label={isActive("link")
-        ? m.editor_remove_link()
-        : m.editor_add_link()}
+      aria-label={
+        isActive("link") ? m.editor_remove_link() : m.editor_add_link()
+      }
       title={isActive("link") ? m.editor_remove_link() : m.editor_add_link()}
       aria-pressed={isActive("link")}
-      onclick={toggleLink}><Link2Icon /></Button
+      onclick={toggleLink}
     >
+      <Link2Icon />
+    </Button>
 
     <Separator
       orientation="vertical"
@@ -330,8 +343,9 @@
       title={m.editor_bullet_list()}
       aria-pressed={isActive("bulletList")}
       onclick={() => editor?.chain().focus().toggleBulletList().run()}
-      ><ListIcon /></Button
     >
+      <ListIcon />
+    </Button>
     <Button
       type="button"
       variant="ghost"
@@ -340,8 +354,9 @@
       title={m.editor_numbered_list()}
       aria-pressed={isActive("orderedList")}
       onclick={() => editor?.chain().focus().toggleOrderedList().run()}
-      ><ListOrderedIcon /></Button
     >
+      <ListOrderedIcon />
+    </Button>
     <Button
       type="button"
       variant="ghost"
@@ -350,8 +365,9 @@
       title={m.editor_task_list()}
       aria-pressed={isActive("taskList")}
       onclick={() => editor?.chain().focus().toggleTaskList().run()}
-      ><ListChecksIcon /></Button
     >
+      <ListChecksIcon />
+    </Button>
     <Button
       type="button"
       variant="ghost"
@@ -360,8 +376,9 @@
       title={m.editor_blockquote()}
       aria-pressed={isActive("blockquote")}
       onclick={() => editor?.chain().focus().toggleBlockquote().run()}
-      ><QuoteIcon /></Button
     >
+      <QuoteIcon />
+    </Button>
     <Button
       type="button"
       variant="ghost"
@@ -370,8 +387,9 @@
       title={m.editor_code_block()}
       aria-pressed={isActive("codeBlock")}
       onclick={() => editor?.chain().focus().toggleCodeBlock().run()}
-      ><Code2Icon /></Button
     >
+      <Code2Icon />
+    </Button>
     <DropdownMenu.Root>
       <DropdownMenu.Trigger>
         {#snippet child({ props })}
@@ -383,8 +401,10 @@
             aria-label={m.editor_table()}
             title={m.editor_table()}
             aria-pressed={isActive("table")}
-            disabled={!editor?.isEditable}><TableIcon /></Button
+            disabled={!editor?.isEditable}
           >
+            <TableIcon />
+          </Button>
         {/snippet}
       </DropdownMenu.Trigger>
       <DropdownMenu.Content
@@ -399,8 +419,11 @@
           onSelect={() =>
             runTable((chain) =>
               chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }),
-            )}>{m.editor_insert_table()}</DropdownMenu.Item
+            )
+          }
         >
+          {m.editor_insert_table()}
+        </DropdownMenu.Item>
         <DropdownMenu.Separator />
         {#each tableActions as action (action.label)}
           {#if action.separated}
@@ -409,8 +432,9 @@
           <DropdownMenu.Item
             disabled={!canRunTable(action.run)}
             onSelect={() => runTable(action.run)}
-            >{action.label()}</DropdownMenu.Item
           >
+            {action.label()}
+          </DropdownMenu.Item>
         {/each}
       </DropdownMenu.Content>
     </DropdownMenu.Root>
@@ -425,8 +449,9 @@
             aria-label={`${m.editor_table_align()}: ${currentAlign.label()}`}
             title={m.editor_table_align()}
             disabled={!editor?.isEditable || !isActive("table")}
-            ><currentAlign.icon /></Button
           >
+            <currentAlign.icon />
+          </Button>
         {/snippet}
       </DropdownMenu.Trigger>
       <DropdownMenu.Content
@@ -442,12 +467,13 @@
           onValueChange={(value) =>
             runTable((chain) =>
               chain.setColumnAlign((value || null) as ColumnAlign),
-            )}
+            )
+          }
         >
           {#each columnAligns as align (align.value)}
-            <DropdownMenu.RadioItem value={align.value}
-              >{align.label()}</DropdownMenu.RadioItem
-            >
+            <DropdownMenu.RadioItem value={align.value}>
+              {align.label()}
+            </DropdownMenu.RadioItem>
           {/each}
         </DropdownMenu.RadioGroup>
       </DropdownMenu.Content>
@@ -459,8 +485,9 @@
       aria-label={m.editor_horizontal_rule()}
       title={m.editor_horizontal_rule()}
       onclick={() => editor?.chain().focus().setHorizontalRule().run()}
-      ><MinusIcon /></Button
     >
+      <MinusIcon />
+    </Button>
   </div>
 </ScrollArea>
 
@@ -490,19 +517,21 @@
           oninput={() => (linkError = "")}
         />
         {#if linkError}
-          <FieldError id={`${linkInputId}-error`}
-            >{linkError === "required"
+          <FieldError id={`${linkInputId}-error`}>
+            {linkError === "required"
               ? m.editor_link_required()
-              : m.editor_link_invalid()}</FieldError
-          >
+              : m.editor_link_invalid()}
+          </FieldError>
         {/if}
       </div>
       <Dialog.Footer>
         <Button
           type="button"
           variant="outline"
-          onclick={() => (linkOpen = false)}>{m.common_cancel()}</Button
+          onclick={() => (linkOpen = false)}
         >
+          {m.common_cancel()}
+        </Button>
         <Button type="submit">{m.editor_add_link()}</Button>
       </Dialog.Footer>
     </form>

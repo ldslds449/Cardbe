@@ -119,9 +119,9 @@
       </Dialog.Title>
       {@render header_actions?.()}
     </div>
-    <Dialog.Description class="sr-only"
-      >{m.task_details_label()}</Dialog.Description
-    >
+    <Dialog.Description class="sr-only">
+      {m.task_details_label()}
+    </Dialog.Description>
   </Dialog.Header>
   {#if task && expanded}
     <div class="flex min-h-0 min-w-0 flex-1 flex-col pt-3">
@@ -178,12 +178,12 @@
     variant="ghost"
     size="sm"
     class="h-7 gap-1.5 px-2 text-xs"
-    aria-label={expanded
-      ? m.task_description_collapse()
-      : m.task_description_expand()}
-    title={expanded
-      ? m.task_description_collapse()
-      : m.task_description_expand()}
+    aria-label={
+      expanded ? m.task_description_collapse() : m.task_description_expand()
+    }
+    title={
+      expanded ? m.task_description_collapse() : m.task_description_expand()
+    }
     onclick={() => (expanded = !expanded)}
   >
     {#if expanded}
@@ -347,14 +347,14 @@
                 class="h-auto max-w-full justify-start p-0 text-sm font-normal"
                 onclick={() => onViewTask(related)}
               >
-                <span class="truncate"
-                  >{related.title || m.task_untitled()}</span
-                >
+                <span class="truncate">
+                  {related.title || m.task_untitled()}
+                </span>
               </Button>
             {:else}
-              <span class="block truncate text-sm text-muted-foreground"
-                >{related.title || m.task_untitled()}</span
-              >
+              <span class="block truncate text-sm text-muted-foreground">
+                {related.title || m.task_untitled()}
+              </span>
             {/if}
           </li>
         {/each}

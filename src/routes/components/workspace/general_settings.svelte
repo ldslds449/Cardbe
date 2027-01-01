@@ -42,9 +42,9 @@
   }
 </script>
 
-<label for="settings-language" class="text-sm font-medium"
-  >{m.settings_language()}</label
->
+<label for="settings-language" class="text-sm font-medium">
+  {m.settings_language()}
+</label>
 <Select.Root
   type="single"
   value={language.preference}
@@ -67,30 +67,31 @@
 <Separator />
 <Field.Field orientation="horizontal">
   <Field.Content>
-    <Field.Label for="settings-task-details"
-      >{m.settings_task_details_default()}</Field.Label
-    >
-    <Field.Description id="settings-task-details-help"
-      >{m.settings_task_details_default_help()}</Field.Description
-    >
+    <Field.Label for="settings-task-details">
+      {m.settings_task_details_default()}
+    </Field.Label>
+    <Field.Description id="settings-task-details-help">
+      {m.settings_task_details_default_help()}
+    </Field.Description>
   </Field.Content>
   <Switch
     id="settings-task-details"
     checked={board.default_task_expand_mode}
     aria-describedby="settings-task-details-help"
     onCheckedChange={(expanded) =>
-      void board.set_default_task_expand_mode(expanded)}
+      void board.set_default_task_expand_mode(expanded)
+    }
   />
 </Field.Field>
 <Separator />
 <Field.Field orientation="horizontal">
   <Field.Content>
     <Field.Title>{m.settings_updates()}</Field.Title>
-    <Field.Description
-      >{version === null
+    <Field.Description>
+      {version === null
         ? m.ui_loading()
-        : m.settings_current_version({ version })}</Field.Description
-    >
+        : m.settings_current_version({ version })}
+    </Field.Description>
   </Field.Content>
   <Button
     variant="outline"

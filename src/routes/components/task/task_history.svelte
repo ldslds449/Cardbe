@@ -105,9 +105,9 @@
           <li class="text-sm">
             <p class="[overflow-wrap:anywhere]">{describe(event)}</p>
             <p class="flex flex-wrap gap-x-2 text-xs text-muted-foreground">
-              <time datetime={event.at.toISOString()}
-                >{formatDateTime(event.at)}</time
-              >
+              <time datetime={event.at.toISOString()}>
+                {formatDateTime(event.at)}
+              </time>
               {#if event.origin === "remote"}
                 <span>{m.task_history_from_remote()}</span>
               {:else if event.origin === "plugin"}

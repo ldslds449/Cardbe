@@ -88,9 +88,13 @@
           aria-label={compact ? m.editor_settings() : m.editor_mode()}
           title={compact ? m.editor_settings() : undefined}
         >
-          {#if compact}<Settings2Icon />{:else}{$editorMode === "rich"
+          {#if compact}
+            <Settings2Icon />
+          {:else}
+            {$editorMode === "rich"
               ? m.editor_rich_text()
-              : m.editor_plain_text()}<ChevronDownIcon />{/if}
+              : m.editor_plain_text()}<ChevronDownIcon />
+          {/if}
         </Button>
       {/snippet}
     </DropdownMenu.Trigger>
@@ -100,12 +104,12 @@
     >
       <DropdownMenu.Label>{m.editor_mode()}</DropdownMenu.Label>
       <DropdownMenu.RadioGroup value={$editorMode} onValueChange={setMode}>
-        <DropdownMenu.RadioItem value="rich"
-          >{m.editor_rich_text()}</DropdownMenu.RadioItem
-        >
-        <DropdownMenu.RadioItem value="plain"
-          >{m.editor_plain_text()}</DropdownMenu.RadioItem
-        >
+        <DropdownMenu.RadioItem value="rich">
+          {m.editor_rich_text()}
+        </DropdownMenu.RadioItem>
+        <DropdownMenu.RadioItem value="plain">
+          {m.editor_plain_text()}
+        </DropdownMenu.RadioItem>
       </DropdownMenu.RadioGroup>
     </DropdownMenu.Content>
   </DropdownMenu.Root>
@@ -140,16 +144,20 @@
         class="h-7 px-2 text-xs"
         variant={previewing ? "ghost" : "secondary"}
         aria-pressed={!previewing}
-        onclick={() => (previewing = false)}>{m.editor_edit()}</Button
+        onclick={() => (previewing = false)}
       >
+        {m.editor_edit()}
+      </Button>
       <Button
         type="button"
         size="sm"
         class="h-7 px-2 text-xs"
         variant={previewing ? "secondary" : "ghost"}
         aria-pressed={previewing}
-        onclick={() => (previewing = true)}>{m.editor_preview()}</Button
+        onclick={() => (previewing = true)}
       >
+        {m.editor_preview()}
+      </Button>
     </div>
   {/if}
 </div>

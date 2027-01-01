@@ -17,29 +17,32 @@
 </script>
 
 <ContextMenu.Sub>
-  <ContextMenu.SubTrigger
-    ><ScalingIcon />{m.flow_card_size()}<span
+  <ContextMenu.SubTrigger>
+    <ScalingIcon />{m.flow_card_size()}<span
       class="ml-auto pl-4 text-xs text-muted-foreground tabular-nums"
-      >{formatNumber(scale, { style: "percent" })}</span
-    ></ContextMenu.SubTrigger
-  >
+    >
+      {formatNumber(scale, { style: "percent" })}
+    </span>
+  </ContextMenu.SubTrigger>
   <ContextMenu.SubContent>
     <!-- Stepping keeps the menu open so the size can be changed repeatedly. -->
     <ContextMenu.Item
       closeOnSelect={false}
       disabled={scale >= 2}
       onSelect={() => onScale((value) => clamp_scale(value + 0.1))}
-      ><ZoomInIcon />{m.flow_card_zoom_in()}</ContextMenu.Item
     >
+      <ZoomInIcon />{m.flow_card_zoom_in()}
+    </ContextMenu.Item>
     <ContextMenu.Item
       closeOnSelect={false}
       disabled={scale <= 0.5}
       onSelect={() => onScale((value) => clamp_scale(value - 0.1))}
-      ><ZoomOutIcon />{m.flow_card_zoom_out()}</ContextMenu.Item
     >
+      <ZoomOutIcon />{m.flow_card_zoom_out()}
+    </ContextMenu.Item>
     <ContextMenu.Separator />
-    <ContextMenu.Item disabled={scale === 1} onSelect={() => onScale(() => 1)}
-      ><RotateCcwIcon />{m.flow_card_size_reset()}</ContextMenu.Item
-    >
+    <ContextMenu.Item disabled={scale === 1} onSelect={() => onScale(() => 1)}>
+      <RotateCcwIcon />{m.flow_card_size_reset()}
+    </ContextMenu.Item>
   </ContextMenu.SubContent>
 </ContextMenu.Sub>

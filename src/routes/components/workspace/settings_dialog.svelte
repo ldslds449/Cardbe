@@ -130,9 +130,9 @@
       content?.focus({ preventScroll: true });
     }}
   >
-    <Dialog.Header class="shrink-0"
-      ><Dialog.Title>{m.settings_title()}</Dialog.Title></Dialog.Header
-    >
+    <Dialog.Header class="shrink-0">
+      <Dialog.Title>{m.settings_title()}</Dialog.Title>
+    </Dialog.Header>
     <!-- Inactive panels stay mounted (hidden), so drafts survive section switches. -->
     <Tabs.Root
       bind:value={settingsDialog.section}
@@ -151,8 +151,9 @@
         <Select.Trigger
           class="w-full shrink-0 sm:hidden"
           aria-label={m.settings_section()}
-          ><current.icon />{current.label()}</Select.Trigger
         >
+          <current.icon />{current.label()}
+        </Select.Trigger>
         <Select.Content>
           {#each sections as section (section.id)}
             <Select.Item value={section.id}>{section.label()}</Select.Item>
@@ -168,23 +169,24 @@
             <Tabs.Trigger
               value={section.id}
               class="h-9 flex-none justify-start px-3 data-[state=active]:bg-muted data-[state=active]:shadow-none dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-muted"
-              ><section.icon />{section.label()}</Tabs.Trigger
             >
+              <section.icon />{section.label()}
+            </Tabs.Trigger>
           {/each}
         </Tabs.List>
       </ScrollArea>
-      <Tabs.Content value="general" class="min-h-0"
-        >{@render scrollable(general)}</Tabs.Content
-      >
-      <Tabs.Content value="theme" class="min-h-0"
-        >{@render scrollable(theme)}</Tabs.Content
-      >
-      <Tabs.Content value="notifications" class="min-h-0"
-        >{@render scrollable(notifications)}</Tabs.Content
-      >
-      <Tabs.Content value="shortcuts" class="min-h-0"
-        >{@render scrollable(shortcuts)}</Tabs.Content
-      >
+      <Tabs.Content value="general" class="min-h-0">
+        {@render scrollable(general)}
+      </Tabs.Content>
+      <Tabs.Content value="theme" class="min-h-0">
+        {@render scrollable(theme)}
+      </Tabs.Content>
+      <Tabs.Content value="notifications" class="min-h-0">
+        {@render scrollable(notifications)}
+      </Tabs.Content>
+      <Tabs.Content value="shortcuts" class="min-h-0">
+        {@render scrollable(shortcuts)}
+      </Tabs.Content>
       <Tabs.Content value="widgets" class="min-h-0 min-w-0">
         <WidgetSettings
           active={settingsDialog.open && settingsDialog.section === "widgets"}
@@ -207,9 +209,9 @@
           onReviewDomain={onReviewPluginDomain}
         />
       </Tabs.Content>
-      <Tabs.Content value="mcp" class="min-h-0"
-        >{@render scrollable(mcp)}</Tabs.Content
-      >
+      <Tabs.Content value="mcp" class="min-h-0">
+        {@render scrollable(mcp)}
+      </Tabs.Content>
     </Tabs.Root>
   </Dialog.Content>
 </Dialog.Root>

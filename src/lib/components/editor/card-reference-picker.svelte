@@ -96,10 +96,12 @@
     class="w-80 p-0"
     side="bottom"
     align={inline || triggerStart !== undefined ? "start" : "end"}
-    customAnchor={anchor ??
+    customAnchor={
+      anchor ??
       (triggerStart !== undefined && editor?.getCursorRect
         ? { getBoundingClientRect: editor.getCursorRect }
-        : undefined)}
+        : undefined)
+    }
     onEscapeKeydown={(event) => event.stopPropagation()}
     onCloseAutoFocus={(event) => {
       event.preventDefault();
@@ -118,7 +120,11 @@
       <Command.List class="max-h-64">
         <Command.Empty>{m.editor_no_cards()}</Command.Empty>
         <Command.Group value="cards">
-          {#each options.filter((option) => option.task.id !== excludeTaskId) as option (option.task.id)}
+          {#each
+            options.filter(
+              (option) => option.task.id !== excludeTaskId,
+            ) as option (option.task.id)
+          }
             <Command.Item
               value={option.task.id}
               keywords={[option.task.title, option.column_name]}

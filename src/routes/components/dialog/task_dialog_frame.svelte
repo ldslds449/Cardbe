@@ -89,7 +89,8 @@
         onresize={(next, commit) =>
           expanded
             ? layout_widths.set_description_dialog_width(next, commit)
-            : layout_widths.set_task_dialog_width(next, commit)}
+            : layout_widths.set_task_dialog_width(next, commit)
+        }
       />
     {/each}
     {@render children()}

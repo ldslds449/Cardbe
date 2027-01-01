@@ -80,9 +80,11 @@
     tabindex={0}
     aria-haspopup="menu"
     class={`block w-full overflow-hidden text-foreground focus-visible:ring-2 focus-visible:ring-ring ${data.annotation.kind === "note" ? "rounded-sm border border-border bg-background pb-3 shadow-sm" : "p-3"} ${editing ? "bg-accent/50 outline-2 outline-dashed outline-primary outline-offset-2" : selected ? "ring-2 ring-ring" : ""}`}
-    aria-label={data.annotation.kind === "text"
-      ? m.flow_annotation()
-      : m.flow_note_reference()}
+    aria-label={
+      data.annotation.kind === "text"
+        ? m.flow_annotation()
+        : m.flow_note_reference()
+    }
     ondblclick={() => data.onEdit(data.annotation)}
     onkeydown={(event) => {
       if (!editing && event.key === "Enter") {
@@ -144,8 +146,10 @@
           class="nodrag nopan mx-3 mt-2 max-h-24 overflow-hidden border-l-2 border-border pl-3 break-words text-sm leading-6 text-muted-foreground"
         >
           <Markdown
-            md={Array.from(data.note.content).slice(0, 500).join("") ||
-              m.note_empty()}
+            md={
+              Array.from(data.note.content).slice(0, 500).join("") ||
+              m.note_empty()
+            }
             compact
           />
         </div>
@@ -158,12 +162,14 @@
       <CardSizeMenu
         scale={data.annotation.scale ?? 1}
         onScale={(change) =>
-          data.onScale(`annotation_${data.annotation.id}`, change, true)}
+          data.onScale(`annotation_${data.annotation.id}`, change, true)
+        }
       />
       <ContextMenu.Item
         onclick={() => data.onRemove(`annotation_${data.annotation.id}`)}
-        >{m.flow_remove_annotation()}</ContextMenu.Item
       >
+        {m.flow_remove_annotation()}
+      </ContextMenu.Item>
     {/if}
   </ContextMenu.Content>
 </ContextMenu.Root>
@@ -175,6 +181,7 @@
     base_width={data.annotation.width}
     onPreview={(scale) => (preview = scale)}
     onCommit={(scale) =>
-      data.onScale(`annotation_${data.annotation.id}`, () => scale, false)}
+      data.onScale(`annotation_${data.annotation.id}`, () => scale, false)
+    }
   />
 {/if}

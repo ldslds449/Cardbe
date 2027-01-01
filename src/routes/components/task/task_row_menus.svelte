@@ -114,7 +114,8 @@
       <menu.Item
         disabled={busy}
         onclick={() =>
-          void actions.run(item, async () => onEditTask(item), false)}
+          void actions.run(item, async () => onEditTask(item), false)
+        }
       >
         <PencilIcon />{m.explorer_edit()}
       </menu.Item>
@@ -131,7 +132,8 @@
             actions.set_priority(
               item,
               is_task_priority(value) ? value : undefined,
-            )}
+            )
+          }
         >
           {#each [...TASK_PRIORITIES].reverse() as priority (priority)}
             <menu.RadioItem value={priority}>
@@ -160,7 +162,8 @@
       <menu.Item
         disabled={busy}
         onclick={() =>
-          void actions.run(item, async () => onArchiveTask(item), false)}
+          void actions.run(item, async () => onArchiveTask(item), false)
+        }
       >
         <ArchiveIcon />{m.explorer_archive()}
       </menu.Item>
@@ -216,15 +219,17 @@
 
 <ChooseColumnDialog
   bind:open={actions.reopen_open}
-  title={actions.reopen_item?.archived_at
-    ? m.explorer_unarchive()
-    : m.task_reopen()}
+  title={
+    actions.reopen_item?.archived_at ? m.explorer_unarchive() : m.task_reopen()
+  }
   description={m.task_reopen_description({
     name: actions.reopen_item?.task.title || m.task_untitled(),
   })}
-  confirm_label={actions.reopen_item?.archived_at
-    ? m.explorer_unarchive()
-    : m.task_reopen_action()}
+  confirm_label={
+    actions.reopen_item?.archived_at
+      ? m.explorer_unarchive()
+      : m.task_reopen_action()
+  }
   columns={actions.reopen_columns}
   onConfirm={(column_id) => actions.reopen(column_id)}
 />

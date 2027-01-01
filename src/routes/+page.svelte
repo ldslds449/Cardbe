@@ -1715,10 +1715,12 @@
           search_pending={board.search_pending}
           search_error={board.search_error}
           bind:note_open
-          show_task_details_toggle={!active_focus &&
+          show_task_details_toggle={
+            !active_focus &&
             !home_open &&
             !all_tasks_page_open &&
-            selected_view === "board"}
+            selected_view === "board"
+          }
           update_check_in_progress={updates.in_progress}
           read_only={active_board_read_only}
           web_publish_count={share_sync.summary.active_count}
@@ -1734,21 +1736,25 @@
             iroh_show_received = true;
             iroh_share_dialog_open = true;
           }}
-          web_publish_status={share_sync.summary.failed
-            ? "error"
-            : share_sync.summary.updating
-              ? "updating"
-              : "idle"}
-          web_publish_detail={share_sync.summary.failed
-            ? m.share_sync_failed({ error: share_sync.summary.failed.error })
-            : share_sync.summary.updating
-              ? m.ui_updating_published_views()
-              : m.share_sync_summary({
-                  count: share_sync.summary.active_count,
-                  time: share_time_formatter.format(
-                    new Date(share_sync.summary.latest_update),
-                  ),
-                })}
+          web_publish_status={
+            share_sync.summary.failed
+              ? "error"
+              : share_sync.summary.updating
+                ? "updating"
+                : "idle"
+          }
+          web_publish_detail={
+            share_sync.summary.failed
+              ? m.share_sync_failed({ error: share_sync.summary.failed.error })
+              : share_sync.summary.updating
+                ? m.ui_updating_published_views()
+                : m.share_sync_summary({
+                    count: share_sync.summary.active_count,
+                    time: share_time_formatter.format(
+                      new Date(share_sync.summary.latest_update),
+                    ),
+                  })
+          }
           onPrepareImport={prepare_import}
           onExportAllBoards={() => {
             void board.export_all_boards_to_file();
@@ -1815,9 +1821,11 @@
                 onEditTask={edit_list_task}
                 onArchiveTask={archive_list_task}
                 onOpenBoard={open_board}
-                onSaveAsFocus={focuses.views.length < MAX_FOCUSES
-                  ? save_explorer_as_focus
-                  : undefined}
+                onSaveAsFocus={
+                  focuses.views.length < MAX_FOCUSES
+                    ? save_explorer_as_focus
+                    : undefined
+                }
               />
             {:else if active_focus}
               <FocusPage
@@ -1834,20 +1842,25 @@
             {:else}
               <WorkspaceTabs
                 {selected_view}
-                active_board_name={board.boards.find(
-                  (item) => item.id === board.active_board_id,
-                )?.name ?? m.board_title()}
+                active_board_name={
+                  board.boards.find((item) => item.id === board.active_board_id)
+                    ?.name ?? m.board_title()
+                }
                 shared_role={active_board_summary?.shared_role}
                 sync_status={active_board_summary?.sync_status}
-                last_synced_at={active_board_summary
-                  ? board.iroh_last_synced_at[active_board_summary.id]
-                  : undefined}
-                onSync={active_board_summary &&
-                (active_board_summary.shared_role === "editor" ||
-                  (active_board_summary.shared_role === "owner" &&
-                    active_board_summary.is_shared))
-                  ? () => void board.sync_iroh_board(active_board_summary.id)
-                  : undefined}
+                last_synced_at={
+                  active_board_summary
+                    ? board.iroh_last_synced_at[active_board_summary.id]
+                    : undefined
+                }
+                onSync={
+                  active_board_summary &&
+                  (active_board_summary.shared_role === "editor" ||
+                    (active_board_summary.shared_role === "owner" &&
+                      active_board_summary.is_shared))
+                    ? () => void board.sync_iroh_board(active_board_summary.id)
+                    : undefined
+                }
                 onSwitchView={switch_view}
               />
 
@@ -1861,7 +1874,9 @@
                   <Spinner />
                   <span class="sr-only">{m.board_loading()}</span>
                 </div>
-              {:else if active_view === "flow" && board.active_board_id !== null}
+              {:else if
+                active_view === "flow" && board.active_board_id !== null
+              }
                 <div class="min-h-0 min-w-0 flex-1">
                   {#key board.active_board_id}
                     <FlowView
@@ -1884,7 +1899,13 @@
                     />
                   {/key}
                 </div>
-              {:else if active_view === "gantt" && !(search_text.trim() && (board.search_pending || board.search_error))}
+              {:else if
+                active_view === "gantt" &&
+                !(
+                  search_text.trim() &&
+                  (board.search_pending || board.search_error)
+                )
+              }
                 <!-- The Gantt chart scrolls itself to keep its header and task list in view. -->
                 <div class="min-h-0 min-w-0 flex-1">
                   <GanttView
@@ -1902,22 +1923,32 @@
                     onEditTask={edit_task_by_id}
                     onDuplicateTask={(task) => board.duplicate_task(task.id)}
                     onDuplicateTasks={(task_ids) =>
-                      void board.duplicate_tasks(task_ids)}
+                      void board.duplicate_tasks(task_ids)
+                    }
                     onSaveAsTemplate={open_save_template_dialog}
                     onExportTask={share_task}
                     onArchiveTask={(task) => board.archive_task(task.id)}
                     onUnarchiveTask={(column_id, task_id) =>
-                      board.unarchive_task(column_id, task_id)}
+                      board.unarchive_task(column_id, task_id)
+                    }
                     onDeleteTask={(task) => board.delete_task(task.id)}
                     onRescheduleTask={reschedule_task}
                     onMoveTasks={(task_ids, column_id) =>
-                      void board.move_tasks(task_ids, column_id)}
+                      void board.move_tasks(task_ids, column_id)
+                    }
                     onShiftTasks={(task_ids, days) =>
-                      void board.shift_tasks_dates(task_ids, days)}
+                      void board.shift_tasks_dates(task_ids, days)
+                    }
                     read_only={active_board_read_only}
                   />
                 </div>
-              {:else if active_view === "table" && !(search_text.trim() && (board.search_pending || board.search_error))}
+              {:else if
+                active_view === "table" &&
+                !(
+                  search_text.trim() &&
+                  (board.search_pending || board.search_error)
+                )
+              }
                 <!-- The table scrolls itself to keep its header in view. -->
                 <div class="min-h-0 min-w-0 flex-1">
                   <TableView
@@ -1935,17 +1966,21 @@
                     onSaveAsTemplate={open_save_template_dialog}
                     onExportTask={share_task}
                     onSetPriority={(task, priority) =>
-                      void board.set_tasks_priority([task.id], priority)}
+                      void board.set_tasks_priority([task.id], priority)
+                    }
                     onCompleteTask={(task) =>
-                      void board.complete_tasks([task.id])}
+                      void board.complete_tasks([task.id])
+                    }
                     onToggleChecklistItem={(task, item_id, completed) =>
                       void board.update_task(
                         task.id,
                         with_checklist_item(task, item_id, completed),
-                      )}
+                      )
+                    }
                     onArchiveTask={(task) => board.archive_task(task.id)}
                     onUnarchiveTask={(column_id, task_id) =>
-                      board.unarchive_task(column_id, task_id)}
+                      board.unarchive_task(column_id, task_id)
+                    }
                     onDeleteTask={(task) => board.delete_task(task.id)}
                     read_only={active_board_read_only}
                   />
@@ -1957,9 +1992,11 @@
                   bind:viewport={workspace_viewport}
                 >
                   <div
-                    class={active_view === "board"
-                      ? "min-h-full px-5 pb-5 pt-7"
-                      : "min-h-full p-5"}
+                    class={
+                      active_view === "board"
+                        ? "min-h-full px-5 pb-5 pt-7"
+                        : "min-h-full p-5"
+                    }
                   >
                     {#if active_view === "statistics"}
                       <StatisticsView
@@ -2006,21 +2043,25 @@
                         }
                         expand_all={board.calendar_expand_all}
                         onExpandAllChange={(expanded) =>
-                          void board.set_calendar_expand_all(expanded)}
+                          void board.set_calendar_expand_all(expanded)
+                        }
                         onViewTask={view_task_by_id}
                         onViewArchivedTask={view_archived_task}
                         onCopyTaskLink={copy_task_link}
                         onEditTask={edit_task_by_id}
                         onDuplicateTask={(task) =>
-                          board.duplicate_task(task.id)}
+                          board.duplicate_task(task.id)
+                        }
                         onSaveAsTemplate={open_save_template_dialog}
                         onExportTask={share_task}
                         onAddTask={open_add_task_for_date}
                         onArchiveTask={(task) => board.archive_task(task.id)}
                         onCompleteTask={(task) =>
-                          void board.complete_tasks([task.id])}
+                          void board.complete_tasks([task.id])
+                        }
                         onUnarchiveTask={(column_id, task_id) =>
-                          board.unarchive_task(column_id, task_id)}
+                          board.unarchive_task(column_id, task_id)
+                        }
                         onDeleteTask={(task) => board.delete_task(task.id)}
                         onRescheduleTask={reschedule_task}
                         read_only={active_board_read_only}
@@ -2033,11 +2074,13 @@
                         onAddColumn={open_add_column_dialog}
                         onAddTask={add_task_routine}
                         onImportTask={(column_id) =>
-                          void prepare_task_import(column_id)}
+                          void prepare_task_import(column_id)
+                        }
                         onViewTask={(task, column_idx, task_idx) =>
                           view_task_routine(task, () =>
                             edit_task_routine(column_idx, task_idx),
-                          )}
+                          )
+                        }
                         onEditTask={edit_task_routine}
                         onCopyTaskLink={copy_task_link}
                         onSaveAsTemplate={open_save_template_dialog}
@@ -2137,12 +2180,14 @@
           column_items={task_column_items}
           onSubmit={handle_task_column_select}
           title={pending_import_task ? m.task_import() : m.task_add_card()}
-          description={pending_import_task
-            ? m.ui_select_the_column_where_this_task_should_be_imported()
-            : m.ui_select_the_column_for_the_new_card()}
-          submit_label={pending_import_task
-            ? m.common_import()
-            : m.ui_continue()}
+          description={
+            pending_import_task
+              ? m.ui_select_the_column_where_this_task_should_be_imported()
+              : m.ui_select_the_column_for_the_new_card()
+          }
+          submit_label={
+            pending_import_task ? m.common_import() : m.ui_continue()
+          }
         />
 
         <TaskTransferDialog
@@ -2179,15 +2224,17 @@
           bind:open={task_dialog_open}
           mode={task_dialog_mode}
           view_task={view_board_task ?? view_task}
-          onToggleChecklistItem={view_board_task
-            ? toggle_view_task_item
-            : undefined}
+          onToggleChecklistItem={
+            view_board_task ? toggle_view_task_item : undefined
+          }
           onEdit={active_board_read_only ? undefined : view_task_edit_callback}
           onView={view_task ? show_task_details : undefined}
           onViewTask={(task) => view_task_by_id(task)}
-          history={board.active_board_id === null
-            ? undefined
-            : { board_id: board.active_board_id, columns: board.columns }}
+          history={
+            board.active_board_id === null
+              ? undefined
+              : { board_id: board.active_board_id, columns: board.columns }
+          }
           bind:task={dialog_task}
           label_suggestions={board.labels}
           card_reference_options={board.columns.flatMap((column) =>

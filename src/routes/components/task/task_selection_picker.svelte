@@ -92,8 +92,9 @@
           checked={active_filter_ids.length === 0}
           closeOnSelect={false}
           onCheckedChange={() => (filter_column_ids = [])}
-          >{m.explorer_all_columns()}</DropdownMenu.CheckboxItem
         >
+          {m.explorer_all_columns()}
+        </DropdownMenu.CheckboxItem>
         <DropdownMenu.Separator />
         {#each columns as column (column.id)}
           <DropdownMenu.CheckboxItem
@@ -102,42 +103,50 @@
             onCheckedChange={(checked) =>
               (filter_column_ids = checked
                 ? [...active_filter_ids, column.id]
-                : active_filter_ids.filter((id) => id !== column.id))}
-            ><span class="truncate">{column.name}</span
-            ></DropdownMenu.CheckboxItem
+                : active_filter_ids.filter((id) => id !== column.id))
+            }
           >
+            <span class="truncate">{column.name}</span>
+          </DropdownMenu.CheckboxItem>
         {/each}
       </DropdownMenu.Content>
     </DropdownMenu.Root>
   </div>
   <div class="flex shrink-0 items-center justify-between gap-3">
-    <span class="text-xs tabular-nums text-muted-foreground"
-      >{query.trim()
+    <span class="text-xs tabular-nums text-muted-foreground">
+      {query.trim()
         ? m.share_matching_tasks({ count: visible_ids.length })
-        : m.share_available_tasks({ count: visible_ids.length })}</span
-    >
+        : m.share_available_tasks({ count: visible_ids.length })}
+    </span>
     <div class="flex gap-1">
       <Button
         variant="ghost"
         size="sm"
-        disabled={disabled ||
+        disabled={
+          disabled ||
           !visible_ids.length ||
-          visible_ids.every((id) => selected_task_ids.includes(id))}
+          visible_ids.every((id) => selected_task_ids.includes(id))
+        }
         onclick={() =>
-          apply(
-            select_visible_tasks(columns, visible_columns, selection, true),
-          )}>{m.ui_select_all()}</Button
+          apply(select_visible_tasks(columns, visible_columns, selection, true))
+        }
       >
+        {m.ui_select_all()}
+      </Button>
       <Button
         variant="ghost"
         size="sm"
-        disabled={disabled ||
-          visible_ids.every((id) => !selected_task_ids.includes(id))}
+        disabled={
+          disabled || visible_ids.every((id) => !selected_task_ids.includes(id))
+        }
         onclick={() =>
           apply(
             select_visible_tasks(columns, visible_columns, selection, false),
-          )}>{m.ui_clear_all()}</Button
+          )
+        }
       >
+        {m.ui_clear_all()}
+      </Button>
     </div>
   </div>
   <ScrollArea
@@ -160,11 +169,15 @@
           >
             <Checkbox
               {disabled}
-              checked={selected_column_ids.includes(column.id) &&
-                selected_count === all_ids.length}
-              indeterminate={selected_column_ids.includes(column.id) &&
+              checked={
+                selected_column_ids.includes(column.id) &&
+                selected_count === all_ids.length
+              }
+              indeterminate={
+                selected_column_ids.includes(column.id) &&
                 all_ids.length > 0 &&
-                selected_count < all_ids.length}
+                selected_count < all_ids.length
+              }
               onCheckedChange={(checked) =>
                 apply(
                   select_column_tasks(
@@ -173,16 +186,15 @@
                     column.id,
                     checked === true,
                   ),
-                )}
+                )
+              }
             />
-            <span class="min-w-0 flex-1 truncate text-sm font-medium"
-              >{column.name}</span
-            >
-            <span class="text-xs tabular-nums text-muted-foreground"
-              >{formatNumber(selected_count)}/{formatNumber(
-                all_ids.length,
-              )}</span
-            >
+            <span class="min-w-0 flex-1 truncate text-sm font-medium">
+              {column.name}
+            </span>
+            <span class="text-xs tabular-nums text-muted-foreground">
+              {formatNumber(selected_count)}/{formatNumber(all_ids.length)}
+            </span>
           </label>
           {#if column.tasks.length > 0}
             <div class="border-t px-2 py-1">
@@ -202,16 +214,20 @@
                           task.id,
                           checked === true,
                         ),
-                      )}
+                      )
+                    }
                   />
                   <span class="min-w-0 flex-1">
-                    <span class="block wrap-anywhere text-sm"
-                      >{task.title || m.task_untitled()}</span
-                    >
-                    {#if task.labels.length > 0}<span
+                    <span class="block wrap-anywhere text-sm">
+                      {task.title || m.task_untitled()}
+                    </span>
+                    {#if task.labels.length > 0}
+                      <span
                         class="block wrap-anywhere text-xs text-muted-foreground"
-                        >{task.labels.join(" · ")}</span
-                      >{/if}
+                      >
+                        {task.labels.join(" · ")}
+                      </span>
+                    {/if}
                   </span>
                 </label>
               {/each}

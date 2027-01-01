@@ -169,9 +169,9 @@
             <ListTodoIcon class="size-5 text-primary" />
             {m.task_explorer()}
           </Sheet.Title>
-          <Sheet.Description class="sr-only"
-            >{m.explorer_description()}</Sheet.Description
-          >
+          <Sheet.Description class="sr-only">
+            {m.explorer_description()}
+          </Sheet.Description>
         </div>
         <Button
           variant="ghost"
@@ -190,12 +190,16 @@
         <InputGroup.Root class="min-w-0 flex-[2]">
           <InputGroup.Input
             id="task-explorer-search"
-            placeholder={filters.board_ids === null
-              ? m.explorer_search_all()
-              : m.explorer_search_selected()}
-            aria-label={filters.board_ids === null
-              ? m.explorer_search_all()
-              : m.explorer_search_selected()}
+            placeholder={
+              filters.board_ids === null
+                ? m.explorer_search_all()
+                : m.explorer_search_selected()
+            }
+            aria-label={
+              filters.board_ids === null
+                ? m.explorer_search_all()
+                : m.explorer_search_selected()
+            }
             bind:value={filters.search_text}
           />
           <InputGroup.Addon><SearchIcon /></InputGroup.Addon>
@@ -212,9 +216,9 @@
           {/if}
         </InputGroup.Root>
         <div class="min-w-[9rem] flex-1">
-          <span id="task-explorer-board-label" class="sr-only"
-            >{m.explorer_scope()}</span
-          >
+          <span id="task-explorer-board-label" class="sr-only">
+            {m.explorer_scope()}
+          </span>
           <BoardScopeMenu
             id="task-explorer-board"
             {boards}
@@ -236,14 +240,13 @@
     <div class="flex min-h-0 flex-1 flex-col px-4 py-3">
       {#if all_task_items_error && !loading && entries.length === 0}
         <Empty.Root class="h-full border-none">
-          <Empty.Header
-            ><Empty.Title>{m.explorer_load_error()}</Empty.Title>
-            <Empty.Description>{m.explorer_retry_hint()}</Empty.Description
-            ></Empty.Header
-          >
-          <Button variant="outline" onclick={() => onSearchAllTasks(query)}
-            >{m.common_retry()}</Button
-          >
+          <Empty.Header>
+            <Empty.Title>{m.explorer_load_error()}</Empty.Title>
+            <Empty.Description>{m.explorer_retry_hint()}</Empty.Description>
+          </Empty.Header>
+          <Button variant="outline" onclick={() => onSearchAllTasks(query)}>
+            {m.common_retry()}
+          </Button>
         </Empty.Root>
       {:else if loading && entries.length === 0}
         <div
@@ -257,21 +260,22 @@
           <Empty.Header>
             <Empty.Media variant="icon"><ListTodoIcon /></Empty.Media>
             <Empty.Title>{empty_title}</Empty.Title>
-            <Empty.Description
-              >{filters.board_ids?.length === 0
+            <Empty.Description>
+              {filters.board_ids?.length === 0
                 ? m.explorer_select_board_hint()
                 : filters.searching
                   ? m.explorer_search_hint()
                   : m.explorer_empty_scope({
                       name: scope_name,
-                    })}</Empty.Description
-            >
+                    })}
+            </Empty.Description>
             {#if filters.searching}
               <Button
                 variant="outline"
                 onclick={() => (filters.search_text = "")}
-                >{m.explorer_clear_search()}</Button
               >
+                {m.explorer_clear_search()}
+              </Button>
             {/if}
           </Empty.Header>
         </Empty.Root>
@@ -322,8 +326,10 @@
           <Button
             variant="outline"
             class="shrink-0"
-            onclick={onLoadMoreAllTasks}>{m.explorer_retry_more()}</Button
+            onclick={onLoadMoreAllTasks}
           >
+            {m.explorer_retry_more()}
+          </Button>
         {/if}
       {/if}
     </div>

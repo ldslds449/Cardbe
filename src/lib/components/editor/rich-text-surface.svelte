@@ -694,9 +694,9 @@
               >
                 <span class="min-w-0">
                   <span class="block font-medium">{command.label}</span>
-                  <span class="block truncate text-xs text-muted-foreground"
-                    >{command.description}</span
-                  >
+                  <span class="block truncate text-xs text-muted-foreground">
+                    {command.description}
+                  </span>
                 </span>
               </Button>
             {/each}

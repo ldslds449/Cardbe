@@ -30,9 +30,9 @@
 <Dialog.Root bind:open {...restProps}>
   <Dialog.Header class="sr-only">
     <Dialog.Title>{title ?? m.command_title()}</Dialog.Title>
-    <Dialog.Description
-      >{description ?? m.command_description()}</Dialog.Description
-    >
+    <Dialog.Description>
+      {description ?? m.command_description()}
+    </Dialog.Description>
   </Dialog.Header>
   <Dialog.Content class="overflow-hidden p-0" {portalProps}>
     <Command

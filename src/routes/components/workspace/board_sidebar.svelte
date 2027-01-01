@@ -349,23 +349,21 @@
         onEditFocus(view.id);
         sheet_open = false;
       }}
-      ><PencilIcon />
-      {m.common_edit()}</Item
     >
-    <Item onclick={() => onFloatFocus(view.id)}
-      ><PictureInPicture2Icon />
-      {m.focus_float_on_desktop()}</Item
-    >
+      <PencilIcon /> {m.common_edit()}
+    </Item>
+    <Item onclick={() => onFloatFocus(view.id)}>
+      <PictureInPicture2Icon /> {m.focus_float_on_desktop()}
+    </Item>
     {#if desktop_widgets.supported}
       <Item onclick={() => onDesktopFocus(view.id)}>
         <PanelsTopLeftIcon />{m.desktop_widget_add()}
       </Item>
     {/if}
     <Separator />
-    <Item variant="destructive" onclick={() => open_delete_view_dialog(view)}
-      ><Trash2Icon />
-      {m.common_delete()}</Item
-    >
+    <Item variant="destructive" onclick={() => open_delete_view_dialog(view)}>
+      <Trash2Icon /> {m.common_delete()}
+    </Item>
   {/snippet}
   <ContextMenu.Root>
     <ContextMenu.Trigger class="group/row relative block">
@@ -395,33 +393,34 @@
     {@const Item = kind === "context" ? ContextMenu.Item : DropdownMenu.Item}
     {@const Separator =
       kind === "context" ? ContextMenu.Separator : DropdownMenu.Separator}
-    <Item onclick={() => void copyBoardLink(item.id)}
-      ><LinkIcon />{m.deep_link_copy_board()}</Item
-    >
+    <Item onclick={() => void copyBoardLink(item.id)}>
+      <LinkIcon />{m.deep_link_copy_board()}
+    </Item>
     {#if item.shared_role === "owner"}
-      <Item onclick={() => open_rename_dialog(item)}
-        ><PencilIcon />
-        {m.board_rename_action()}</Item
-      >
+      <Item onclick={() => open_rename_dialog(item)}>
+        <PencilIcon /> {m.board_rename_action()}
+      </Item>
     {/if}
     <Item
       disabled={item.id === board_ids[0]}
       onclick={() => move_board(item.id, -1)}
-      ><ArrowUpIcon />{m.board_move_up()}</Item
     >
+      <ArrowUpIcon />{m.board_move_up()}
+    </Item>
     <Item
       disabled={item.id === board_ids.at(-1)}
       onclick={() => move_board(item.id, 1)}
-      ><ArrowDownIcon />{m.board_move_down()}</Item
     >
+      <ArrowDownIcon />{m.board_move_down()}
+    </Item>
     <Separator />
     <Item
       variant="destructive"
       disabled={boards.length <= 1}
       onclick={() => open_delete_dialog(item)}
-      ><Trash2Icon />
-      {m.common_delete()}</Item
     >
+      <Trash2Icon /> {m.common_delete()}
+    </Item>
   {/snippet}
   {@const current = item.id === active_board_id && !active_focus_id}
   <ContextMenu.Root>
@@ -434,15 +433,17 @@
         onkeydown={(event) => void board_keydown(event, item.id)}
         aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
         aria-current={current ? "page" : undefined}
-        title={item.shared_role === "owner"
-          ? item.name
-          : m.board_shared_name({
-              name: item.name,
-              permission:
-                item.shared_role === "viewer"
-                  ? m.board_read_only()
-                  : m.board_can_edit(),
-            })}
+        title={
+          item.shared_role === "owner"
+            ? item.name
+            : m.board_shared_name({
+                name: item.name,
+                permission:
+                  item.shared_role === "viewer"
+                    ? m.board_read_only()
+                    : m.board_can_edit(),
+              })
+        }
       >
         {#if item.shared_role !== "owner"}
           <UsersIcon class="size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -464,8 +465,9 @@
         <span
           class={`min-w-6 shrink-0 text-end text-xs tabular-nums group-hover/row:invisible group-focus-within/row:invisible ${item.task_count === 0 ? "text-muted-foreground/60" : "text-muted-foreground"}`}
           title={m.task_count({ count: item.task_count })}
-          >{formatNumber(item.task_count)}</span
         >
+          {formatNumber(item.task_count)}
+        </span>
       </button>
       {@render actions_button(m.board_actions({ name: item.name }), items)}
     </ContextMenu.Trigger>
@@ -519,9 +521,9 @@
       onclick={quick_switch}
     >
       <SearchIcon />
-      <span class="min-w-0 flex-1 truncate text-start"
-        >{m.quick_switch_open()}</span
-      >
+      <span class="min-w-0 flex-1 truncate text-start">
+        {m.quick_switch_open()}
+      </span>
       <Kbd.Group>
         <Kbd.Root>{primary_modifier_label}</Kbd.Root>
         <Kbd.Root>K</Kbd.Root>
@@ -545,15 +547,19 @@
         >
           <Kbd.Group>
             <Kbd.Root
-              class={active_focus_id === HOME_PAGE_ID
-                ? "bg-background"
-                : undefined}>{primary_modifier_label}</Kbd.Root
+              class={
+                active_focus_id === HOME_PAGE_ID ? "bg-background" : undefined
+              }
             >
+              {primary_modifier_label}
+            </Kbd.Root>
             <Kbd.Root
-              class={active_focus_id === HOME_PAGE_ID
-                ? "bg-background"
-                : undefined}>0</Kbd.Root
+              class={
+                active_focus_id === HOME_PAGE_ID ? "bg-background" : undefined
+              }
             >
+              0
+            </Kbd.Root>
           </Kbd.Group>
         </span>
       </button>
@@ -572,9 +578,9 @@
       <button
         type="button"
         class={`relative flex min-h-9 w-full min-w-0 items-center gap-2 rounded-md py-1.5 ps-3 pe-2 text-left text-sm transition-colors ${active_focus_id === ALL_TASKS_PAGE_ID ? "bg-muted font-medium text-foreground before:absolute before:inset-y-2 before:left-0 before:w-0.5 before:rounded-full before:bg-primary" : "text-muted-foreground hover:bg-muted/60 hover:text-foreground"}`}
-        aria-current={active_focus_id === ALL_TASKS_PAGE_ID
-          ? "page"
-          : undefined}
+        aria-current={
+          active_focus_id === ALL_TASKS_PAGE_ID ? "page" : undefined
+        }
         onclick={open_all_tasks}
       >
         <ListTodoIcon class="size-4 shrink-0 text-primary" aria-hidden="true" />
@@ -592,9 +598,9 @@
           >
             <ListFilterIcon class="size-3.5 text-primary" />
             {m.focus_section()}
-            <span class="font-normal text-muted-foreground"
-              >· {formatNumber(focuses.length)}</span
-            >
+            <span class="font-normal text-muted-foreground">
+              · {formatNumber(focuses.length)}
+            </span>
           </h3>
           {@render add_button(
             m.focus_new(),
@@ -626,9 +632,9 @@
           >
             <LayoutDashboardIcon class="size-3.5 text-primary" />
             {m.board_list()}
-            <span class="font-normal text-muted-foreground"
-              >· {formatNumber(boards.length)}</span
-            >
+            <span class="font-normal text-muted-foreground">
+              · {formatNumber(boards.length)}
+            </span>
           </h3>
           {@render add_button(m.board_new(), false, open_create_dialog)}
         </div>
@@ -754,13 +760,13 @@
   </aside>
 {/if}
 
-<Dialog.Root bind:open={create_open} draft={new_name} busy={saving}
-  ><Dialog.Content class="sm:max-w-sm"
-    ><Dialog.Header
-      ><Dialog.Title>{m.board_create()}</Dialog.Title><Dialog.Description
-        >{m.board_create_description()}</Dialog.Description
-      ></Dialog.Header
-    >
+<Dialog.Root bind:open={create_open} draft={new_name} busy={saving}>
+  <Dialog.Content class="sm:max-w-sm">
+    <Dialog.Header>
+      <Dialog.Title>{m.board_create()}</Dialog.Title><Dialog.Description>
+        {m.board_create_description()}
+      </Dialog.Description>
+    </Dialog.Header>
     <form
       class="grid gap-4"
       onsubmit={(event) => {
@@ -784,21 +790,23 @@
             if (await confirmUnsavedChanges()) {
               create_open = false;
             }
-          }}>{m.common_cancel()}</Button
-        ><Button type="submit" disabled={!new_name.trim() || saving}
-          >{m.common_create()}</Button
+          }}
         >
+          {m.common_cancel()}
+        </Button><Button type="submit" disabled={!new_name.trim() || saving}>
+          {m.common_create()}
+        </Button>
       </div>
-    </form></Dialog.Content
-  ></Dialog.Root
->
-<Dialog.Root bind:open={rename_open} draft={rename_name} busy={saving}
-  ><Dialog.Content class="sm:max-w-sm"
-    ><Dialog.Header
-      ><Dialog.Title>{m.board_rename()}</Dialog.Title><Dialog.Description
-        >{m.board_rename_description()}</Dialog.Description
-      ></Dialog.Header
-    >
+    </form>
+  </Dialog.Content>
+</Dialog.Root>
+<Dialog.Root bind:open={rename_open} draft={rename_name} busy={saving}>
+  <Dialog.Content class="sm:max-w-sm">
+    <Dialog.Header>
+      <Dialog.Title>{m.board_rename()}</Dialog.Title><Dialog.Description>
+        {m.board_rename_description()}
+      </Dialog.Description>
+    </Dialog.Header>
     <form
       class="grid gap-4"
       onsubmit={(event) => {
@@ -821,58 +829,63 @@
             if (await confirmUnsavedChanges()) {
               rename_open = false;
             }
-          }}>{m.common_cancel()}</Button
-        ><Button type="submit" disabled={!rename_name.trim() || saving}
-          >{m.common_save()}</Button
+          }}
         >
+          {m.common_cancel()}
+        </Button><Button type="submit" disabled={!rename_name.trim() || saving}>
+          {m.common_save()}
+        </Button>
       </div>
-    </form></Dialog.Content
-  ></Dialog.Root
->
-<AlertDialog.Root bind:open={delete_open}
-  ><AlertDialog.Content
-    ><AlertDialog.Header
-      ><AlertDialog.Title
-        >{m.board_delete_named_confirm({
+    </form>
+  </Dialog.Content>
+</Dialog.Root>
+<AlertDialog.Root bind:open={delete_open}>
+  <AlertDialog.Content>
+    <AlertDialog.Header>
+      <AlertDialog.Title>
+        {m.board_delete_named_confirm({
           name: selected_board?.name ?? m.board_title(),
-        })}</AlertDialog.Title
-      ><AlertDialog.Description
-        >{archived_count
+        })}
+      </AlertDialog.Title><AlertDialog.Description>
+        {archived_count
           ? m.board_delete_description_with_archives({
               count: archived_count,
             })
-          : m.board_delete_description()}</AlertDialog.Description
-      ></AlertDialog.Header
-    ><AlertDialog.Footer
-      ><AlertDialog.Cancel disabled={saving}
-        >{m.common_cancel()}</AlertDialog.Cancel
-      ><AlertDialog.Action
+          : m.board_delete_description()}
+      </AlertDialog.Description>
+    </AlertDialog.Header><AlertDialog.Footer>
+      <AlertDialog.Cancel disabled={saving}>
+        {m.common_cancel()}
+      </AlertDialog.Cancel><AlertDialog.Action
         variant="destructive"
         disabled={saving}
-        onclick={() => void remove()}>{m.common_delete()}</AlertDialog.Action
-      ></AlertDialog.Footer
-    ></AlertDialog.Content
-  ></AlertDialog.Root
->
-<AlertDialog.Root bind:open={delete_view_open}
-  ><AlertDialog.Content
-    ><AlertDialog.Header
-      ><AlertDialog.Title
-        >{m.focus_delete_confirm({
+        onclick={() => void remove()}
+      >
+        {m.common_delete()}
+      </AlertDialog.Action>
+    </AlertDialog.Footer>
+  </AlertDialog.Content>
+</AlertDialog.Root>
+<AlertDialog.Root bind:open={delete_view_open}>
+  <AlertDialog.Content>
+    <AlertDialog.Header>
+      <AlertDialog.Title>
+        {m.focus_delete_confirm({
           name: selected_view?.name ?? "",
-        })}</AlertDialog.Title
-      ><AlertDialog.Description
-        >{m.focus_delete_description()}</AlertDialog.Description
-      ></AlertDialog.Header
-    ><AlertDialog.Footer
-      ><AlertDialog.Cancel disabled={saving}
-        >{m.common_cancel()}</AlertDialog.Cancel
-      ><AlertDialog.Action
+        })}
+      </AlertDialog.Title><AlertDialog.Description>
+        {m.focus_delete_description()}
+      </AlertDialog.Description>
+    </AlertDialog.Header><AlertDialog.Footer>
+      <AlertDialog.Cancel disabled={saving}>
+        {m.common_cancel()}
+      </AlertDialog.Cancel><AlertDialog.Action
         variant="destructive"
         disabled={saving}
         onclick={() => void remove_view()}
-        >{m.common_delete()}</AlertDialog.Action
-      ></AlertDialog.Footer
-    ></AlertDialog.Content
-  ></AlertDialog.Root
->
+      >
+        {m.common_delete()}
+      </AlertDialog.Action>
+    </AlertDialog.Footer>
+  </AlertDialog.Content>
+</AlertDialog.Root>

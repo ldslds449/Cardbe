@@ -147,13 +147,15 @@
                     variant="ghost"
                     size="icon-xs"
                     class="mt-0.5 shrink-0 text-muted-foreground"
-                    aria-label={collapsed[index]
-                      ? m.markdown_expand_section({
-                          title: section.heading!.text,
-                        })
-                      : m.markdown_collapse_section({
-                          title: section.heading!.text,
-                        })}
+                    aria-label={
+                      collapsed[index]
+                        ? m.markdown_expand_section({
+                            title: section.heading!.text,
+                          })
+                        : m.markdown_collapse_section({
+                            title: section.heading!.text,
+                          })
+                    }
                   >
                     <ChevronRightIcon
                       class={[

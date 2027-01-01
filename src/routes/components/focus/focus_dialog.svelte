@@ -257,9 +257,9 @@
       <ScrollArea class="min-h-0" orientation="vertical">
         <div class="grid gap-4 p-6">
           <Field.Field data-invalid={invalid_name}>
-            <Field.FieldLabel for="focus-name"
-              >{m.focus_name()}</Field.FieldLabel
-            >
+            <Field.FieldLabel for="focus-name">
+              {m.focus_name()}
+            </Field.FieldLabel>
             <Input
               id="focus-name"
               bind:value={draft.name}
@@ -273,9 +273,9 @@
             {/if}
           </Field.Field>
           <Field.Field>
-            <Field.FieldLabel for="focus-query"
-              >{m.focus_query()}</Field.FieldLabel
-            >
+            <Field.FieldLabel for="focus-query">
+              {m.focus_query()}
+            </Field.FieldLabel>
             <Input
               id="focus-query"
               bind:value={draft.filter.query}
@@ -285,9 +285,9 @@
           </Field.Field>
           <div class="grid gap-4 sm:grid-cols-2">
             <Field.Field class="min-w-0">
-              <Field.FieldLabel id="focus-boards-label"
-                >{m.focus_boards()}</Field.FieldLabel
-              >
+              <Field.FieldLabel id="focus-boards-label">
+                {m.focus_boards()}
+              </Field.FieldLabel>
               <MultiSelect
                 id="focus-boards"
                 label_id="focus-boards-label"
@@ -304,9 +304,9 @@
               />
             </Field.Field>
             <Field.Field class="min-w-0">
-              <Field.FieldLabel id="focus-columns-label"
-                >{m.focus_columns()}</Field.FieldLabel
-              >
+              <Field.FieldLabel id="focus-columns-label">
+                {m.focus_columns()}
+              </Field.FieldLabel>
               <MultiSelect
                 id="focus-columns"
                 label_id="focus-columns-label"
@@ -327,9 +327,9 @@
               {/if}
             </Field.Field>
             <Field.Field class="min-w-0">
-              <Field.FieldLabel id="focus-completion-label"
-                >{m.focus_completion()}</Field.FieldLabel
-              >
+              <Field.FieldLabel id="focus-completion-label">
+                {m.focus_completion()}
+              </Field.FieldLabel>
               <MultiSelect
                 id="focus-completion"
                 label_id="focus-completion-label"
@@ -339,9 +339,9 @@
               />
             </Field.Field>
             <Field.Field class="min-w-0">
-              <Field.FieldLabel id="focus-priority-label"
-                >{m.task_priority()}</Field.FieldLabel
-              >
+              <Field.FieldLabel id="focus-priority-label">
+                {m.task_priority()}
+              </Field.FieldLabel>
               <MultiSelect
                 id="focus-priority"
                 label_id="focus-priority-label"
@@ -407,11 +407,13 @@
           type="button"
           variant="outline"
           disabled={saving}
-          onclick={() => (open = false)}>{m.common_cancel()}</Button
+          onclick={() => (open = false)}
         >
-        <Button type="submit" disabled={saving}
-          >{view ? m.common_save() : m.common_create()}</Button
-        >
+          {m.common_cancel()}
+        </Button>
+        <Button type="submit" disabled={saving}>
+          {view ? m.common_save() : m.common_create()}
+        </Button>
       </Dialog.Footer>
     </form>
   </Dialog.Content>

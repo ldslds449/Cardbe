@@ -114,9 +114,9 @@
           {...props}
           variant="outline"
           aria-invalid={invalid || undefined}
-          aria-labelledby={labelledby
-            ? `${labelledby} ${id}-trigger`
-            : undefined}
+          aria-labelledby={
+            labelledby ? `${labelledby} ${id}-trigger` : undefined
+          }
           class={`min-w-0 flex-1 justify-start font-normal ${
             value
               ? "border-primary/30 bg-primary/5 text-foreground"
@@ -184,9 +184,9 @@
                 {m.task_time_add()}
               </Button>
             {/if}
-            <Button size="sm" onclick={() => (open = false)}
-              >{m.common_done()}</Button
-            >
+            <Button size="sm" onclick={() => (open = false)}>
+              {m.common_done()}
+            </Button>
           </div>
         </div>
       </ScrollArea>

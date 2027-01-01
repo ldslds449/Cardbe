@@ -149,22 +149,22 @@
         <Menubar.Menu>
           <Menubar.Trigger>{m.menu_file()}</Menubar.Trigger>
           <Menubar.Content>
-            <Menubar.Item onclick={() => void onPrepareTaskImport()}
-              >{m.task_import()}</Menubar.Item
-            >
-            <Menubar.Item onclick={() => void board.export_to_file()}
-              >{m.menu_export_board()}</Menubar.Item
-            >
-            <Menubar.Item onclick={() => void onPrepareImport()}
-              >{m.menu_import_board()}</Menubar.Item
-            >
+            <Menubar.Item onclick={() => void onPrepareTaskImport()}>
+              {m.task_import()}
+            </Menubar.Item>
+            <Menubar.Item onclick={() => void board.export_to_file()}>
+              {m.menu_export_board()}
+            </Menubar.Item>
+            <Menubar.Item onclick={() => void onPrepareImport()}>
+              {m.menu_import_board()}
+            </Menubar.Item>
             <Menubar.Separator />
-            <Menubar.Item onclick={() => void onExportAllBoards()}
-              >{m.menu_backup()}</Menubar.Item
-            >
-            <Menubar.Item onclick={() => void onImportAllBoards()}
-              >{m.menu_restore()}</Menubar.Item
-            >
+            <Menubar.Item onclick={() => void onExportAllBoards()}>
+              {m.menu_backup()}
+            </Menubar.Item>
+            <Menubar.Item onclick={() => void onImportAllBoards()}>
+              {m.menu_restore()}
+            </Menubar.Item>
           </Menubar.Content>
         </Menubar.Menu>
         <Menubar.Menu>
@@ -246,12 +246,12 @@
               </Menubar.Item>
               <Menubar.Separator />
             {/if}
-            <Menubar.Item onclick={onOpenIrohShare}
-              >{m.board_sharing()}</Menubar.Item
-            >
-            <Menubar.Item onclick={onOpenBoardShare}
-              >{m.board_publish_open()}</Menubar.Item
-            >
+            <Menubar.Item onclick={onOpenIrohShare}>
+              {m.board_sharing()}
+            </Menubar.Item>
+            <Menubar.Item onclick={onOpenBoardShare}>
+              {m.board_publish_open()}
+            </Menubar.Item>
           </Menubar.Content>
         </Menubar.Menu>
         <Menubar.Menu>
@@ -266,9 +266,9 @@
                 </Kbd.Group>
               </Menubar.Shortcut>
             </Menubar.Item>
-            <Menubar.Item onclick={() => openSettings("plugins")}
-              >{m.menu_plugins()}</Menubar.Item
-            >
+            <Menubar.Item onclick={() => openSettings("plugins")}>
+              {m.menu_plugins()}
+            </Menubar.Item>
           </Menubar.Content>
         </Menubar.Menu>
         <Menubar.Menu>
@@ -297,12 +297,14 @@
           count: pending_device_count,
         })}
         title={m.ui_review_device_approval_requests()}
-        ><ShieldCheckIcon class="size-4" />
+      >
+        <ShieldCheckIcon class="size-4" />
         <span class="hidden xl:inline">{m.ui_device_requests()}</span><span
           class="rounded-full bg-primary px-1.5 text-xs text-primary-foreground"
-          >{formatNumber(pending_device_count)}</span
-        ></Button
-      >
+        >
+          {formatNumber(pending_device_count)}
+        </span>
+      </Button>
     {/if}
     {#if removed_access_count > 0}
       <Button
@@ -314,12 +316,14 @@
           count: formatNumber(removed_access_count),
         })}
         title={m.ui_request_access_to_shared_boards_again()}
-        ><LinkIcon class="size-4" />
+      >
+        <LinkIcon class="size-4" />
         <span>{m.share_request_access_again()}</span><span
           class="rounded-full bg-destructive px-1.5 text-xs text-white"
-          >{formatNumber(removed_access_count)}</span
-        ></Button
-      >
+        >
+          {formatNumber(removed_access_count)}
+        </span>
+      </Button>
     {/if}
     {#if web_publish_count > 0}
       <Button
@@ -348,9 +352,9 @@
           ></span>
         </span>
         <span class="hidden xl:inline">{m.board_publish()}</span>
-        <span class="text-xs tabular-nums text-muted-foreground"
-          >{formatNumber(web_publish_count)}</span
-        >
+        <span class="text-xs tabular-nums text-muted-foreground">
+          {formatNumber(web_publish_count)}
+        </span>
       </Button>
     {/if}
 
@@ -477,18 +481,20 @@
             disabled={board.notification_setting_updating}
             closeOnSelect={false}
             onCheckedChange={(enabled) =>
-              void board.set_notify_enabled(enabled)}
+              void board.set_notify_enabled(enabled)
+            }
           >
             {m.notification_due_enabled()}
           </DropdownMenu.CheckboxItem>
           <DropdownMenu.Separator />
-          <DropdownMenu.Label
-            >{m.notification_reminder_label()}</DropdownMenu.Label
-          >
+          <DropdownMenu.Label>
+            {m.notification_reminder_label()}
+          </DropdownMenu.Label>
           <DropdownMenu.RadioGroup
             value={String(board.notify_reminder_minutes)}
             onValueChange={(value) =>
-              void board.set_notify_reminder(Number(value))}
+              void board.set_notify_reminder(Number(value))
+            }
           >
             {#each reminderMinutes as minutes (minutes)}
               <DropdownMenu.RadioItem
@@ -501,9 +507,9 @@
             {/each}
           </DropdownMenu.RadioGroup>
           <DropdownMenu.Separator />
-          <DropdownMenu.Item onclick={() => openSettings("notifications")}
-            >{m.notification_more_settings()}</DropdownMenu.Item
-          >
+          <DropdownMenu.Item onclick={() => openSettings("notifications")}>
+            {m.notification_more_settings()}
+          </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu.Root>
 
@@ -516,12 +522,16 @@
           size="icon-sm"
           class="flex-none"
           aria-pressed={board.task_expand_mode}
-          aria-label={board.task_expand_mode
-            ? m.task_details_hide()
-            : m.task_details_show()}
-          title={board.task_expand_mode
-            ? m.task_details_hide()
-            : m.task_details_show()}
+          aria-label={
+            board.task_expand_mode
+              ? m.task_details_hide()
+              : m.task_details_show()
+          }
+          title={
+            board.task_expand_mode
+              ? m.task_details_hide()
+              : m.task_details_show()
+          }
         >
           <EyeIcon
             class={cn(

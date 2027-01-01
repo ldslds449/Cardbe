@@ -5,7 +5,9 @@
   const completed = $derived(items.filter((item) => item.completed).length);
 </script>
 
-{#if items.length > 0}{m.task_checklist_progress({
+{#if items.length > 0}
+  {m.task_checklist_progress({
     completed,
     total: items.length,
-  })}{/if}
+  })}
+{/if}

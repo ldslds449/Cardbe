@@ -33,9 +33,9 @@
     >
       <Field.Set>
         <Field.Field>
-          <Field.FieldLabel for="template-name"
-            >{m.task_template_name()}</Field.FieldLabel
-          >
+          <Field.FieldLabel for="template-name">
+            {m.task_template_name()}
+          </Field.FieldLabel>
           <Input id="template-name" bind:value={name} required />
           <Field.Description>{m.template_reset_fields()}</Field.Description>
         </Field.Field>

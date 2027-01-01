@@ -148,8 +148,9 @@
             <Command.Shortcut
               class="tabular-nums"
               title={m.task_count({ count: item.task_count })}
-              >{formatNumber(item.task_count)}</Command.Shortcut
             >
+              {formatNumber(item.task_count)}
+            </Command.Shortcut>
           </Command.Item>
         {/each}
       </Command.Group>

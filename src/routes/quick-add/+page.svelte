@@ -429,17 +429,19 @@
       {#if mode === "task"}
         <label
           for="quick-add-task-title"
-          class="text-xs font-medium text-muted-foreground">{m.ui_task()}</label
+          class="text-xs font-medium text-muted-foreground"
         >
+          {m.ui_task()}
+        </label>
       {/if}
       <Input
         id={mode === "task" ? "quick-add-task-title" : undefined}
         bind:ref={title_input}
         bind:value={title}
         maxlength={200}
-        placeholder={mode === "task"
-          ? m.ui_what_needs_doing()
-          : m.ui_note_title_optional()}
+        placeholder={
+          mode === "task" ? m.ui_what_needs_doing() : m.ui_note_title_optional()
+        }
         aria-label={mode === "task" ? m.ui_task_title() : m.note_name()}
         autocomplete="off"
         class="focus-visible:shadow-none focus-visible:ring-2 focus-visible:ring-ring/40"
@@ -451,8 +453,9 @@
         <label
           for="quick-add-board"
           class="text-xs font-medium text-muted-foreground"
-          >{m.ui_add_to_board()}</label
         >
+          {m.ui_add_to_board()}
+        </label>
         <Select.Root
           type="single"
           bind:value={selected_board_id}
@@ -463,10 +466,10 @@
             id="quick-add-board"
             class="w-full data-[size=default]:h-10 bg-background focus-visible:shadow-none focus-visible:ring-2 focus-visible:ring-ring/40"
           >
-            <span class="truncate"
-              >{boards.find((target) => String(target.id) === selected_board_id)
-                ?.name ?? ""}</span
-            >
+            <span class="truncate">
+              {boards.find((target) => String(target.id) === selected_board_id)
+                ?.name ?? ""}
+            </span>
           </Select.Trigger>
           <Select.Content>
             {#each boards as target (target.id)}
@@ -480,8 +483,9 @@
           <label
             for="quick-add-column"
             class="text-xs font-medium text-muted-foreground"
-            >{m.ui_add_to_column()}</label
           >
+            {m.ui_add_to_column()}
+          </label>
           <Select.Root
             type="single"
             bind:value={column_id}
@@ -492,12 +496,12 @@
               aria-label={m.ui_task_column()}
               class="w-full data-[size=default]:h-10 bg-background focus-visible:shadow-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
-              <span class="truncate"
-                >{columns.length === 0
+              <span class="truncate">
+                {columns.length === 0
                   ? m.ui_no_columns_yet()
                   : (columns.find((column) => String(column.id) === column_id)
-                      ?.name ?? "")}</span
-              >
+                      ?.name ?? "")}
+              </span>
             </Select.Trigger>
             <Select.Content>
               {#each columns as column (column.id)}
@@ -510,8 +514,9 @@
           <label
             for="quick-add-priority"
             class="text-xs font-medium text-muted-foreground"
-            >{m.task_priority()}</label
           >
+            {m.task_priority()}
+          </label>
           <Select.Root
             type="single"
             bind:value={
@@ -526,11 +531,9 @@
               id="quick-add-priority"
               class="w-full data-[size=default]:h-10 bg-background focus-visible:shadow-none focus-visible:ring-2 focus-visible:ring-ring/40"
             >
-              <span class="truncate"
-                >{priority
-                  ? priority_label(priority)
-                  : m.task_priority_none()}</span
-              >
+              <span class="truncate">
+                {priority ? priority_label(priority) : m.task_priority_none()}
+              </span>
             </Select.Trigger>
             <Select.Content>
               <Select.Item
@@ -549,9 +552,9 @@
     <Textarea
       bind:value={details}
       class="h-20 min-h-20 flex-none resize-none focus-visible:shadow-none focus-visible:ring-2 focus-visible:ring-ring/40"
-      placeholder={mode === "task"
-        ? m.ui_details_optional()
-        : m.ui_capture_your_thought()}
+      placeholder={
+        mode === "task" ? m.ui_details_optional() : m.ui_capture_your_thought()
+      }
       aria-label={mode === "task" ? m.task_details_label() : m.note_content()}
     />
 
@@ -562,15 +565,15 @@
         {#if error}
           <span class="text-destructive">{error_message}</span>
         {:else if mode === "task" && !loading && columns.length === 0}
-          <span class="text-muted-foreground"
-            >{m.ui_create_a_column_in_cardbe_before_adding_a_task()}</span
-          >
+          <span class="text-muted-foreground">
+            {m.ui_create_a_column_in_cardbe_before_adding_a_task()}
+          </span>
         {:else}
-          <span class="text-muted-foreground"
-            >{m.ui_modifier_enter_to_add_esc_to_close({
+          <span class="text-muted-foreground">
+            {m.ui_modifier_enter_to_add_esc_to_close({
               modifier: primary_modifier_label,
-            })}</span
-          >
+            })}
+          </span>
         {/if}
       </div>
       <Button

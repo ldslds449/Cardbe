@@ -65,8 +65,9 @@
       checked={selected.includes(option.value)}
       closeOnSelect={false}
       onCheckedChange={(checked) => toggle(option.value, checked)}
-      >{option.label}</DropdownMenu.CheckboxItem
     >
+      {option.label}
+    </DropdownMenu.CheckboxItem>
   {/each}
 {/snippet}
 
@@ -93,8 +94,9 @@
         <DropdownMenu.Group>
           <DropdownMenu.GroupHeading
             class="text-xs font-medium text-muted-foreground"
-            >{group.name}</DropdownMenu.GroupHeading
           >
+            {group.name}
+          </DropdownMenu.GroupHeading>
           {@render items(group.options)}
         </DropdownMenu.Group>
       {/if}

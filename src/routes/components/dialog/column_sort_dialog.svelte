@@ -96,9 +96,9 @@
       <Dialog.Title>
         {m.column_sort_dialog_title({ name: column_name })}
       </Dialog.Title>
-      <Dialog.Description
-        >{m.column_sort_dialog_description()}</Dialog.Description
-      >
+      <Dialog.Description>
+        {m.column_sort_dialog_description()}
+      </Dialog.Description>
     </Dialog.Header>
     <div class="space-y-3">
       {#each levels as level, index (level.key)}
@@ -222,8 +222,10 @@
         variant="outline"
         onclick={() => {
           open = false;
-        }}>{m.common_cancel()}</Button
+        }}
       >
+        {m.common_cancel()}
+      </Button>
       <Button onclick={apply}>{m.column_sort_apply()}</Button>
     </Dialog.Footer>
   </Dialog.Content>

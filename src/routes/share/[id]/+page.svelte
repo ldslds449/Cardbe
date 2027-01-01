@@ -171,13 +171,13 @@
 </script>
 
 <svelte:head>
-  <title
-    >{response
+  <title>
+    {response
       ? `${response.snapshot.title} · Cardbe`
       : share_error
         ? m.ui_share_unavailable_cardbe()
-        : m.ui_loading_shared_board()}</title
-  >
+        : m.ui_loading_shared_board()}
+  </title>
   <meta name="robots" content="noindex,nofollow" />
 </svelte:head>
 
@@ -310,11 +310,13 @@
             disabled={refresh_in_progress}
             onclick={() => void refresh_share()}
             aria-label={m.ui_refresh_shared_board()}
-            title={last_checked_at
-              ? m.share_refresh_checked({
-                  time: last_checked_at.toLocaleTimeString(getLocale()),
-                })
-              : m.ui_refresh_now()}
+            title={
+              last_checked_at
+                ? m.share_refresh_checked({
+                    time: last_checked_at.toLocaleTimeString(getLocale()),
+                  })
+                : m.ui_refresh_now()
+            }
           >
             <RefreshCwIcon
               class={refresh_in_progress ? "size-4 animate-spin" : "size-4"}
@@ -337,8 +339,9 @@
             aria-selected={active_view === "board"}
             aria-current={active_view === "board" ? "page" : undefined}
             onclick={() => (active_view = "board")}
-            ><KanbanIcon class="size-4" />{m.board_title()}</Button
           >
+            <KanbanIcon class="size-4" />{m.board_title()}
+          </Button>
           <Button
             variant={active_view === "calendar" ? "default" : "ghost"}
             size="sm"
@@ -347,17 +350,17 @@
             aria-selected={active_view === "calendar"}
             aria-current={active_view === "calendar" ? "page" : undefined}
             onclick={() => (active_view = "calendar")}
-            ><CalendarDaysIcon class="size-4" />{m.workspace_calendar()}</Button
           >
+            <CalendarDaysIcon class="size-4" />{m.workspace_calendar()}
+          </Button>
         </div>
         <span class="text-xs tabular-nums text-muted-foreground">
           {m.ui_viewing()}
-          <strong class="font-medium text-foreground"
-            >{active_view === "board"
-              ? m.board_title()
-              : m.workspace_calendar()}</strong
-          >
-          · {m.share_viewing_count({
+          <strong class="font-medium text-foreground">
+            {active_view === "board" ? m.board_title() : m.workspace_calendar()}
+          </strong>
+          ·
+          {m.share_viewing_count({
             visible: matching_task_count,
             total: all_tasks.length,
           })}

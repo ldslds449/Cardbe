@@ -28,9 +28,9 @@
 </script>
 
 <div class="grid min-w-0 gap-1">
-  <label for={id} class="text-xs font-medium text-muted-foreground"
-    >{label}</label
-  >
+  <label for={id} class="text-xs font-medium text-muted-foreground">
+    {label}
+  </label>
   <div class="flex items-center gap-1">
     <Popover.Root bind:open>
       <Popover.Trigger>
@@ -44,13 +44,13 @@
             aria-describedby={describedby}
           >
             <CalendarIcon class="size-4" />
-            <span class="truncate"
-              >{value
+            <span class="truncate">
+              {value
                 ? formatDate(new Date(`${value}T00:00:00`), {
                     dateStyle: "medium",
                   })
-                : m.date_select()}</span
-            >
+                : m.date_select()}
+            </span>
           </Button>
         {/snippet}
       </Popover.Trigger>
@@ -75,8 +75,10 @@
         variant="ghost"
         size="icon-sm"
         aria-label={m.date_clear({ name: label })}
-        onclick={() => (value = "")}><XIcon class="size-4" /></Button
+        onclick={() => (value = "")}
       >
+        <XIcon class="size-4" />
+      </Button>
     {/if}
   </div>
 </div>

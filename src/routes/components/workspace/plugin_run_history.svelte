@@ -91,14 +91,19 @@
 </script>
 
 {#snippet statusIcon(value: PluginRun["status"])}
-  {#if value === "running"}<Spinner aria-hidden="true" />
-  {:else if value === "success"}<CircleCheckIcon aria-hidden="true" />
-  {:else if value === "failed"}<CircleAlertIcon aria-hidden="true" />
-  {:else if value === "cancelled"}<CircleSlashIcon aria-hidden="true" />
-  {:else if value === "awaiting_permission"}<ShieldAlertIcon
-      aria-hidden="true"
-    />
-  {:else}<CircleDashedIcon aria-hidden="true" />{/if}
+  {#if value === "running"}
+    <Spinner aria-hidden="true" />
+  {:else if value === "success"}
+    <CircleCheckIcon aria-hidden="true" />
+  {:else if value === "failed"}
+    <CircleAlertIcon aria-hidden="true" />
+  {:else if value === "cancelled"}
+    <CircleSlashIcon aria-hidden="true" />
+  {:else if value === "awaiting_permission"}
+    <ShieldAlertIcon aria-hidden="true" />
+  {:else}
+    <CircleDashedIcon aria-hidden="true" />
+  {/if}
 {/snippet}
 
 <Dialog.Root bind:open>
@@ -109,9 +114,11 @@
       <Dialog.Title>{m.plugin_logs()}</Dialog.Title>
       <Dialog.Description>{name}</Dialog.Description>
     </Dialog.Header>
-    {#if error}<p role="alert" class="text-sm text-destructive">
+    {#if error}
+      <p role="alert" class="text-sm text-destructive">
         {pluginErrorMessage(error)}
-      </p>{/if}
+      </p>
+    {/if}
     {#if !runs.length}
       <p role="status" class="text-sm text-muted-foreground">
         {pending ? m.ui_loading() : m.plugin_no_runs()}
@@ -122,7 +129,8 @@
       >
         <ScrollArea class="min-h-0 rounded-md border">
           <ul class="space-y-0.5 p-1" aria-label={m.plugin_run_list()}>
-            {#each runs as run (run.id)}<li>
+            {#each runs as run (run.id)}
+              <li>
                 <Button
                   variant="ghost"
                   aria-current={run.id === selected?.id ? "true" : undefined}
@@ -133,19 +141,20 @@
                   ]}
                   onclick={() => (selectedId = run.id)}
                 >
-                  <span class={["mt-0.5 self-start", statusTone[run.status]]}
-                    >{@render statusIcon(run.status)}</span
-                  >
+                  <span class={["mt-0.5 self-start", statusTone[run.status]]}>
+                    {@render statusIcon(run.status)}
+                  </span>
                   <span class="min-w-0 flex-1">
-                    <span class="block truncate text-sm"
-                      >{formatDateTime(run.started_at)}</span
-                    >
-                    <span class="block truncate text-xs text-muted-foreground"
-                      >{pluginRunStatus(run.status)} · {trigger(run)}</span
-                    >
+                    <span class="block truncate text-sm">
+                      {formatDateTime(run.started_at)}
+                    </span>
+                    <span class="block truncate text-xs text-muted-foreground">
+                      {pluginRunStatus(run.status)} · {trigger(run)}
+                    </span>
                   </span>
                 </Button>
-              </li>{/each}
+              </li>
+            {/each}
           </ul>
         </ScrollArea>
         {#if selected}
@@ -158,13 +167,14 @@
                 <Badge
                   variant="outline"
                   class={["gap-1.5", statusTone[selected.status]]}
-                  >{@render statusIcon(selected.status)}{pluginRunStatus(
+                >
+                  {@render statusIcon(selected.status)}{pluginRunStatus(
                     selected.status,
-                  )}</Badge
-                >
-                <span class="text-sm font-medium"
-                  >{formatDateTime(selected.started_at)}</span
-                >
+                  )}
+                </Badge>
+                <span class="text-sm font-medium">
+                  {formatDateTime(selected.started_at)}
+                </span>
               </div>
               <p class="text-sm text-muted-foreground">
                 {[
@@ -183,11 +193,13 @@
               >
                 {m.plugin_run_id({ id: selected.id })}
               </p>
-              {#if selected.error}<p
+              {#if selected.error}
+                <p
                   class="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
                 >
                   {pluginErrorMessage(selected.error)}
-                </p>{/if}
+                </p>
+              {/if}
             </div>
             {#if selected.logs.length}
               <div
@@ -195,17 +207,22 @@
                 role="group"
                 aria-label={m.plugin_log_filter()}
               >
-                {#each levels.filter((level) => levelCounts[level]) as level (level)}<Button
+                {#each
+                  levels.filter((level) => levelCounts[level]) as level (level)
+                }
+                  <Button
                     size="sm"
                     variant={hidden[level] ? "ghost" : "secondary"}
                     aria-pressed={!hidden[level]}
                     class="h-7 px-2 text-xs"
                     onclick={() => (hidden[level] = !hidden[level])}
-                    >{pluginLogLevel(level)}
-                    <span class="text-muted-foreground"
-                      >{formatNumber(levelCounts[level])}</span
-                    ></Button
-                  >{/each}
+                  >
+                    {pluginLogLevel(level)}
+                    <span class="text-muted-foreground">
+                      {formatNumber(levelCounts[level])}
+                    </span>
+                  </Button>
+                {/each}
               </div>
             {/if}
             <ScrollArea
@@ -222,20 +239,24 @@
                 </p>
               {:else}
                 <ol class="py-2 pe-3 font-mono text-xs select-text">
-                  {#each visibleLogs as log, i (i)}<li
+                  {#each visibleLogs as log, i (i)}
+                    <li
                       class="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-2 px-3 py-0.5 hover:bg-muted"
                     >
-                      <span class={["font-medium", levelTone[log.level]]}
-                        >{pluginLogLevel(log.level)}</span
-                      >
+                      <span class={["font-medium", levelTone[log.level]]}>
+                        {pluginLogLevel(log.level)}
+                      </span>
                       <span
                         class={[
                           "whitespace-pre-wrap break-words",
                           log.level === "error" && "text-destructive",
                           log.level === "debug" && "text-muted-foreground",
-                        ]}>{pluginLogBody(log)}</span
+                        ]}
                       >
-                    </li>{/each}
+                        {pluginLogBody(log)}
+                      </span>
+                    </li>
+                  {/each}
                 </ol>
               {/if}
             </ScrollArea>

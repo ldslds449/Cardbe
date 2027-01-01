@@ -126,17 +126,20 @@
     >
       {#each month_names as month, index (index)}
         <Button
-          variant={selected?.year === display_year && selected.month === index
-            ? "secondary"
-            : "ghost"}
+          variant={
+            selected?.year === display_year && selected.month === index
+              ? "secondary"
+              : "ghost"
+          }
           size="sm"
           class="font-normal"
           aria-label={month_date(display_year, index).toLocaleDateString(
             getLocale(),
             { year: "numeric", month: "long" },
           )}
-          aria-pressed={selected?.year === display_year &&
-            selected.month === index}
+          aria-pressed={
+            selected?.year === display_year && selected.month === index
+          }
           onclick={() => select_month(index)}
         >
           {month.short}

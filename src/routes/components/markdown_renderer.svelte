@@ -235,9 +235,9 @@
               orientation="horizontal"
               class="code-scroll min-w-0 w-full max-w-full overflow-hidden rounded-md border"
             >
-              <pre
-                class={className ?? ""}
-                {...rest}>{@render children?.()}</pre>
+              <pre class={className ?? ""} {...rest}>{@render
+                children?.()
+              }</pre>
             </ScrollArea>
             <CodeCopyButton class="absolute top-1.5 right-1.5 z-10" />
           </div>

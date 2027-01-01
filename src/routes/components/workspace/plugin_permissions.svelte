@@ -151,11 +151,11 @@
 <Dialog.Root bind:open {busy}>
   <Dialog.Content class="z-80" showCloseButton={!busy}>
     <Dialog.Header>
-      <Dialog.Title
-        >{privateNetwork
+      <Dialog.Title>
+        {privateNetwork
           ? m.plugin_private_network_request_title()
-          : m.plugin_domain_request_title()}</Dialog.Title
-      >
+          : m.plugin_domain_request_title()}
+      </Dialog.Title>
       <Dialog.Description>
         {(privateNetwork
           ? m.plugin_private_network_request_description
@@ -184,27 +184,31 @@
           aria-describedby="plugin-domain-private-network-help"
         />
         <Field.Content>
-          <Field.Label for="plugin-domain-private-network" class="font-normal"
-            >{m.plugin_domain_request_private_network()}</Field.Label
-          >
-          <Field.Description id="plugin-domain-private-network-help"
-            >{m.plugin_domain_request_private_network_help()}</Field.Description
-          >
+          <Field.Label for="plugin-domain-private-network" class="font-normal">
+            {m.plugin_domain_request_private_network()}
+          </Field.Label>
+          <Field.Description id="plugin-domain-private-network-help">
+            {m.plugin_domain_request_private_network_help()}
+          </Field.Description>
         </Field.Content>
       </Field.Field>
     {/if}
-    {#if error}<p role="alert" class="text-sm text-destructive">
+    {#if error}
+      <p role="alert" class="text-sm text-destructive">
         {pluginErrorMessage(error)}
-      </p>{/if}
+      </p>
+    {/if}
     <Dialog.Footer>
       <Button
         variant="outline"
         disabled={busy}
-        onclick={() => void resolve(false)}>{m.plugin_domain_deny()}</Button
+        onclick={() => void resolve(false)}
       >
-      <Button disabled={busy || safeMode} onclick={() => void resolve(true)}
-        >{m.plugin_domain_allow()}</Button
-      >
+        {m.plugin_domain_deny()}
+      </Button>
+      <Button disabled={busy || safeMode} onclick={() => void resolve(true)}>
+        {m.plugin_domain_allow()}
+      </Button>
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>

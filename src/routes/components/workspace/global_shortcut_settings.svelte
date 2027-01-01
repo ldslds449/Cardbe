@@ -239,8 +239,10 @@
               "min-w-0 flex-1 truncate text-sm",
               off && "text-muted-foreground",
             ]}
-            title={label}>{label}</span
+            title={label}
           >
+            {label}
+          </span>
           <Button
             id="global-shortcut-button-{status.action}"
             variant="ghost"
@@ -275,15 +277,15 @@
                 <span class="text-muted-foreground">…</span>
               </Kbd.Group>
             {:else if is_recording}
-              <span class="text-xs text-muted-foreground"
-                >{m.settings_shortcut_recording()}</span
-              >
+              <span class="text-xs text-muted-foreground">
+                {m.settings_shortcut_recording()}
+              </span>
             {:else if status.shortcut}
               <Kbd.Group>
                 {#each status.shortcut.split("+") as key (key)}
-                  <Kbd.Root class={unavailable ? "text-warning" : undefined}
-                    >{key}</Kbd.Root
-                  >
+                  <Kbd.Root class={unavailable ? "text-warning" : undefined}>
+                    {key}
+                  </Kbd.Root>
                 {/each}
               </Kbd.Group>
             {:else}
@@ -328,15 +330,14 @@
               <DropdownMenu.Item
                 disabled={status.shortcut === status.default_shortcut}
                 onclick={() =>
-                  void save(status.action, status.default_shortcut)}
+                  void save(status.action, status.default_shortcut)
+                }
               >
                 <RotateCcwIcon />
                 {m.settings_shortcut_reset()}
-                <DropdownMenu.Shortcut class="tracking-normal"
-                  >{display_shortcut(
-                    status.default_shortcut,
-                  )}</DropdownMenu.Shortcut
-                >
+                <DropdownMenu.Shortcut class="tracking-normal">
+                  {display_shortcut(status.default_shortcut)}
+                </DropdownMenu.Shortcut>
               </DropdownMenu.Item>
               <DropdownMenu.Item
                 disabled={off}
@@ -372,8 +373,9 @@
                 size="sm"
                 class="h-auto p-0 text-xs"
                 onclick={() => void save(status.action, message.shortcut, true)}
-                >{m.settings_shortcut_take_over()}</Button
               >
+                {m.settings_shortcut_take_over()}
+              </Button>
             </p>
           {:else if unavailable}
             <p class="text-warning">{m.settings_shortcut_inactive()}</p>

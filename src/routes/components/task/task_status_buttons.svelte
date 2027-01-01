@@ -36,9 +36,9 @@
     >
       {status.label}
       {#if counts}
-        <span class="tabular-nums opacity-70"
-          >{formatNumber(counts[status.id])}</span
-        >
+        <span class="tabular-nums opacity-70">
+          {formatNumber(counts[status.id])}
+        </span>
       {/if}
     </Button>
   {/each}

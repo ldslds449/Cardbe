@@ -26,31 +26,33 @@
     aria-haspopup="menu"
     aria-label={data.task.title}
     ondblclick={() => data.onOpen(data.task)}
-    aria-describedby={data.archived
-      ? `flow-archive-${data.task.id}`
-      : undefined}
+    aria-describedby={
+      data.archived ? `flow-archive-${data.task.id}` : undefined
+    }
     style={`zoom: ${preview ?? data.scale}`}
     class={`block w-64 rounded-lg border p-3 focus-visible:ring-2 focus-visible:ring-ring ${data.archived ? "border-dashed bg-muted/40 text-muted-foreground" : "bg-card text-card-foreground shadow-sm"} ${selected ? "border-primary ring-2 ring-ring/40" : data.archived ? "border-muted-foreground/60" : "border-border"}`}
   >
     {#if data.archived}
-      <span id={`flow-archive-${data.task.id}`} class="sr-only"
-        >{m.explorer_archived()}</span
-      >
+      <span id={`flow-archive-${data.task.id}`} class="sr-only">
+        {m.explorer_archived()}
+      </span>
     {/if}
     <span class="line-clamp-3 break-words font-medium">{data.task.title}</span>
     <div
       class="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground"
     >
-      {#if data.task.priority}<PriorityIndicator
-          priority={data.task.priority}
-        />{/if}
-      {#if !data.archived}<Badge variant="secondary" class="max-w-full truncate"
-          >{data.column}</Badge
-        >{/if}
+      {#if data.task.priority}
+        <PriorityIndicator priority={data.task.priority} />
+      {/if}
+      {#if !data.archived}
+        <Badge variant="secondary" class="max-w-full truncate">
+          {data.column}
+        </Badge>
+      {/if}
       {#if data.task.due_time}<span>{formatDate(data.task.due_time)}</span>{/if}
-      {#if data.task.items.length > 0}<span
-          ><ChecklistSummary items={data.task.items} /></span
-        >{/if}
+      {#if data.task.items.length > 0}
+        <span><ChecklistSummary items={data.task.items} /></span>
+      {/if}
     </div>
   </ContextMenu.Trigger>
   <ContextMenu.Content>
@@ -58,15 +60,19 @@
       context
       onView={() => data.onOpen(data.task)}
       onCopyLink={data.onCopyLink && (() => data.onCopyLink?.(data.task))}
-      onEdit={!data.locked && !data.archived
-        ? () => data.onEdit(data.task)
-        : undefined}
-      onArchive={!data.locked && !data.archived
-        ? () => data.onArchive(data.task)
-        : undefined}
-      onDelete={!data.locked && !data.archived
-        ? () => (delete_open = true)
-        : undefined}
+      onEdit={
+        !data.locked && !data.archived
+          ? () => data.onEdit(data.task)
+          : undefined
+      }
+      onArchive={
+        !data.locked && !data.archived
+          ? () => data.onArchive(data.task)
+          : undefined
+      }
+      onDelete={
+        !data.locked && !data.archived ? () => (delete_open = true) : undefined
+      }
     >
       {#snippet afterArchive()}
         <!-- Menus ignore pending saves so they stay steady while stepping sizes. -->
@@ -75,9 +81,9 @@
             scale={data.scale}
             onScale={(change) => data.onScale(data.task.id, change, true)}
           />
-          <ContextMenu.Item onclick={() => data.onRemove(data.task.id)}
-            ><XIcon />{m.flow_remove_node()}</ContextMenu.Item
-          >
+          <ContextMenu.Item onclick={() => data.onRemove(data.task.id)}>
+            <XIcon />{m.flow_remove_node()}
+          </ContextMenu.Item>
         {/if}
       {/snippet}
     </TaskActionItems>
@@ -92,7 +98,9 @@
     onCommit={(scale) => data.onScale(data.task.id, () => scale, false)}
   />
 {/if}
-{#each [Position.Left, Position.Right, Position.Top, Position.Bottom] as position}
+{#each
+  [Position.Left, Position.Right, Position.Top, Position.Bottom] as position
+}
   <Handle
     id={position}
     class={`task-connector !size-4 !border-2 ${store.connection.inProgress ? "connecting" : ""}`}

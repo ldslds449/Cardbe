@@ -472,9 +472,9 @@
   {#if !has_value(id, entry)}
     <span class="text-muted-foreground" aria-hidden="true">–</span>
   {:else if id === "column"}
-    <span class="block truncate" title={entry.column?.name}
-      >{entry.column?.name ?? m.explorer_archived()}</span
-    >
+    <span class="block truncate" title={entry.column?.name}>
+      {entry.column?.name ?? m.explorer_archived()}
+    </span>
   {:else if id === "priority" && task.priority}
     <PriorityIndicator priority={task.priority} />
   {:else if id === "due_time" && task.due_time}
@@ -507,9 +507,9 @@
     >
       <HourglassIcon class="size-3.5 shrink-0" />
       <span aria-hidden="true">{formatNumber(entry.waiting)}</span>
-      <span class="sr-only"
-        >{m.task_waiting_count({ count: entry.waiting })}</span
-      >
+      <span class="sr-only">
+        {m.task_waiting_count({ count: entry.waiting })}
+      </span>
     </span>
   {:else if id === "recurrence"}
     {recurrence_label(task.recurrence)}
@@ -558,7 +558,12 @@
         <p class="text-muted-foreground">{m.task_description_empty()}</p>
       {/if}
     </div>
-    {#if fields.length > 0 || task.items.length > 0 || blockers.length > 0 || waiting.length > 0}
+    {#if
+      fields.length > 0 ||
+      task.items.length > 0 ||
+      blockers.length > 0 ||
+      waiting.length > 0
+    }
       <div class="min-w-0 space-y-4 @3xl:w-80 @3xl:shrink-0">
         {#if fields.length > 0}
           <dl class="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">
@@ -570,10 +575,12 @@
         {/if}
         <ChecklistDisplay
           items={task.items}
-          onToggleItem={read_only || entry.archived
-            ? undefined
-            : (item_id, completed) =>
-                onToggleChecklistItem(task, item_id, completed)}
+          onToggleItem={
+            read_only || entry.archived
+              ? undefined
+              : (item_id, completed) =>
+                  onToggleChecklistItem(task, item_id, completed)
+          }
         />
         {@render related_tasks(m.task_waiting_on(), blockers)}
         {@render related_tasks(m.task_waited_on_by(), waiting)}
@@ -593,16 +600,18 @@
     onView={() => open_entry(entry)}
     onCopyLink={onCopyTaskLink && (() => onCopyTaskLink(task))}
     onEdit={editable ? () => onEditTask(task) : undefined}
-    onComplete={editable && !entry.done
-      ? () => onCompleteTask(task)
-      : undefined}
+    onComplete={
+      editable && !entry.done ? () => onCompleteTask(task) : undefined
+    }
     onArchive={editable ? () => onArchiveTask(task) : undefined}
-    onDelete={editable
-      ? () => {
-          delete_target = task;
-          delete_open = true;
-        }
-      : undefined}
+    onDelete={
+      editable
+        ? () => {
+            delete_target = task;
+            delete_open = true;
+          }
+        : undefined
+    }
   >
     {#snippet extra()}
       {#if editable}
@@ -612,19 +621,17 @@
             <menu.RadioGroup
               value={task.priority ?? "none"}
               onValueChange={(value) =>
-                onSetPriority(
-                  task,
-                  is_task_priority(value) ? value : undefined,
-                )}
+                onSetPriority(task, is_task_priority(value) ? value : undefined)
+              }
             >
               {#each [...TASK_PRIORITIES].reverse() as priority (priority)}
                 <menu.RadioItem value={priority}>
                   <PriorityIndicator {priority} />
                 </menu.RadioItem>
               {/each}
-              <menu.RadioItem value="none"
-                >{m.task_priority_none()}</menu.RadioItem
-              >
+              <menu.RadioItem value="none">
+                {m.task_priority_none()}
+              </menu.RadioItem>
             </menu.RadioGroup>
           </menu.SubContent>
         </menu.Sub>
@@ -696,9 +703,9 @@
         <DropdownMenu.Content align="end" class="min-w-40">
           <DropdownMenu.RadioGroup bind:value={view.group}>
             {#each TABLE_GROUPS as group (group)}
-              <DropdownMenu.RadioItem value={group}
-                >{group_label(group)}</DropdownMenu.RadioItem
-              >
+              <DropdownMenu.RadioItem value={group}>
+                {group_label(group)}
+              </DropdownMenu.RadioItem>
             {/each}
           </DropdownMenu.RadioGroup>
         </DropdownMenu.Content>
@@ -721,9 +728,9 @@
           </DropdownMenu.CheckboxItem>
           <DropdownMenu.Separator />
           <DropdownMenu.Group>
-            <DropdownMenu.GroupHeading
-              >{m.table_fields()}</DropdownMenu.GroupHeading
-            >
+            <DropdownMenu.GroupHeading>
+              {m.table_fields()}
+            </DropdownMenu.GroupHeading>
             {#each view.column_order as id (id)}
               {#if id !== "title"}
                 <DropdownMenu.CheckboxItem
@@ -754,11 +761,11 @@
         <Empty.Media variant="icon">
           {#if search_text.trim()}<SearchXIcon />{:else}<TableIcon />{/if}
         </Empty.Media>
-        <Empty.Title
-          >{search_text.trim()
+        <Empty.Title>
+          {search_text.trim()
             ? m.explorer_no_matching()
-            : m.table_empty_title()}</Empty.Title
-        >
+            : m.table_empty_title()}
+        </Empty.Title>
         {#if !search_text.trim()}
           <Empty.Description>{m.table_empty_description()}</Empty.Description>
         {/if}
@@ -785,9 +792,9 @@
             <colgroup>
               {#each shown_columns as column (column.id)}
                 <col
-                  style:width={column.id === "title"
-                    ? undefined
-                    : `${column.width}px`}
+                  style:width={
+                    column.id === "title" ? undefined : `${column.width}px`
+                  }
                 />
               {/each}
               <col style:width={`${ACTIONS_WIDTH}px`} />
@@ -805,15 +812,18 @@
                     data-table-column={column.id}
                     class={`sticky top-0 z-10 bg-background! shadow-[inset_0_-1px_0_var(--border)] select-none first:left-0 first:z-20 first:ps-5 ${column.id === "title" ? "" : "cursor-grab"} ${drop_marker(column.id)}`}
                     onpointerdown={(event) =>
-                      start_column_drag(event, column.id as TableColumnId)}
+                      start_column_drag(event, column.id as TableColumnId)
+                    }
                     onpointermove={move_column_drag}
                     onpointerup={end_column_drag}
                     onpointercancel={() => (column_drag = null)}
-                    aria-sort={active
-                      ? view.sort?.direction === "asc"
-                        ? "ascending"
-                        : "descending"
-                      : undefined}
+                    aria-sort={
+                      active
+                        ? view.sort?.direction === "asc"
+                          ? "ascending"
+                          : "descending"
+                        : undefined
+                    }
                   >
                     {#if column.sort_field}
                       {@const sort_field = column.sort_field}
@@ -864,9 +874,9 @@
                         class="sticky left-0 flex w-fit max-w-full items-center gap-2 px-5 py-2"
                       >
                         <span class="truncate">{row.label}</span>
-                        <span class="tabular-nums text-muted-foreground"
-                          >{formatNumber(row.count)}</span
-                        >
+                        <span class="tabular-nums text-muted-foreground">
+                          {formatNumber(row.count)}
+                        </span>
                       </div>
                     </th>
                   </Table.Row>
@@ -911,7 +921,8 @@
               aria-controls={expanded ? details_id : undefined}
               aria-label={m.table_details({ name: title })}
               onclick={() =>
-                view.set_expanded(board_id, [entry.key], !expanded)}
+                view.set_expanded(board_id, [entry.key], !expanded)
+              }
             >
               <ChevronRightIcon
                 class={`size-4 transition-transform ${expanded ? "rotate-90" : ""}`}
@@ -919,10 +930,12 @@
             </Button>
             <span
               class={`min-w-0 py-0.5 font-medium [overflow-wrap:anywhere] ${entry.archived ? "text-muted-foreground line-through" : ""}`}
-              style:color={entry.archived
-                ? undefined
-                : display_task_color(task.color)}>{title}</span
+              style:color={
+                entry.archived ? undefined : display_task_color(task.color)
+              }
             >
+              {title}
+            </span>
             {#if task.pinned}
               <PinIcon
                 class="mt-1 size-3.5 shrink-0 fill-current text-muted-foreground"

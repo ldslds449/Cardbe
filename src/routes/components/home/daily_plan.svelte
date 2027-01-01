@@ -340,29 +340,34 @@
     class="mt-1 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground"
   >
     <span class="truncate">{item.board_name} &middot; {item.column_name}</span>
-    {#if item.task.priority && !item.done}<PriorityIndicator
-        priority={item.task.priority}
-        compact
-      />{/if}
-    {#if item.task.due_time && !item.done}<DueBadge
+    {#if item.task.priority && !item.done}
+      <PriorityIndicator priority={item.task.priority} compact />
+    {/if}
+    {#if item.task.due_time && !item.done}
+      <DueBadge
         due_time={item.task.due_time}
         at_midnight={item.task.due_at_midnight}
         {now}
-      />{/if}
+      />
+    {/if}
   </span>
 {/snippet}
 
 <Dialog.Root bind:open={choosing}>
   <section
     aria-labelledby="daily-plan-title"
-    class={floating
-      ? "overflow-hidden bg-card"
-      : "overflow-hidden rounded-xl border bg-card shadow-xs"}
+    class={
+      floating
+        ? "overflow-hidden bg-card"
+        : "overflow-hidden rounded-xl border bg-card shadow-xs"
+    }
   >
     <header
-      class={floating
-        ? "sr-only"
-        : "flex flex-wrap items-center gap-3 px-5 pt-5 sm:px-6"}
+      class={
+        floating
+          ? "sr-only"
+          : "flex flex-wrap items-center gap-3 px-5 pt-5 sm:px-6"
+      }
     >
       {#if !floating}
         <div
@@ -393,8 +398,10 @@
           class="shrink-0 text-muted-foreground"
           onclick={() => void float_plan()}
           aria-label={m.focus_float_on_desktop()}
-          title={m.focus_float_on_desktop()}><PictureInPicture2Icon /></Button
+          title={m.focus_float_on_desktop()}
         >
+          <PictureInPicture2Icon />
+        </Button>
       {/if}
     </header>
 
@@ -403,9 +410,9 @@
         <p role="alert" class="text-sm text-destructive">
           {m.daily_plan_failed()}
         </p>
-        <Button variant="outline" size="sm" onclick={() => void refresh()}
-          >{m.daily_plan_retry()}</Button
-        >
+        <Button variant="outline" size="sm" onclick={() => void refresh()}>
+          {m.daily_plan_retry()}
+        </Button>
       </div>
     {:else if !loaded}
       <div
@@ -434,12 +441,12 @@
               style:width={(completed / items.length) * 100 + "%"}
             ></div>
           </div>
-          <span class="shrink-0 text-xs tabular-nums text-muted-foreground"
-            >{m.daily_plan_progress({
+          <span class="shrink-0 text-xs tabular-nums text-muted-foreground">
+            {m.daily_plan_progress({
               done: formatNumber(completed),
               total: formatNumber(items.length),
-            })}</span
-          >
+            })}
+          </span>
         </div>
       {/if}
       <DragDropProvider
@@ -449,9 +456,11 @@
         onDragEnd={drag_end}
       >
         <ol
-          class={floating
-            ? "divide-y divide-border/60"
-            : "divide-y divide-border/60 px-3 pb-2 sm:px-4"}
+          class={
+            floating
+              ? "divide-y divide-border/60"
+              : "divide-y divide-border/60 px-3 pb-2 sm:px-4"
+          }
         >
           {#each shown_items as item, index (key(item))}
             <DailyPlanItem
@@ -462,10 +471,12 @@
             >
               <Checkbox
                 checked={Boolean(item.done)}
-                disabled={busy ||
+                disabled={
+                  busy ||
                   item.done ||
                   boards.find((board) => board.id === item.board_id)
-                    ?.shared_role === "viewer"}
+                    ?.shared_role === "viewer"
+                }
                 aria-label={item.done ? m.common_done() : m.task_complete()}
                 onCheckedChange={() => void complete(item)}
                 class="size-5 rounded-full"
@@ -479,8 +490,10 @@
                   class={[
                     "block truncate text-sm font-medium",
                     item.done && "text-muted-foreground line-through",
-                  ]}>{item.task.title || m.task_untitled()}</span
+                  ]}
                 >
+                  {item.task.title || m.task_untitled()}
+                </span>
                 {@render task_meta(item)}
               </button>
             </DailyPlanItem>
@@ -494,8 +507,9 @@
             size="sm"
             disabled={busy}
             onclick={() => void save(items.filter((item) => !item.done))}
-            >{m.daily_plan_clear_done()}</Button
           >
+            {m.daily_plan_clear_done()}
+          </Button>
         </footer>
       {/if}
     {/if}
@@ -525,8 +539,9 @@
           <span
             id="daily-plan-board-label"
             class="text-xs font-medium text-muted-foreground"
-            >{m.focus_boards()}</span
           >
+            {m.focus_boards()}
+          </span>
           <MultiSelect
             id="daily-plan-boards"
             label_id="daily-plan-board-label"
@@ -544,8 +559,9 @@
           <span
             id="daily-plan-priority-label"
             class="text-xs font-medium text-muted-foreground"
-            >{m.task_priority()}</span
           >
+            {m.task_priority()}
+          </span>
           <MultiSelect
             id="daily-plan-priorities"
             label_id="daily-plan-priority-label"
@@ -558,8 +574,9 @@
           <span
             id="daily-plan-due-label"
             class="text-xs font-medium text-muted-foreground"
-            >{m.focus_due()}</span
           >
+            {m.focus_due()}
+          </span>
           <DropdownMenu.Root>
             <DropdownMenu.Trigger>
               {#snippet child({ props })}
@@ -568,40 +585,48 @@
                   variant="outline"
                   class="h-9 w-full min-w-0 justify-between font-normal"
                   aria-labelledby="daily-plan-due-label daily-plan-due-value"
-                  ><span id="daily-plan-due-value" class="truncate"
-                    >{due_options.find(
-                      (option) => option.value === picker.filter.due,
-                    )?.label}</span
-                  ><ChevronDownIcon
+                >
+                  <span id="daily-plan-due-value" class="truncate">
+                    {
+                      due_options.find(
+                        (option) => option.value === picker.filter.due,
+                      )?.label
+                    }
+                  </span><ChevronDownIcon
                     class="size-4 shrink-0"
                     aria-hidden="true"
-                  /></Button
-                >
+                  />
+                </Button>
               {/snippet}
             </DropdownMenu.Trigger>
             <DropdownMenu.Content align="start">
               <DropdownMenu.RadioGroup bind:value={picker.filter.due}>
-                {#each due_options as option (option.value)}<DropdownMenu.RadioItem
-                    value={option.value}>{option.label}</DropdownMenu.RadioItem
-                  >{/each}
+                {#each due_options as option (option.value)}
+                  <DropdownMenu.RadioItem value={option.value}>
+                    {option.label}
+                  </DropdownMenu.RadioItem>
+                {/each}
               </DropdownMenu.RadioGroup>
             </DropdownMenu.Content>
           </DropdownMenu.Root>
         </div>
       </div>
-      {#if filtered}<div class="mx-6 mb-3 flex justify-end">
+      {#if filtered}
+        <div class="mx-6 mb-3 flex justify-end">
           <Button
             variant="ghost"
             size="sm"
             onclick={() => (picker = create_focus(""))}
-            ><XIcon />{m.daily_plan_clear_filters()}</Button
           >
-        </div>{/if}
-      {#if items.length >= MAX_TASKS}<p
-          class="px-6 pb-3 text-sm text-muted-foreground"
-        >
+            <XIcon />{m.daily_plan_clear_filters()}
+          </Button>
+        </div>
+      {/if}
+      {#if items.length >= MAX_TASKS}
+        <p class="px-6 pb-3 text-sm text-muted-foreground">
           {m.daily_plan_limit({ count: formatNumber(MAX_TASKS) })}
-        </p>{/if}
+        </p>
+      {/if}
     </div>
     <ScrollArea
       bind:viewport={picker_viewport}
@@ -620,15 +645,16 @@
               ]}
               aria-pressed={added}
               aria-disabled={busy || undefined}
-              disabled={failed ||
-                searching ||
-                (!added && items.length >= MAX_TASKS)}
+              disabled={
+                failed || searching || (!added && items.length >= MAX_TASKS)
+              }
               onclick={() =>
                 void save(
                   added
                     ? items.filter((candidate) => key(candidate) !== key(item))
                     : [...items, item],
-                )}
+                )
+              }
             >
               <span
                 class={[
@@ -638,45 +664,55 @@
                     : "border-input text-muted-foreground",
                 ]}
               >
-                {#if added}<CheckIcon class="size-3.5" />{:else}<PlusIcon
-                    class="size-3.5"
-                  />{/if}
+                {#if added}
+                  <CheckIcon class="size-3.5" />
+                {:else}
+                  <PlusIcon class="size-3.5" />
+                {/if}
               </span>
-              <span class="min-w-0 flex-1"
-                ><span class="block truncate text-sm font-medium"
-                  >{item.task.title || m.task_untitled()}</span
-                >{@render task_meta(item)}</span
-              >
-              {#if added}<span class="shrink-0 text-xs text-primary"
-                  >{m.daily_plan_added()}</span
-                >{/if}
+              <span class="min-w-0 flex-1">
+                <span class="block truncate text-sm font-medium">
+                  {item.task.title || m.task_untitled()}
+                </span>{@render task_meta(item)}
+              </span>
+              {#if added}
+                <span class="shrink-0 text-xs text-primary">
+                  {m.daily_plan_added()}
+                </span>
+              {/if}
             </Button>
           </li>
         {/each}
       </ul>
-      {#if searching}<p
+      {#if searching}
+        <p
           role="status"
           class="flex items-center justify-center gap-2 p-6 text-sm text-muted-foreground"
         >
           <LoaderCircleIcon class="size-4 animate-spin" />{m.board_loading()}
         </p>
-      {:else if search_failed}<div class="p-6 text-center">
-          <Button variant="outline" onclick={() => void find_tasks(true)}
-            >{m.daily_plan_retry()}</Button
-          >
+      {:else if search_failed}
+        <div class="p-6 text-center">
+          <Button variant="outline" onclick={() => void find_tasks(true)}>
+            {m.daily_plan_retry()}
+          </Button>
         </div>
-      {:else if candidates.length === 0}<p
-          class="p-8 text-center text-sm text-muted-foreground"
-        >
+      {:else if candidates.length === 0}
+        <p class="p-8 text-center text-sm text-muted-foreground">
           {m.focus_empty()}
-        </p>{/if}
-      {#if cursor}<div class="p-3 text-center">
+        </p>
+      {/if}
+      {#if cursor}
+        <div class="p-3 text-center">
           <Button
             variant="ghost"
             disabled={searching}
-            onclick={() => void find_tasks(false)}>{m.focus_load_more()}</Button
+            onclick={() => void find_tasks(false)}
           >
-        </div>{/if}
+            {m.focus_load_more()}
+          </Button>
+        </div>
+      {/if}
     </ScrollArea>
     <Dialog.Footer
       class="flex-row items-center justify-between gap-3 px-6 py-4 sm:justify-between"
@@ -687,20 +723,26 @@
       >
         {m.daily_plan_selected({ count: formatNumber(items.length) })}
         <span class="flex size-3 items-center justify-center">
-          {#if busy}<LoaderCircleIcon
+          {#if busy}
+            <LoaderCircleIcon
               class="size-3 animate-spin"
               aria-hidden="true"
-            /><span class="sr-only">{m.daily_plan_saving()}</span>{/if}
+            /><span class="sr-only">{m.daily_plan_saving()}</span>
+          {/if}
         </span>
       </p>
-      <Dialog.Close
-        >{#snippet child({ props })}<Button
+      <Dialog.Close>
+        {#snippet child({ props })}
+          <Button
             {...props}
             size="sm"
             disabled={busy}
-            class="disabled:opacity-100">{m.daily_plan_finish()}</Button
-          >{/snippet}</Dialog.Close
-      >
+            class="disabled:opacity-100"
+          >
+            {m.daily_plan_finish()}
+          </Button>
+        {/snippet}
+      </Dialog.Close>
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>

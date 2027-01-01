@@ -46,8 +46,10 @@
         variant="outline"
         onclick={() => {
           export_open = false;
-        }}>{m.common_close()}</Button
+        }}
       >
+        {m.common_close()}
+      </Button>
       <Button onclick={() => void onCopy()}>{m.ui_copy_text()}</Button>
     </Dialog.Footer>
   </Dialog.Content>
@@ -93,9 +95,9 @@
         >
           {m.common_cancel()}
         </Button>
-        <Button type="submit" disabled={!import_text.trim()}
-          >{m.ui_continue()}</Button
-        >
+        <Button type="submit" disabled={!import_text.trim()}>
+          {m.ui_continue()}
+        </Button>
       </Dialog.Footer>
     </form>
   </Dialog.Content>

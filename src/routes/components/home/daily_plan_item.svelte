@@ -43,7 +43,9 @@
     {disabled}
     class="shrink-0 touch-none cursor-grab text-muted-foreground active:cursor-grabbing"
     aria-label={m.ui_drag_to_reorder()}
-    title={m.ui_drag_to_reorder()}><GripVerticalIcon class="size-4" /></Button
+    title={m.ui_drag_to_reorder()}
   >
+    <GripVerticalIcon class="size-4" />
+  </Button>
   {@render children()}
 </li>

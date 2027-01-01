@@ -90,15 +90,17 @@
 <Card.Root class="gap-3 p-4 shadow-none">
   <div class="flex flex-wrap items-center justify-between gap-2">
     <div>
-      <Card.Title class="text-base"
-        >{invite.permission === "viewer"
+      <Card.Title class="text-base">
+        {invite.permission === "viewer"
           ? m.share_viewer_invitation()
-          : m.share_editor_invitation()}</Card.Title
-      ><Card.Description>{invitation_date(invite.created_at)}</Card.Description>
+          : m.share_editor_invitation()}
+      </Card.Title><Card.Description>
+        {invitation_date(invite.created_at)}
+      </Card.Description>
     </div>
-    <Badge variant={invite.enabled ? "secondary" : "outline"}
-      >{invite.enabled ? m.explorer_active() : m.ui_disabled()}</Badge
-    >
+    <Badge variant={invite.enabled ? "secondary" : "outline"}>
+      {invite.enabled ? m.explorer_active() : m.ui_disabled()}
+    </Badge>
   </div>
   <div class="grid min-w-0 gap-1 text-xs text-muted-foreground">
     <span>{m.share_invitation_id()}</span>
@@ -108,14 +110,14 @@
     <Collapsible.Trigger
       class="group flex w-full items-center justify-between gap-2 px-3 py-2 text-sm hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span
-        >{m.share_invitation_settings({
+      <span>
+        {m.share_invitation_settings({
           permission:
             invite.permission === "viewer"
               ? m.board_read_only()
               : m.board_can_edit(),
-        })}</span
-      >
+        })}
+      </span>
       <ChevronDownIcon
         class="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
       />
@@ -129,22 +131,26 @@
           onValueChange={(v) =>
             onupdate({
               permission: v as "viewer" | "editor",
-            })}
+            })
+          }
         >
           <Select.Trigger
             class="w-36"
             aria-label={m.share_permission_for({
               name: invite.board_name,
             })}
-            >{invite.permission === "viewer"
+          >
+            {invite.permission === "viewer"
               ? m.board_read_only()
-              : m.board_can_edit()}</Select.Trigger
-          >
-          <Select.Content
-            ><Select.Item value="viewer">{m.board_read_only()}</Select.Item
-            ><Select.Item value="editor">{m.board_can_edit()}</Select.Item
-            ></Select.Content
-          >
+              : m.board_can_edit()}
+          </Select.Trigger>
+          <Select.Content>
+            <Select.Item value="viewer">
+              {m.board_read_only()}
+            </Select.Item><Select.Item value="editor">
+              {m.board_can_edit()}
+            </Select.Item>
+          </Select.Content>
         </Select.Root>
         <div class="flex items-center gap-2 px-1">
           <Switch
@@ -153,9 +159,9 @@
             checked={invite.enabled}
             onCheckedChange={(checked) => onupdate({ enabled: checked })}
           />
-          <Label for={`invite-active-${invite.invite_id}`}
-            >{m.share_enabled()}</Label
-          >
+          <Label for={`invite-active-${invite.invite_id}`}>
+            {m.share_enabled()}
+          </Label>
         </div>
       </div>
       <p class="text-xs text-muted-foreground">
@@ -167,24 +173,29 @@
     <Button
       variant="outline"
       disabled={!invite.enabled || loading_access}
-      onclick={oncopy}>{m.ui_copy_link()}</Button
+      onclick={oncopy}
     >
+      {m.ui_copy_link()}
+    </Button>
     <Button
       variant="outline"
       disabled={!invite.enabled || loading_access}
       onclick={ontoggleqr}
-      >{qr_visible ? m.ui_hide_qr() : m.ui_show_qr()}</Button
     >
-    <Button class="ml-auto" variant="destructive" onclick={ondelete}
-      >{m.ui_delete_invitation()}</Button
-    >
+      {qr_visible ? m.ui_hide_qr() : m.ui_show_qr()}
+    </Button>
+    <Button class="ml-auto" variant="destructive" onclick={ondelete}>
+      {m.ui_delete_invitation()}
+    </Button>
   </div>
   {#if invite.devices.length > 0}
     <Collapsible.Root
-      open={devices_open ??
+      open={
+        devices_open ??
         invite.devices.some(
           (device) => device.status === IrohDeviceStatus.Pending,
-        )}
+        )
+      }
       onOpenChange={ondevicesopenchange}
       class="rounded-lg border bg-background"
     >
@@ -192,20 +203,24 @@
         class="group flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium transition-colors hover:bg-accent/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <ShieldCheckIcon class="size-4 text-muted-foreground" />
-        <span class="flex-1"
-          >{m.ui_devices()}
-          <span class="text-muted-foreground"
-            >({formatNumber(invite.devices.length)})</span
-          ></span
-        >
-        {#if invite.devices.some((device) => device.status === IrohDeviceStatus.Pending)}
-          <Badge variant="secondary"
-            >{m.share_pending_count({
+        <span class="flex-1">
+          {m.ui_devices()}
+          <span class="text-muted-foreground">
+            ({formatNumber(invite.devices.length)})
+          </span>
+        </span>
+        {#if
+          invite.devices.some(
+            (device) => device.status === IrohDeviceStatus.Pending,
+          )
+        }
+          <Badge variant="secondary">
+            {m.share_pending_count({
               count: invite.devices.filter(
                 (device) => device.status === IrohDeviceStatus.Pending,
               ).length,
-            })}</Badge
-          >
+            })}
+          </Badge>
         {/if}
         <ChevronDownIcon
           class="size-4 text-muted-foreground transition-transform group-data-[state=open]:rotate-180"
@@ -218,8 +233,9 @@
               <div class="flex items-center gap-3">
                 <span
                   class="flex size-9 shrink-0 items-center justify-center rounded-full bg-background text-primary"
-                  ><ShieldCheckIcon class="size-4" /></span
                 >
+                  <ShieldCheckIcon class="size-4" />
+                </span>
                 <div class="min-w-0 flex-1">
                   <div class="font-medium">
                     {device.status === IrohDeviceStatus.Pending
@@ -249,16 +265,20 @@
                   <Button
                     size="sm"
                     onclick={(event) =>
-                      onreview(device.node_id, event.currentTarget)}
-                    aria-haspopup="dialog">{m.ui_review()}</Button
+                      onreview(device.node_id, event.currentTarget)
+                    }
+                    aria-haspopup="dialog"
                   >
+                    {m.ui_review()}
+                  </Button>
                 {:else if device.status === IrohDeviceStatus.Approved}
                   <Button
                     variant="outline"
                     size="sm"
                     onclick={() => onrevoke(device.node_id)}
-                    >{m.ui_revoke()}</Button
                   >
+                    {m.ui_revoke()}
+                  </Button>
                 {/if}
               </div>
               <div class="mt-2">

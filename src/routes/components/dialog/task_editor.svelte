@@ -522,11 +522,9 @@
       {@render template_picker()}
       {@render header_actions?.()}
     </div>
-    <Dialog.Description class="sr-only"
-      >{description_expanded
-        ? m.editor_expanded_description()
-        : ""}</Dialog.Description
-    >
+    <Dialog.Description class="sr-only">
+      {description_expanded ? m.editor_expanded_description() : ""}
+    </Dialog.Description>
   </Dialog.Header>
   <form
     class="flex min-h-0 flex-1 flex-col"
@@ -578,8 +576,9 @@
         disabled={submit_disabled}
         type="button"
         onclick={() => void try_submit()}
-        >{show_saving ? m.common_saving() : submit_button_text}</Button
       >
+        {show_saving ? m.common_saving() : submit_button_text}
+      </Button>
     </Dialog.Footer>
   </form>
 </div>
@@ -702,11 +701,11 @@
             class="max-w-56 shrink-0"
           >
             <LayoutTemplateIcon />
-            <span class="truncate"
-              >{selected_template
+            <span class="truncate">
+              {selected_template
                 ? selected_template.name
-                : m.task_template_apply()}</span
-            >
+                : m.task_template_apply()}
+            </span>
           </Button>
         {/snippet}
       </Popover.Trigger>
@@ -730,9 +729,11 @@
                   onSelect={() => request_template(template.id.toString())}
                 >
                   <CheckIcon
-                    class={selected_template_id === template.id.toString()
-                      ? ""
-                      : "text-transparent"}
+                    class={
+                      selected_template_id === template.id.toString()
+                        ? ""
+                        : "text-transparent"
+                    }
                   />
                   <div class="min-w-0 flex-1">
                     <div class="truncate text-sm font-medium">
@@ -775,9 +776,9 @@
     >
       <AlertDialog.Content>
         <AlertDialog.Header>
-          <AlertDialog.Title
-            >{m.task_template_replace_title()}</AlertDialog.Title
-          >
+          <AlertDialog.Title>
+            {m.task_template_replace_title()}
+          </AlertDialog.Title>
           <AlertDialog.Description>
             {pending_template_id === "none"
               ? m.task_template_remove_description()
@@ -806,9 +807,9 @@
 {#snippet title_fields()}
   {#if show_template_name}
     <Field.Field data-invalid={invalid_template_name}>
-      <Field.FieldLabel for="template-edit-name"
-        >{m.task_template_name()}</Field.FieldLabel
-      >
+      <Field.FieldLabel for="template-edit-name">
+        {m.task_template_name()}
+      </Field.FieldLabel>
       <Input
         id="template-edit-name"
         placeholder={m.task_template_name()}
@@ -927,9 +928,9 @@
   {#if !show_template_name}
     <div class="grid gap-4 @sm/field-group:grid-cols-2">
       <Field.Field data-invalid={invalid_time_range}>
-        <Field.FieldLabel id="task-start-label"
-          >{m.task_start_time()}</Field.FieldLabel
-        >
+        <Field.FieldLabel id="task-start-label">
+          {m.task_start_time()}
+        </Field.FieldLabel>
         <DateTimePicker
           bind:value={task.start_time}
           bind:at_midnight={task.start_at_midnight}
@@ -940,9 +941,9 @@
         />
       </Field.Field>
       <Field.Field data-invalid={invalid_time_range}>
-        <Field.FieldLabel id="task-due-label"
-          >{m.task_due_time()}</Field.FieldLabel
-        >
+        <Field.FieldLabel id="task-due-label">
+          {m.task_due_time()}
+        </Field.FieldLabel>
         <DateTimePicker
           bind:value={task.due_time}
           bind:at_midnight={task.due_at_midnight}
@@ -959,9 +960,9 @@
         <Field.FieldLabel>{m.task_repeat()}</Field.FieldLabel>
         <div class="flex items-center gap-2">
           {#if task.recurrence}
-            <span class="text-sm text-muted-foreground"
-              >{m.task_repeat_every()}</span
-            >
+            <span class="text-sm text-muted-foreground">
+              {m.task_repeat_every()}
+            </span>
             <Input
               class="w-20"
               type="number"
@@ -997,8 +998,9 @@
               <Select.Item value="none">{m.task_repeat_none()}</Select.Item>
               <Select.Item value="daily">{m.task_repeat_days()}</Select.Item>
               <Select.Item value="weekly">{m.task_repeat_weeks()}</Select.Item>
-              <Select.Item value="monthly">{m.task_repeat_months()}</Select.Item
-              >
+              <Select.Item value="monthly">
+                {m.task_repeat_months()}
+              </Select.Item>
             </Select.Content>
           </Select.Root>
         </div>
@@ -1011,9 +1013,9 @@
     {/if}
   {/if}
   <Field.Field>
-    <Field.FieldLabel id="task-priority-label"
-      >{m.task_priority()}</Field.FieldLabel
-    >
+    <Field.FieldLabel id="task-priority-label">
+      {m.task_priority()}
+    </Field.FieldLabel>
     <Select.Root
       type="single"
       value={task.priority ?? "none"}
@@ -1088,13 +1090,15 @@
               {#if !show_template_name}
                 <Checkbox
                   bind:checked={item.completed}
-                  aria-label={item.completed
-                    ? m.task_item_mark_incomplete({
-                        name: item.text || m.task_item(),
-                      })
-                    : m.task_item_mark_complete({
-                        name: item.text || m.task_item(),
-                      })}
+                  aria-label={
+                    item.completed
+                      ? m.task_item_mark_incomplete({
+                          name: item.text || m.task_item(),
+                        })
+                      : m.task_item_mark_complete({
+                          name: item.text || m.task_item(),
+                        })
+                  }
                 />
               {/if}
               <Input
@@ -1149,9 +1153,9 @@
   <Field.Field class={wide ? "min-h-40 flex-1" : undefined}>
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-1.5">
-        <Field.FieldLabel for="description"
-          >{m.task_description()}</Field.FieldLabel
-        >
+        <Field.FieldLabel for="description">
+          {m.task_description()}
+        </Field.FieldLabel>
         <div class="group/reference-help relative inline-flex">
           <Button
             type="button"
@@ -1173,7 +1177,11 @@
         </div>
       </div>
       <div class="flex items-center gap-1">
-        {#if !description_expanded && !previewing_description && description_outline.length > 0}
+        {#if
+          !description_expanded &&
+          !previewing_description &&
+          description_outline.length > 0
+        }
           <MarkdownOutlineMenu
             outline={description_outline}
             onselect={(heading) => {
@@ -1207,12 +1215,16 @@
       <RichTextEditor
         bind:previewing={previewing_description}
         bind:ref={description_ref}
-        containerClass={wide
-          ? "flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border bg-background"
-          : "rounded-md border bg-background"}
-        class={wide
-          ? "min-h-0 flex-1 px-3 py-2"
-          : "editor-auto-height min-h-40 max-h-[min(60vh,36rem)] px-3 py-2"}
+        containerClass={
+          wide
+            ? "flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border bg-background"
+            : "rounded-md border bg-background"
+        }
+        class={
+          wide
+            ? "min-h-0 flex-1 px-3 py-2"
+            : "editor-auto-height min-h-40 max-h-[min(60vh,36rem)] px-3 py-2"
+        }
         placeholder={m.task_description_placeholder()}
         id="description"
         cardReferenceOptions={card_reference_options}

@@ -189,14 +189,14 @@
     </div>
     <div class="flex flex-wrap gap-2">
       <Select.Root type="single" bind:value={range}>
-        <Select.Trigger class="w-36" aria-label={m.statistics_range()}
-          >{range_label(range)}</Select.Trigger
-        >
+        <Select.Trigger class="w-36" aria-label={m.statistics_range()}>
+          {range_label(range)}
+        </Select.Trigger>
         <Select.Content>
           {#each lifecycle_ranges as item (item)}
-            <Select.Item value={String(item)} label={range_label(item)}
-              >{range_label(item)}</Select.Item
-            >
+            <Select.Item value={String(item)} label={range_label(item)}>
+              {range_label(item)}
+            </Select.Item>
           {/each}
         </Select.Content>
       </Select.Root>
@@ -207,64 +207,65 @@
     <Card.Root class="gap-3">
       <Card.Header>
         <Card.Description>{m.statistics_completed()}</Card.Description>
-        <Card.Title class="text-3xl tabular-nums"
-          >{formatNumber(lifecycle.completed)}</Card.Title
-        >
+        <Card.Title class="text-3xl tabular-nums">
+          {formatNumber(lifecycle.completed)}
+        </Card.Title>
       </Card.Header>
-      <Card.Content class="text-xs text-muted-foreground"
-        >{lifecycle.previous_completed === null
+      <Card.Content class="text-xs text-muted-foreground">
+        {lifecycle.previous_completed === null
           ? range_label(range)
           : m.statistics_previous_period({
               count: lifecycle.previous_completed,
-            })}</Card.Content
-      >
+            })}
+      </Card.Content>
     </Card.Root>
     <Card.Root class="gap-3">
       <Card.Header>
         <Card.Description>{m.statistics_lead_time_median()}</Card.Description>
-        <Card.Title class="text-3xl tabular-nums"
-          >{lifecycle.lead_time_median === null
+        <Card.Title class="text-3xl tabular-nums">
+          {lifecycle.lead_time_median === null
             ? m.statistics_no_data()
-            : duration(lifecycle.lead_time_median)}</Card.Title
-        >
+            : duration(lifecycle.lead_time_median)}
+        </Card.Title>
       </Card.Header>
-      <Card.Content class="text-xs text-muted-foreground"
-        >{lifecycle.lead_time_p85 === null
+      <Card.Content class="text-xs text-muted-foreground">
+        {lifecycle.lead_time_p85 === null
           ? m.statistics_lead_time_hint()
           : m.statistics_lead_time_p85({
               duration: duration(lifecycle.lead_time_p85),
-            })}</Card.Content
-      >
+            })}
+      </Card.Content>
     </Card.Root>
     <Card.Root class="gap-3">
       <Card.Header>
         <Card.Description>{m.statistics_on_time_rate()}</Card.Description>
-        <Card.Title class="text-3xl tabular-nums"
-          >{lifecycle.due_completed === 0
+        <Card.Title class="text-3xl tabular-nums">
+          {lifecycle.due_completed === 0
             ? m.statistics_no_data()
             : formatNumber(lifecycle.on_time / lifecycle.due_completed, {
                 style: "percent",
-              })}</Card.Title
-        >
+              })}
+        </Card.Title>
       </Card.Header>
-      <Card.Content class="text-xs text-muted-foreground"
-        >{m.statistics_on_time_detail({
+      <Card.Content class="text-xs text-muted-foreground">
+        {m.statistics_on_time_detail({
           on_time: lifecycle.on_time,
           count: lifecycle.due_completed,
-        })}</Card.Content
-      >
+        })}
+      </Card.Content>
     </Card.Root>
     <Card.Root class="gap-3">
       <Card.Header>
         <Card.Description>{m.statistics_overdue_now()}</Card.Description>
         <Card.Title
           class={`text-3xl tabular-nums ${lifecycle.overdue ? "text-destructive" : ""}`}
-          >{formatNumber(lifecycle.overdue)}</Card.Title
         >
+          {formatNumber(lifecycle.overdue)}
+        </Card.Title>
       </Card.Header>
-      <Card.Content class="text-xs text-muted-foreground"
-        >{m.statistics_overdue_detail()}</Card.Content
-      >
+      <Card.Content class="text-xs text-muted-foreground">
+        {m.statistics_overdue_detail()}
+      </Card.Content>
     </Card.Root>
   </div>
   {#if lifecycle.unknown_created > 0}
@@ -277,13 +278,13 @@
     <Card.Root>
       <Card.Header>
         <Card.Title>{m.statistics_weekly_flow()}</Card.Title>
-        <Card.Description
-          >{flow_change > 0
+        <Card.Description>
+          {flow_change > 0
             ? m.statistics_flow_growing({ count: flow_change })
             : flow_change < 0
               ? m.statistics_flow_shrinking({ count: -flow_change })
-              : m.statistics_flow_balanced()}</Card.Description
-        >
+              : m.statistics_flow_balanced()}
+        </Card.Description>
       </Card.Header>
       <Card.Content>
         <div class="flex h-32 items-end gap-px" role="list">
@@ -314,26 +315,26 @@
           class="mt-2 flex justify-between text-[10px] text-muted-foreground"
           aria-hidden="true"
         >
-          <span
-            >{formatDate(lifecycle.weekly[0].start, {
+          <span>
+            {formatDate(lifecycle.weekly[0].start, {
               dateStyle: "medium",
-            })}</span
-          >
-          <span
-            >{formatDate(lifecycle.weekly[lifecycle.weekly.length - 1].start, {
+            })}
+          </span>
+          <span>
+            {formatDate(lifecycle.weekly[lifecycle.weekly.length - 1].start, {
               dateStyle: "medium",
-            })}</span
-          >
+            })}
+          </span>
         </div>
         <div class="mt-3 flex gap-4 text-xs text-muted-foreground">
-          <span class="flex items-center gap-1"
-            ><span class="size-3 rounded-xs bg-muted-foreground/50"
-            ></span>{m.statistics_created()}</span
-          >
-          <span class="flex items-center gap-1"
-            ><span class="size-3 rounded-xs bg-success"
-            ></span>{m.statistics_completed()}</span
-          >
+          <span class="flex items-center gap-1">
+            <span class="size-3 rounded-xs bg-muted-foreground/50"></span
+            >{m.statistics_created()}
+          </span>
+          <span class="flex items-center gap-1">
+            <span class="size-3 rounded-xs bg-success"></span
+            >{m.statistics_completed()}
+          </span>
         </div>
       </Card.Content>
     </Card.Root>
@@ -389,25 +390,25 @@
                   onclick={() => onViewTask(item.task)}
                 >
                   <span class="min-w-0 flex-1">
-                    <span class="block truncate font-medium"
-                      >{item.task.title}</span
-                    >
-                    <span class="block truncate text-xs text-muted-foreground"
-                      >{item.column_name}</span
-                    >
+                    <span class="block truncate font-medium">
+                      {item.task.title}
+                    </span>
+                    <span class="block truncate text-xs text-muted-foreground">
+                      {item.column_name}
+                    </span>
                   </span>
                   <span class="shrink-0 text-right text-xs tabular-nums">
-                    <span class="block text-muted-foreground"
-                      >{m.statistics_aging_age({
+                    <span class="block text-muted-foreground">
+                      {m.statistics_aging_age({
                         duration: duration(item.age),
-                      })}</span
-                    >
+                      })}
+                    </span>
                     {#if item.overdue !== null}
-                      <span class="block text-destructive"
-                        >{m.statistics_aging_overdue({
+                      <span class="block text-destructive">
+                        {m.statistics_aging_overdue({
                           duration: duration(item.overdue),
-                        })}</span
-                      >
+                        })}
+                      </span>
                     {/if}
                   </span>
                 </button>
@@ -434,50 +435,52 @@
           <Table.Header>
             <Table.Row>
               <Table.Head>{m.statistics_label()}</Table.Head>
-              <Table.Head class="text-right"
-                >{m.statistics_completed()}</Table.Head
-              >
-              <Table.Head class="text-right"
-                >{m.statistics_median_time()}</Table.Head
-              >
-              <Table.Head class="text-right"
-                >{m.statistics_on_time_rate()}</Table.Head
-              >
-              <Table.Head class="text-right"
-                >{m.statistics_overdue_now()}</Table.Head
-              >
+              <Table.Head class="text-right">
+                {m.statistics_completed()}
+              </Table.Head>
+              <Table.Head class="text-right">
+                {m.statistics_median_time()}
+              </Table.Head>
+              <Table.Head class="text-right">
+                {m.statistics_on_time_rate()}
+              </Table.Head>
+              <Table.Head class="text-right">
+                {m.statistics_overdue_now()}
+              </Table.Head>
             </Table.Row>
           </Table.Header>
           <Table.Body>
             {#each lifecycle.by_label as row (row.label)}
               <Table.Row>
-                <Table.Cell class="max-w-48 truncate"
-                  >{label_name(row.label)}</Table.Cell
-                >
-                <Table.Cell class="text-right tabular-nums"
-                  >{formatNumber(row.completed)}</Table.Cell
-                >
-                <Table.Cell class="text-right tabular-nums"
-                  >{row.median === null
+                <Table.Cell class="max-w-48 truncate">
+                  {label_name(row.label)}
+                </Table.Cell>
+                <Table.Cell class="text-right tabular-nums">
+                  {formatNumber(row.completed)}
+                </Table.Cell>
+                <Table.Cell class="text-right tabular-nums">
+                  {row.median === null
                     ? m.statistics_no_data()
-                    : duration(row.median)}</Table.Cell
-                >
+                    : duration(row.median)}
+                </Table.Cell>
                 <Table.Cell
                   class="text-right tabular-nums"
                   title={m.statistics_on_time_detail({
                     on_time: row.on_time,
                     count: row.due_completed,
                   })}
-                  >{row.due_completed === 0
+                >
+                  {row.due_completed === 0
                     ? m.statistics_no_data()
                     : formatNumber(row.on_time / row.due_completed, {
                         style: "percent",
-                      })}</Table.Cell
-                >
+                      })}
+                </Table.Cell>
                 <Table.Cell
                   class={`text-right tabular-nums ${row.overdue ? "text-destructive" : ""}`}
-                  >{formatNumber(row.overdue)}</Table.Cell
                 >
+                  {formatNumber(row.overdue)}
+                </Table.Cell>
               </Table.Row>
             {/each}
           </Table.Body>
@@ -488,9 +491,9 @@
   <Card.Root>
     <Card.Header>
       <Card.Title>{m.statistics_column_flow()}</Card.Title>
-      <Card.Description
-        >{m.statistics_column_flow_description()}</Card.Description
-      >
+      <Card.Description>
+        {m.statistics_column_flow_description()}
+      </Card.Description>
     </Card.Header>
     <Card.Content class="flex flex-col gap-3">
       {#if log && "error" in log}
@@ -517,9 +520,9 @@
   <Card.Root>
     <Card.Header>
       <Card.Title>{m.statistics_column_times()}</Card.Title>
-      <Card.Description
-        >{m.statistics_column_times_description()}</Card.Description
-      >
+      <Card.Description>
+        {m.statistics_column_times_description()}
+      </Card.Description>
     </Card.Header>
     <Card.Content class="flex flex-col gap-4">
       <dl class="flex flex-wrap items-baseline gap-x-2 text-sm">
@@ -543,12 +546,13 @@
           <Table.Row>
             <Table.Head>{m.statistics_column()}</Table.Head>
             <Table.Head class="text-right">{m.statistics_current()}</Table.Head>
-            <Table.Head class="text-right"
-              >{m.statistics_median_time()}</Table.Head
-            >
+            <Table.Head class="text-right">
+              {m.statistics_median_time()}
+            </Table.Head>
             <Table.Head class="text-right">{m.statistics_p85()}</Table.Head>
-            <Table.Head class="text-right">{m.statistics_backflow()}</Table.Head
-            >
+            <Table.Head class="text-right">
+              {m.statistics_backflow()}
+            </Table.Head>
           </Table.Row>
         </Table.Header>
         <Table.Body>
@@ -558,32 +562,30 @@
                 <span class="flex items-center gap-2">
                   <span class="truncate">{row.column.name}</span>
                   {#if flow.bottleneck === row.column.id}
-                    <Badge variant="destructive"
-                      >{m.statistics_bottleneck()}</Badge
-                    >
+                    <Badge variant="destructive">
+                      {m.statistics_bottleneck()}
+                    </Badge>
                   {:else if done.has(row.column.id)}
-                    <Badge variant="secondary"
-                      >{m.statistics_done_column()}</Badge
-                    >
+                    <Badge variant="secondary">
+                      {m.statistics_done_column()}
+                    </Badge>
                   {/if}
                 </span>
               </Table.Cell>
-              <Table.Cell class="text-right tabular-nums"
-                >{formatNumber(row.current)}</Table.Cell
-              >
-              <Table.Cell class="text-right tabular-nums"
-                >{row.median === null
+              <Table.Cell class="text-right tabular-nums">
+                {formatNumber(row.current)}
+              </Table.Cell>
+              <Table.Cell class="text-right tabular-nums">
+                {row.median === null
                   ? m.statistics_no_data()
-                  : duration(row.median)}</Table.Cell
-              >
-              <Table.Cell class="text-right tabular-nums"
-                >{row.p85 === null
-                  ? m.statistics_no_data()
-                  : duration(row.p85)}</Table.Cell
-              >
-              <Table.Cell class="text-right tabular-nums"
-                >{formatNumber(row.backflow)}</Table.Cell
-              >
+                  : duration(row.median)}
+              </Table.Cell>
+              <Table.Cell class="text-right tabular-nums">
+                {row.p85 === null ? m.statistics_no_data() : duration(row.p85)}
+              </Table.Cell>
+              <Table.Cell class="text-right tabular-nums">
+                {formatNumber(row.backflow)}
+              </Table.Cell>
             </Table.Row>
           {/each}
         </Table.Body>

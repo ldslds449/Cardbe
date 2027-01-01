@@ -948,17 +948,19 @@
       <DropdownMenu.Trigger
         class={buttonVariants({ size: "sm", variant: "outline" })}
         disabled={read_only || saving || !loaded}
-        ><PlusIcon />{m.flow_add_to_canvas()}<ChevronDownIcon
-        /></DropdownMenu.Trigger
       >
+        <PlusIcon />{m.flow_add_to_canvas()}<ChevronDownIcon />
+      </DropdownMenu.Trigger>
       <DropdownMenu.Content align="start">
         <DropdownMenu.Item
           disabled={read_only || saving || !loaded}
           onclick={() => {
             insertion_position = null;
             add_open = true;
-          }}><ListPlusIcon />{m.flow_add_tasks()}</DropdownMenu.Item
+          }}
         >
+          <ListPlusIcon />{m.flow_add_tasks()}
+        </DropdownMenu.Item>
         <DropdownMenu.Item
           disabled={read_only || saving || !loaded}
           onclick={() => {
@@ -967,16 +969,20 @@
             selected_note_ids = [];
             note_picker_open = true;
             void refresh_notes();
-          }}><FileTextIcon />{m.flow_add_note()}</DropdownMenu.Item
+          }}
         >
+          <FileTextIcon />{m.flow_add_note()}
+        </DropdownMenu.Item>
         <DropdownMenu.Separator />
         <DropdownMenu.Item
           disabled={read_only || saving || !loaded}
           onSelect={() => {
             insertion_position = null;
             void add_annotation();
-          }}><TypeIcon />{m.flow_add_annotation()}</DropdownMenu.Item
+          }}
         >
+          <TypeIcon />{m.flow_add_annotation()}
+        </DropdownMenu.Item>
       </DropdownMenu.Content>
     </DropdownMenu.Root>
     {#if tabs.length}
@@ -997,7 +1003,8 @@
         onMove={move_tab}
         onReorder={(ids) => void reorder_tabs(ids)}
         onDelete={(id) =>
-          (deleting_tab = tabs.find((tab) => tab.id === id) ?? null)}
+          (deleting_tab = tabs.find((tab) => tab.id === id) ?? null)
+        }
       />
     {/if}
     {#if toolbar_relationship}
@@ -1006,33 +1013,38 @@
         <DropdownMenu.Trigger
           class={buttonVariants({ size: "sm", variant: "ghost" })}
           disabled={read_only || saving}
-          >{m.flow_arrows()}<ChevronDownIcon /></DropdownMenu.Trigger
         >
+          {m.flow_arrows()}<ChevronDownIcon />
+        </DropdownMenu.Trigger>
         <DropdownMenu.Content align="start" class="max-w-80">
           <DropdownMenu.CheckboxItem
             checked={relationship.target_arrow}
             closeOnSelect={false}
             disabled={saving}
             onCheckedChange={(checked) =>
-              void change_arrows(relationship, { target_arrow: checked })}
-            ><span class="truncate"
-              >{m.flow_arrow_to({
-                name: task_title(relationship.target),
-              })}</span
-            ></DropdownMenu.CheckboxItem
+              void change_arrows(relationship, { target_arrow: checked })
+            }
           >
+            <span class="truncate">
+              {m.flow_arrow_to({
+                name: task_title(relationship.target),
+              })}
+            </span>
+          </DropdownMenu.CheckboxItem>
           <DropdownMenu.CheckboxItem
             checked={relationship.source_arrow}
             closeOnSelect={false}
             disabled={saving}
             onCheckedChange={(checked) =>
-              void change_arrows(relationship, { source_arrow: checked })}
-            ><span class="truncate"
-              >{m.flow_arrow_to({
-                name: task_title(relationship.source),
-              })}</span
-            ></DropdownMenu.CheckboxItem
+              void change_arrows(relationship, { source_arrow: checked })
+            }
           >
+            <span class="truncate">
+              {m.flow_arrow_to({
+                name: task_title(relationship.source),
+              })}
+            </span>
+          </DropdownMenu.CheckboxItem>
         </DropdownMenu.Content>
       </DropdownMenu.Root>
     {/if}
@@ -1043,8 +1055,9 @@
         class="text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20"
         disabled={read_only || saving}
         onclick={() => remove_relationships(selected_edges)}
-        ><UnlinkIcon />{m.flow_disconnect()}</Button
       >
+        <UnlinkIcon />{m.flow_disconnect()}
+      </Button>
     {/if}
     <div class="ml-auto flex shrink-0 items-center gap-2">
       {#if saving || archive_loading}
@@ -1056,8 +1069,10 @@
         <Popover.Trigger
           class={buttonVariants({ size: "icon-sm", variant: "ghost" })}
           aria-label={m.flow_canvas_help()}
-          title={m.flow_canvas_help()}><CircleHelpIcon /></Popover.Trigger
+          title={m.flow_canvas_help()}
         >
+          <CircleHelpIcon />
+        </Popover.Trigger>
         <Popover.Content align="end" class="w-72 space-y-2 text-sm">
           <p class="font-medium">{m.flow_canvas_help()}</p>
           <p class="whitespace-pre-line leading-7 text-muted-foreground">
@@ -1080,9 +1095,9 @@
         class="flex items-center gap-2 px-3 text-sm text-destructive"
       >
         <span>{translateCommandError(archive_error)}</span>
-        <Button size="sm" variant="link" onclick={() => refresh_archives()}
-          >{m.board_search_retry()}</Button
-        >
+        <Button size="sm" variant="link" onclick={() => refresh_archives()}>
+          {m.board_search_retry()}
+        </Button>
       </div>
     {/if}
     {#if notes_error}
@@ -1091,9 +1106,9 @@
         class="flex items-center gap-2 px-3 text-sm text-destructive"
       >
         <span>{translateCommandError(notes_error)}</span>
-        <Button size="sm" variant="link" onclick={refresh_notes}
-          >{m.note_retry()}</Button
-        >
+        <Button size="sm" variant="link" onclick={refresh_notes}>
+          {m.note_retry()}
+        </Button>
       </div>
     {/if}
     <ContextMenu.Root bind:open={context_menu_open}>
@@ -1141,7 +1156,8 @@
             }}
             onbeforedelete={before_delete}
             onselectionchange={({ edges: selection }) =>
-              update_selection(selection)}
+              update_selection(selection)
+            }
           >
             <Background patternColor="var(--border)" />
             <Controls
@@ -1154,21 +1170,23 @@
               class="pointer-events-none absolute inset-0 grid place-items-center p-6"
             >
               <Empty.Root class="bg-card/90">
-                <Empty.Header
-                  ><Empty.Title>{m.flow_empty()}</Empty.Title><Empty.Description
-                    >{m.flow_empty_description()}</Empty.Description
-                  ></Empty.Header
-                >
-                <Empty.Content
-                  ><Button
+                <Empty.Header>
+                  <Empty.Title>{m.flow_empty()}</Empty.Title><Empty.Description>
+                    {m.flow_empty_description()}
+                  </Empty.Description>
+                </Empty.Header>
+                <Empty.Content>
+                  <Button
                     class="pointer-events-auto"
                     disabled={read_only || saving}
                     onclick={() => {
                       insertion_position = null;
                       add_open = true;
-                    }}>{m.flow_add_tasks()}</Button
-                  ></Empty.Content
-                >
+                    }}
+                  >
+                    {m.flow_add_tasks()}
+                  </Button>
+                </Empty.Content>
               </Empty.Root>
             </div>
           {/if}
@@ -1177,11 +1195,11 @@
             <p>{translateCommandError(load_error)}</p>
             <Button onclick={() => load()}>{m.board_search_retry()}</Button>
           </div>
-        {:else}<div
-            class="grid h-full place-items-center text-muted-foreground"
-          >
+        {:else}
+          <div class="grid h-full place-items-center text-muted-foreground">
             {m.board_loading()}
-          </div>{/if}
+          </div>
+        {/if}
       </ContextMenu.Trigger>
       <ContextMenu.Content class="max-w-80">
         {#if context_relationship}
@@ -1191,25 +1209,29 @@
             closeOnSelect={false}
             disabled={saving}
             onCheckedChange={(checked) =>
-              void change_arrows(relationship, { target_arrow: checked })}
-            ><span class="truncate"
-              >{m.flow_arrow_to({
-                name: task_title(relationship.target),
-              })}</span
-            ></ContextMenu.CheckboxItem
+              void change_arrows(relationship, { target_arrow: checked })
+            }
           >
+            <span class="truncate">
+              {m.flow_arrow_to({
+                name: task_title(relationship.target),
+              })}
+            </span>
+          </ContextMenu.CheckboxItem>
           <ContextMenu.CheckboxItem
             checked={relationship.source_arrow}
             closeOnSelect={false}
             disabled={saving}
             onCheckedChange={(checked) =>
-              void change_arrows(relationship, { source_arrow: checked })}
-            ><span class="truncate"
-              >{m.flow_arrow_to({
-                name: task_title(relationship.source),
-              })}</span
-            ></ContextMenu.CheckboxItem
+              void change_arrows(relationship, { source_arrow: checked })
+            }
           >
+            <span class="truncate">
+              {m.flow_arrow_to({
+                name: task_title(relationship.source),
+              })}
+            </span>
+          </ContextMenu.CheckboxItem>
           <ContextMenu.Separator />
           <ContextMenu.Item
             variant="destructive"
@@ -1217,14 +1239,17 @@
             onclick={() => {
               context_menu_open = false;
               void remove_relationships([relationship_id(relationship)]);
-            }}><UnlinkIcon />{m.flow_disconnect()}</ContextMenu.Item
+            }}
           >
+            <UnlinkIcon />{m.flow_disconnect()}
+          </ContextMenu.Item>
         {:else}
           <ContextMenu.Item
             disabled={read_only || saving || !loaded}
             onclick={() => (add_open = true)}
-            ><ListPlusIcon />{m.flow_add_tasks()}</ContextMenu.Item
           >
+            <ListPlusIcon />{m.flow_add_tasks()}
+          </ContextMenu.Item>
           <ContextMenu.Item
             disabled={read_only || saving || !loaded}
             onclick={() => {
@@ -1232,14 +1257,17 @@
               selected_note_ids = [];
               note_picker_open = true;
               void refresh_notes();
-            }}><FileTextIcon />{m.flow_add_note()}</ContextMenu.Item
+            }}
           >
+            <FileTextIcon />{m.flow_add_note()}
+          </ContextMenu.Item>
           <ContextMenu.Separator />
           <ContextMenu.Item
             disabled={read_only || saving || !loaded}
             onSelect={() => void add_annotation()}
-            ><TypeIcon />{m.flow_add_annotation()}</ContextMenu.Item
           >
+            <TypeIcon />{m.flow_add_annotation()}
+          </ContextMenu.Item>
         {/if}
       </ContextMenu.Content>
     </ContextMenu.Root>
@@ -1256,14 +1284,14 @@
 >
   <AlertDialog.Content>
     <AlertDialog.Header>
-      <AlertDialog.Title
-        >{m.flow_tab_delete_title({
+      <AlertDialog.Title>
+        {m.flow_tab_delete_title({
           name: deleting_tab?.name.trim() || m.flow_tab_default(),
-        })}</AlertDialog.Title
-      >
-      <AlertDialog.Description
-        >{m.flow_tab_delete_description()}</AlertDialog.Description
-      >
+        })}
+      </AlertDialog.Title>
+      <AlertDialog.Description>
+        {m.flow_tab_delete_description()}
+      </AlertDialog.Description>
     </AlertDialog.Header>
     <AlertDialog.Footer>
       <AlertDialog.Cancel>{m.common_cancel()}</AlertDialog.Cancel>
@@ -1275,8 +1303,10 @@
           if (tab) {
             void delete_tab(tab.id);
           }
-        }}>{m.common_delete()}</AlertDialog.Action
+        }}
       >
+        {m.common_delete()}
+      </AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>
 </AlertDialog.Root>
@@ -1285,11 +1315,11 @@
   <Dialog.Content
     class="flex max-h-[calc(100dvh-4rem)] flex-col overflow-hidden"
   >
-    <Dialog.Header
-      ><Dialog.Title>{m.flow_add_tasks()}</Dialog.Title><Dialog.Description
-        >{m.flow_add_description()}</Dialog.Description
-      ></Dialog.Header
-    >
+    <Dialog.Header>
+      <Dialog.Title>{m.flow_add_tasks()}</Dialog.Title><Dialog.Description>
+        {m.flow_add_description()}
+      </Dialog.Description>
+    </Dialog.Header>
     <Field.Group class="min-h-0 gap-4">
       <TaskSelectionPicker
         columns={available_columns}
@@ -1302,21 +1332,22 @@
       <Button
         disabled={!selected_tasks.length || read_only || saving || !loaded}
         onclick={() => add_nodes(selected_tasks)}
-        >{m.flow_add_selected({
-          count: formatNumber(selected_tasks.length),
-        })}</Button
       >
+        {m.flow_add_selected({
+          count: formatNumber(selected_tasks.length),
+        })}
+      </Button>
     </Field.Group>
   </Dialog.Content>
 </Dialog.Root>
 
 <Dialog.Root bind:open={note_picker_open}>
   <Dialog.Content class="gap-0 overflow-hidden p-0 sm:max-w-xl">
-    <Dialog.Header class="px-6 pt-6 pb-4 text-start"
-      ><Dialog.Title>{m.flow_add_note()}</Dialog.Title><Dialog.Description
-        >{m.flow_note_description()}</Dialog.Description
-      ></Dialog.Header
-    >
+    <Dialog.Header class="px-6 pt-6 pb-4 text-start">
+      <Dialog.Title>{m.flow_add_note()}</Dialog.Title><Dialog.Description>
+        {m.flow_note_description()}
+      </Dialog.Description>
+    </Dialog.Header>
     <div class="px-6 pb-4">
       <InputGroup.Root>
         <InputGroup.Input
@@ -1329,25 +1360,26 @@
     </div>
     <ScrollArea class="h-80 border-t">
       <div class="p-2">
-        {#if notes_loading}<p
+        {#if notes_loading}
+          <p
             class="p-8 text-center text-sm text-muted-foreground"
             role="status"
           >
             {m.note_loading()}
           </p>
-        {:else if notes_error}<p
-            class="px-4 pt-6 text-sm text-destructive"
-            role="alert"
-          >
+        {:else if notes_error}
+          <p class="px-4 pt-6 text-sm text-destructive" role="alert">
             {translateCommandError(notes_error)}
           </p>
-          <Button class="mx-4 mt-3" variant="outline" onclick={refresh_notes}
-            >{m.note_retry()}</Button
-          >
+          <Button class="mx-4 mt-3" variant="outline" onclick={refresh_notes}>
+            {m.note_retry()}
+          </Button>
         {:else}
-          {#each available_notes as note (note.id)}<label
+          {#each available_notes as note (note.id)}
+            <label
               class={`flex cursor-pointer items-center gap-3 rounded-md px-4 py-2.5 text-left hover:bg-muted/50 ${selected_note_ids.includes(note.id) ? "bg-accent/50" : ""}`}
-              ><Checkbox
+            >
+              <Checkbox
                 disabled={read_only || saving || !loaded}
                 checked={selected_note_ids.includes(note.id)}
                 aria-label={note.title.trim() || m.note_untitled()}
@@ -1364,7 +1396,8 @@
                 {note.title.trim() || m.note_untitled()}
               </span>
             </label>
-          {:else}<div
+          {:else}
+            <div
               class="flex flex-col items-center gap-3 px-4 py-12 text-center text-muted-foreground"
             >
               <FileTextIcon class="size-8 opacity-50" />
@@ -1373,18 +1406,21 @@
                   ? m.note_no_matching()
                   : m.flow_no_available_notes()}
               </p>
-            </div>{/each}
+            </div>
+          {/each}
         {/if}
       </div>
     </ScrollArea>
     <Dialog.Footer class="border-t px-6 py-4">
       <Button
-        disabled={!selected_notes.length ||
+        disabled={
+          !selected_notes.length ||
           notes_loading ||
           notes_error !== null ||
           read_only ||
           saving ||
-          !loaded}
+          !loaded
+        }
         onclick={add_notes}
       >
         {m.flow_add_selected_notes({

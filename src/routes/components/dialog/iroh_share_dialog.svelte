@@ -859,25 +859,32 @@
 
 {#snippet dialog_body()}
   <div
-    class={(flow === "manage" || flow === "share") &&
-    received_waiting_id === null
-      ? "flex min-h-0 flex-1 flex-col gap-4"
-      : flow === "home"
-        ? "grid gap-2"
-        : "grid gap-4"}
+    class={
+      (flow === "manage" || flow === "share") && received_waiting_id === null
+        ? "flex min-h-0 flex-1 flex-col gap-4"
+        : flow === "home"
+          ? "grid gap-2"
+          : "grid gap-4"
+    }
   >
-    {#if flow !== "home" && !waiting_device_id && received_waiting_id === null && !(flow === "manage" && managed_board)}
+    {#if
+      flow !== "home" &&
+      !waiting_device_id &&
+      received_waiting_id === null &&
+      !(flow === "manage" && managed_board)
+    }
       <Button
         variant="outline"
         size="sm"
         class="w-fit shrink-0"
         onclick={() => (flow === "share" ? leave_share() : (flow = "home"))}
-        ><ArrowLeftIcon />{flow === "share" && share_return_to_manage
+      >
+        <ArrowLeftIcon />{flow === "share" && share_return_to_manage
           ? managed_board
             ? m.share_back_to_board()
             : m.share_back_to_overview()
-          : m.share_back_to_sharing()}</Button
-      >
+          : m.share_back_to_sharing()}
+      </Button>
     {/if}
     {#if received_waiting_id !== null || waiting_device_id}
       {@const device_id =
@@ -885,46 +892,50 @@
       <Card.Root
         class="items-center gap-4 border-primary/25 bg-primary/5 px-5 py-7 text-center shadow-none"
         role="status"
-        ><div
+      >
+        <div
           class="flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary"
         >
           <LoaderCircleIcon class="size-6 animate-spin" />
         </div>
         <div class="space-y-1">
-          <Card.Title>{m.ui_waiting_for_approval()}</Card.Title
-          ><Card.Description
-            >{m.share_device_wait_description()}</Card.Description
-          >
+          <Card.Title>
+            {m.ui_waiting_for_approval()}
+          </Card.Title><Card.Description>
+            {m.share_device_wait_description()}
+          </Card.Description>
         </div>
         {#if device_id}
           <div class="w-full rounded-lg border bg-background p-3 text-left">
             <p class="mb-2 text-xs font-medium text-muted-foreground">
               {m.ui_your_device_id_compare_this_with_the_owner()}
             </p>
-            <code class="block break-all text-sm leading-relaxed select-all"
-              >{verification_id(device_id)}</code
-            >
+            <code class="block break-all text-sm leading-relaxed select-all">
+              {verification_id(device_id)}
+            </code>
           </div>
           <Button
             variant="outline"
             onclick={() => void copy_device_id(device_id)}
-            ><ClipboardIcon />
-            {m.ui_copy_device_id()}</Button
           >
+            <ClipboardIcon /> {m.ui_copy_device_id()}
+          </Button>
         {/if}
         <div class="w-full text-left">
           <IrohConnectionInfo
-            info={received_waiting_id !== null
-              ? connection_details.boards[received_waiting_id]
-              : connection_details.invitation}
+            info={
+              received_waiting_id !== null
+                ? connection_details.boards[received_waiting_id]
+                : connection_details.invitation
+            }
           />
           {#if connection_details_error}
             <p class="mt-2 text-xs text-muted-foreground">
               {translateCommandError(connection_details_error)}
             </p>
           {/if}
-        </div></Card.Root
-      >
+        </div>
+      </Card.Root>
       <Button
         variant="outline"
         onclick={() => {
@@ -937,8 +948,10 @@
             waiting_device_id = null;
             board.iroh_last_error = null;
           }
-        }}>{m.ui_cancel_waiting()}</Button
+        }}
       >
+        {m.ui_cancel_waiting()}
+      </Button>
     {:else if flow === "home"}
       {#if !board.iroh_enabled}
         <Card.Root class="gap-3 border-primary/40 bg-primary/5 p-4 shadow-none">
@@ -948,11 +961,12 @@
               aria-hidden="true"
             />
             <div class="grid gap-1">
-              <Card.Title class="text-base"
-                >{m.share_iroh_disabled_title()}</Card.Title
-              >
-              <Card.Description>{m.share_iroh_enable_prompt()}</Card.Description
-              >
+              <Card.Title class="text-base">
+                {m.share_iroh_disabled_title()}
+              </Card.Title>
+              <Card.Description>
+                {m.share_iroh_enable_prompt()}
+              </Card.Description>
             </div>
           </div>
           {#if enable_iroh_error}
@@ -965,9 +979,9 @@
               variant="outline"
               disabled={enabling_iroh}
               onclick={open_network_settings}
-              ><Settings2Icon />
-              {m.share_connection_settings()}</Button
             >
+              <Settings2Icon /> {m.share_connection_settings()}
+            </Button>
             <Button disabled={enabling_iroh} onclick={() => void enable_iroh()}>
               {#if enabling_iroh}
                 <LoaderCircleIcon class="animate-spin" />
@@ -984,25 +998,26 @@
           class="rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onclick={() => open_share()}
         >
-          <Card.Root class="h-full gap-2 p-4 transition-colors hover:bg-accent"
-            ><UsersIcon class="size-5 text-primary" />
-            <Card.Title class="text-base">{m.ui_share_a_board()}</Card.Title
-            ><Card.Description
-              >{m.ui_choose_a_board_and_give_people_viewing_or_editing_access()}</Card.Description
-            ></Card.Root
-          >
+          <Card.Root class="h-full gap-2 p-4 transition-colors hover:bg-accent">
+            <UsersIcon class="size-5 text-primary" />
+            <Card.Title class="text-base">
+              {m.ui_share_a_board()}
+            </Card.Title><Card.Description>
+              {m.ui_choose_a_board_and_give_people_viewing_or_editing_access()}
+            </Card.Description>
+          </Card.Root>
         </button><button
           class="rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           onclick={open_join}
         >
-          <Card.Root class="h-full gap-2 p-4 transition-colors hover:bg-accent"
-            ><LinkIcon class="size-5 text-primary" />
-            <Card.Title class="text-base"
-              >{m.ui_join_a_shared_board()}</Card.Title
-            ><Card.Description
-              >{m.ui_paste_an_invitation_link_to_join()}</Card.Description
-            ></Card.Root
-          >
+          <Card.Root class="h-full gap-2 p-4 transition-colors hover:bg-accent">
+            <LinkIcon class="size-5 text-primary" />
+            <Card.Title class="text-base">
+              {m.ui_join_a_shared_board()}
+            </Card.Title><Card.Description>
+              {m.ui_paste_an_invitation_link_to_join()}
+            </Card.Description>
+          </Card.Root>
         </button>
       </div>
       <Button
@@ -1011,13 +1026,12 @@
           void load();
           flow = "manage";
         }}
-        ><Settings2Icon />
-        {m.ui_manage_sharing()}</Button
       >
-      <Button variant="outline" onclick={open_network_settings}
-        ><Settings2Icon />
-        {m.share_connection_settings()}</Button
-      >
+        <Settings2Icon /> {m.ui_manage_sharing()}
+      </Button>
+      <Button variant="outline" onclick={open_network_settings}>
+        <Settings2Icon /> {m.share_connection_settings()}
+      </Button>
     {:else if flow === "share"}
       <ScrollArea
         class="min-h-0 [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-15rem)]"
@@ -1025,8 +1039,8 @@
         scrollbarYClasses="w-2"
       >
         <div class="grid gap-4 pr-3 pb-1">
-          <label class="grid gap-2 text-sm font-medium"
-            >{m.board_title()}<Select.Root
+          <label class="grid gap-2 text-sm font-medium">
+            {m.board_title()}<Select.Root
               type="single"
               disabled={creating}
               value={selected_board_id?.toString() ?? ""}
@@ -1034,18 +1048,19 @@
                 selected_board_id = v ? Number(v) : null;
                 invalidate();
               }}
-              ><Select.Trigger class="w-full"
-                >{selected_board?.name ?? m.ui_choose_a_board()}</Select.Trigger
-              ><Select.Content
-                >{#each owned_boards as item}
-                  <Select.Item value={item.id.toString()}
-                    >{item.name}</Select.Item
-                  >
-                {/each}</Select.Content
-              ></Select.Root
-            ></label
-          ><label class="grid gap-2 text-sm font-medium"
-            >{m.ui_permission()}<Select.Root
+            >
+              <Select.Trigger class="w-full">
+                {selected_board?.name ?? m.ui_choose_a_board()}
+              </Select.Trigger><Select.Content>
+                {#each owned_boards as item}
+                  <Select.Item value={item.id.toString()}>
+                    {item.name}
+                  </Select.Item>
+                {/each}
+              </Select.Content>
+            </Select.Root>
+          </label><label class="grid gap-2 text-sm font-medium">
+            {m.ui_permission()}<Select.Root
               type="single"
               disabled={creating}
               value={permission}
@@ -1053,28 +1068,33 @@
                 permission = v as "viewer" | "editor";
                 invalidate();
               }}
-              ><Select.Trigger class="w-full"
-                >{permission === "viewer"
+            >
+              <Select.Trigger class="w-full">
+                {permission === "viewer"
                   ? m.board_read_only()
-                  : m.board_can_edit()}</Select.Trigger
-              ><Select.Content
-                ><Select.Item value="viewer">{m.board_read_only()}</Select.Item
-                ><Select.Item value="editor">{m.board_can_edit()}</Select.Item
-                ></Select.Content
-              ></Select.Root
-            ></label
-          >
+                  : m.board_can_edit()}
+              </Select.Trigger><Select.Content>
+                <Select.Item value="viewer">
+                  {m.board_read_only()}
+                </Select.Item><Select.Item value="editor">
+                  {m.board_can_edit()}
+                </Select.Item>
+              </Select.Content>
+            </Select.Root>
+          </label>
           {#if generated}
-            <Card.Root class="gap-3 bg-muted/30 p-4 shadow-none"
-              ><div class="flex items-center justify-between gap-2">
-                <Card.Title class="text-base">{generated.board_name}</Card.Title
-                ><Badge variant="secondary"
-                  >{generated.permission === "viewer"
+            <Card.Root class="gap-3 bg-muted/30 p-4 shadow-none">
+              <div class="flex items-center justify-between gap-2">
+                <Card.Title class="text-base">
+                  {generated.board_name}
+                </Card.Title><Badge variant="secondary">
+                  {generated.permission === "viewer"
                     ? m.board_read_only()
-                    : m.board_can_edit()}</Badge
-                >
+                    : m.board_can_edit()}
+                </Badge>
               </div>
-              {#if generated.qr}<div
+              {#if generated.qr}
+                <div
                   class="qr mx-auto aspect-square w-full max-w-56 overflow-hidden rounded-md bg-white p-2"
                 >
                   {@html generated.qr}
@@ -1095,16 +1115,16 @@
                     error: translateCommandError(qr_error),
                   })}
                 </p>
-                <Button variant="outline" onclick={() => void generate_qr()}
-                  >{m.share_qr_retry()}</Button
-                >
+                <Button variant="outline" onclick={() => void generate_qr()}>
+                  {m.share_qr_retry()}
+                </Button>
               {/if}
-              <Button variant="outline" onclick={() => void copy()}
-                >{m.ui_copy_invitation_link()}</Button
-              ><Card.Description
-                >{m.share_device_invite_description()}</Card.Description
-              ></Card.Root
-            >
+              <Button variant="outline" onclick={() => void copy()}>
+                {m.ui_copy_invitation_link()}
+              </Button><Card.Description>
+                {m.share_device_invite_description()}
+              </Card.Description>
+            </Card.Root>
           {/if}
           {#if create_error}
             <p
@@ -1117,26 +1137,29 @@
           <Button
             onclick={() => void create()}
             disabled={creating || selected_board_id === null}
-            >{creating
+          >
+            {creating
               ? m.ui_creating()
               : generated
                 ? m.ui_create_new_invitation()
-                : m.ui_create_invitation()}</Button
-          >
+                : m.ui_create_invitation()}
+          </Button>
         </div>
       </ScrollArea>
     {:else if flow === "join"}
-      <Card.Root class="gap-4 border-primary/20 bg-muted/20 p-5 shadow-none"
-        ><div class="flex items-center gap-3">
+      <Card.Root class="gap-4 border-primary/20 bg-muted/20 p-5 shadow-none">
+        <div class="flex items-center gap-3">
           <span
             class="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary"
-            ><LinkIcon class="size-5" /></span
           >
+            <LinkIcon class="size-5" />
+          </span>
           <div>
-            <Card.Title class="text-base">{m.ui_invitation_link()}</Card.Title
-            ><Card.Description
-              >{m.ui_paste_the_link_from_the_board_owner()}</Card.Description
-            >
+            <Card.Title class="text-base">
+              {m.ui_invitation_link()}
+            </Card.Title><Card.Description>
+              {m.ui_paste_the_link_from_the_board_owner()}
+            </Card.Description>
           </div>
         </div>
         <Input
@@ -1144,8 +1167,8 @@
           placeholder="cardbe://share/..."
           aria-label={m.ui_invitation_link()}
           oninput={() => (board.iroh_last_error = null)}
-        /></Card.Root
-      >
+        />
+      </Card.Root>
       {#if board.iroh_last_error}
         <p
           class="rounded-md border border-destructive/40 bg-destructive/10 p-3 text-sm text-destructive"
@@ -1154,9 +1177,9 @@
           {translateCommandError(board.iroh_last_error)}
         </p>
       {/if}
-      <Button onclick={() => void join()} disabled={!ticket.trim() || joining}
-        >{joining ? m.ui_connecting() : m.ui_request_access()}</Button
-      >
+      <Button onclick={() => void join()} disabled={!ticket.trim() || joining}>
+        {joining ? m.ui_connecting() : m.ui_request_access()}
+      </Button>
     {:else}
       {#if !managed_board}
         <ButtonGroup.Root
@@ -1172,8 +1195,10 @@
               manage_view = "mine";
               managed_board_id = null;
               visible_qr_id = null;
-            }}>{m.share_owned_count({ count: shared_boards.length })}</Button
+            }}
           >
+            {m.share_owned_count({ count: shared_boards.length })}
+          </Button>
           <Button
             variant={manage_view === "received" ? "secondary" : "outline"}
             aria-pressed={manage_view === "received"}
@@ -1182,10 +1207,11 @@
               managed_board_id = null;
               visible_qr_id = null;
             }}
-            >{m.share_received_count({
-              count: received_boards.length,
-            })}</Button
           >
+            {m.share_received_count({
+              count: received_boards.length,
+            })}
+          </Button>
         </ButtonGroup.Root>
       {/if}
       <div class="flex shrink-0 flex-wrap items-center justify-between gap-3">
@@ -1210,12 +1236,13 @@
               open_join();
             }
           }}
-          ><PlusIcon />{managed_board
+        >
+          <PlusIcon />{managed_board
             ? m.ui_create_new_invitation()
             : manage_view === "mine"
               ? m.ui_share_a_board()
-              : m.ui_join_a_shared_board()}</Button
-        >
+              : m.ui_join_a_shared_board()}
+        </Button>
       </div>
       <ScrollArea
         bind:viewport={manage_viewport}
@@ -1257,13 +1284,16 @@
           {/if}
           {#if manage_view === "received"}
             {#if received_boards.length === 0}
-              <Card.Root class="p-4 shadow-none"
-                ><Card.Description
-                  >{m.ui_no_boards_have_been_shared_with_you()}</Card.Description
-                ><Button variant="outline" onclick={open_join}
-                  >{m.ui_join_a_shared_board()}</Button
-                ></Card.Root
-              >
+              <Card.Root class="p-4 shadow-none">
+                <Card.Description>
+                  {m.ui_no_boards_have_been_shared_with_you()}
+                </Card.Description><Button
+                  variant="outline"
+                  onclick={open_join}
+                >
+                  {m.ui_join_a_shared_board()}
+                </Button>
+              </Card.Root>
             {:else}
               {#each received_boards as shared (shared.id)}
                 <IrohReceivedBoardCard
@@ -1282,9 +1312,11 @@
                   }}
                   onshowwaiting={() => (received_waiting_id = shared.id)}
                   onrequestaccess={() =>
-                    void request_received_access(shared.id, true)}
+                    void request_received_access(shared.id, true)
+                  }
                   onconnectiondialogchange={(value) =>
-                    (connection_dialog_id = value ? shared.id : null)}
+                    (connection_dialog_id = value ? shared.id : null)
+                  }
                   onticketinput={(value) => {
                     connection_tickets[shared.id] = value;
                     delete connection_update_errors[shared.id];
@@ -1303,15 +1335,14 @@
               />{m.share_loading_invitations()}
             </p>
           {:else if invites.length === 0}
-            <Card.Root class="p-4 shadow-none"
-              ><Card.Title class="text-base">{m.share_first_board()}</Card.Title
-              >
-              <Card.Description
-                >{m.share_first_board_description()}</Card.Description
-              ><Button onclick={() => open_share()}
-                >{m.ui_share_a_board()}</Button
-              ></Card.Root
-            >
+            <Card.Root class="p-4 shadow-none">
+              <Card.Title class="text-base">{m.share_first_board()}</Card.Title>
+              <Card.Description>
+                {m.share_first_board_description()}
+              </Card.Description><Button onclick={() => open_share()}>
+                {m.ui_share_a_board()}
+              </Button>
+            </Card.Root>
           {:else}
             {#if !managed_board}
               {#if pending_requests.length > 0}
@@ -1324,7 +1355,10 @@
                   <h3 class="text-sm font-semibold">
                     {m.share_waiting_count({ count: pending_count })}
                   </h3>
-                  {#each pending_requests as request (request.invite.invite_id + request.device.node_id)}
+                  {#each
+                    pending_requests as request (request.invite.invite_id +
+                    request.device.node_id)
+                  }
                     <div
                       class="flex items-center gap-3 rounded-md border bg-background p-3"
                     >
@@ -1335,16 +1369,15 @@
                         <p class="text-xs text-muted-foreground">
                           {request.invite.permission === "viewer"
                             ? m.board_read_only()
-                            : m.board_can_edit()} · {invitation_date(
-                            request.invite.created_at,
-                          )}
+                            : m.board_can_edit()}
+                          · {invitation_date(request.invite.created_at)}
                         </p>
-                        <code class="text-xs text-muted-foreground"
-                          >{request.device.node_id.slice(
+                        <code class="text-xs text-muted-foreground">
+                          {request.device.node_id.slice(
                             0,
                             8,
-                          )}…{request.device.node_id.slice(-8)}</code
-                        >
+                          )}…{request.device.node_id.slice(-8)}
+                        </code>
                         {@render invitation_identity(request.invite.invite_id)}
                       </div>
                       <Button
@@ -1355,8 +1388,11 @@
                             request.invite,
                             request.device.node_id,
                             event.currentTarget,
-                          )}>{m.ui_review()}</Button
+                          )
+                        }
                       >
+                        {m.ui_review()}
+                      </Button>
                     </div>
                   {/each}
                 </section>
@@ -1367,16 +1403,18 @@
                   class="h-auto w-full justify-between gap-3 p-4 text-left whitespace-normal"
                   onclick={() => void open_managed_board(item.board_id)}
                 >
-                  <span class="grid min-w-0 gap-1"
-                    ><span class="break-words font-semibold"
-                      >{item.board_name}</span
-                    ><span class="text-xs font-normal text-muted-foreground"
-                      >{m.share_board_summary({
+                  <span class="grid min-w-0 gap-1">
+                    <span class="break-words font-semibold">
+                      {item.board_name}
+                    </span><span
+                      class="text-xs font-normal text-muted-foreground"
+                    >
+                      {m.share_board_summary({
                         invites: item.invites.length,
                         devices: item.approved,
-                      })}</span
-                    ></span
-                  ><ChevronRightIcon class="shrink-0" />
+                      })}
+                    </span>
+                  </span><ChevronRightIcon class="shrink-0" />
                 </Button>
               {/each}
             {:else}
@@ -1386,14 +1424,16 @@
                   updating={updating_invite_id !== null}
                   loading_access={loading_access_id === invite.invite_id}
                   qr_visible={visible_qr_id === invite.invite_id}
-                  qr_svg={visible_qr_id === invite.invite_id
-                    ? invite_access[invite.invite_id]?.qr_svg
-                    : undefined}
+                  qr_svg={
+                    visible_qr_id === invite.invite_id
+                      ? invite_access[invite.invite_id]?.qr_svg
+                      : undefined
+                  }
                   devices_open={expanded_devices[invite.invite_id]}
                   device_connections={connection_details.devices}
-                  device_syncs={connection_details.device_syncs[
-                    invite.board_id
-                  ]}
+                  device_syncs={
+                    connection_details.device_syncs[invite.board_id]
+                  }
                   onupdate={(change) => void update(invite, change)}
                   oncopy={() => void copy_invite(invite)}
                   ontoggleqr={() => void toggle_qr(invite)}
@@ -1405,9 +1445,11 @@
                     (expanded_devices = {
                       ...expanded_devices,
                       [invite.invite_id]: value,
-                    })}
+                    })
+                  }
                   onreview={(node_id, trigger) =>
-                    open_device_review(invite, node_id, trigger)}
+                    open_device_review(invite, node_id, trigger)
+                  }
                   onrevoke={(node_id) => {
                     revoke_candidate = { invite, node_id };
                     revoke_open = true;
@@ -1425,13 +1467,15 @@
 <Dialog.Root bind:open>
   <Dialog.Content
     showCloseButton={!waiting_device_id && received_waiting_id === null}
-    interactOutsideBehavior={waiting_device_id ||
-    received_waiting_id !== null ||
-    approval_open ||
-    revoke_open ||
-    delete_confirm_open
-      ? "ignore"
-      : "close"}
+    interactOutsideBehavior={
+      waiting_device_id ||
+      received_waiting_id !== null ||
+      approval_open ||
+      revoke_open ||
+      delete_confirm_open
+        ? "ignore"
+        : "close"
+    }
     onEscapeKeydown={(event) => {
       if (waiting_device_id || received_waiting_id !== null) {
         event.preventDefault();
@@ -1443,9 +1487,11 @@
         void leave_share();
       }
     }}
-    class={flow === "manage" && received_waiting_id === null
-      ? "flex h-[min(42rem,calc(100dvh-2rem))] w-[calc(100vw-2rem)] flex-col overflow-hidden sm:max-w-xl"
-      : "flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col overflow-hidden sm:max-w-xl"}
+    class={
+      flow === "manage" && received_waiting_id === null
+        ? "flex h-[min(42rem,calc(100dvh-2rem))] w-[calc(100vw-2rem)] flex-col overflow-hidden sm:max-w-xl"
+        : "flex max-h-[calc(100dvh-2rem)] w-[calc(100vw-2rem)] flex-col overflow-hidden sm:max-w-xl"
+    }
   >
     {#if flow === "manage" && managed_board && received_waiting_id === null}
       <Dialog.Header class="shrink-0 gap-3 border-b pb-4 text-left">
@@ -1454,8 +1500,9 @@
           size="sm"
           class="w-fit"
           onclick={() => void back_to_overview()}
-          ><ArrowLeftIcon />{m.share_back_to_overview()}</Button
         >
+          <ArrowLeftIcon />{m.share_back_to_overview()}
+        </Button>
         <div class="min-w-0 space-y-2 pr-6">
           <p class="text-xs text-muted-foreground">
             {m.share_shared_board_label()}
@@ -1464,14 +1511,15 @@
             bind:ref={detail_heading}
             tabindex={-1}
             class="break-words rounded-sm leading-snug focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >{managed_board.board_name}</Dialog.Title
           >
+            {managed_board.board_name}
+          </Dialog.Title>
         </div>
       </Dialog.Header>
     {:else}
       <Dialog.Header class="shrink-0">
-        <Dialog.Title
-          >{received_waiting_id !== null
+        <Dialog.Title>
+          {received_waiting_id !== null
             ? m.ui_waiting_for_approval()
             : flow === "home"
               ? m.ui_board_sharing()
@@ -1479,21 +1527,25 @@
                 ? m.ui_share_a_board()
                 : flow === "join"
                   ? m.ui_join_a_shared_board()
-                  : m.ui_manage_board_sharing()}</Dialog.Title
-        >
+                  : m.ui_manage_board_sharing()}
+        </Dialog.Title>
         {#if flow === "home"}
-          <Dialog.Description
-            >{m.ui_collaborate_in_cardbe_with_read_only_or_editing_access()}</Dialog.Description
-          >
+          <Dialog.Description>
+            {m.ui_collaborate_in_cardbe_with_read_only_or_editing_access()}
+          </Dialog.Description>
         {:else if flow === "manage" && received_waiting_id === null}
-          <Dialog.Description
-            >{m.ui_manage_boards_you_share_and_boards_shared_with_you()}</Dialog.Description
-          >
+          <Dialog.Description>
+            {m.ui_manage_boards_you_share_and_boards_shared_with_you()}
+          </Dialog.Description>
         {/if}
       </Dialog.Header>
     {/if}
 
-    {#if (flow === "manage" || flow === "share") && received_waiting_id === null && !waiting_device_id}
+    {#if
+      (flow === "manage" || flow === "share") &&
+      received_waiting_id === null &&
+      !waiting_device_id
+    }
       {@render dialog_body()}
     {:else}
       <ScrollArea class="min-h-0" orientation="vertical">
@@ -1502,32 +1554,38 @@
     {/if}
   </Dialog.Content>
 </Dialog.Root>
-<AlertDialog.Root bind:open={delete_confirm_open}
-  ><AlertDialog.Content
-    ><AlertDialog.Header
-      ><AlertDialog.Title>{m.ui_delete_invitation()}</AlertDialog.Title
-      ><AlertDialog.Description
-        >{m.share_invite_delete_description()}</AlertDialog.Description
-      ></AlertDialog.Header
-    >
+<AlertDialog.Root bind:open={delete_confirm_open}>
+  <AlertDialog.Content>
+    <AlertDialog.Header>
+      <AlertDialog.Title>
+        {m.ui_delete_invitation()}
+      </AlertDialog.Title><AlertDialog.Description>
+        {m.share_invite_delete_description()}
+      </AlertDialog.Description>
+    </AlertDialog.Header>
     {#if pending_delete}
       <p class="break-words text-sm font-medium">{pending_delete.board_name}</p>
       {@render invitation_identity(pending_delete.invite_id)}
     {/if}
-    <AlertDialog.Footer
-      ><AlertDialog.Cancel
+    <AlertDialog.Footer>
+      <AlertDialog.Cancel
         onclick={() => {
           pending_delete = null;
           delete_confirm_open = false;
-        }}>{m.common_cancel()}</AlertDialog.Cancel
-      ><AlertDialog.Action variant="destructive" onclick={() => void remove()}
-        >{m.ui_delete_invitation()}</AlertDialog.Action
-      ></AlertDialog.Footer
-    ></AlertDialog.Content
-  ></AlertDialog.Root
->
-<AlertDialog.Root bind:open={approval_open}
-  ><AlertDialog.Content
+        }}
+      >
+        {m.common_cancel()}
+      </AlertDialog.Cancel><AlertDialog.Action
+        variant="destructive"
+        onclick={() => void remove()}
+      >
+        {m.ui_delete_invitation()}
+      </AlertDialog.Action>
+    </AlertDialog.Footer>
+  </AlertDialog.Content>
+</AlertDialog.Root>
+<AlertDialog.Root bind:open={approval_open}>
+  <AlertDialog.Content
     onCloseAutoFocus={(event) => {
       event.preventDefault();
       void restore_review_focus();
@@ -1537,21 +1595,23 @@
         event.preventDefault();
       }
     }}
-    ><AlertDialog.Header
-      ><AlertDialog.Title>{m.ui_review_device_request()}</AlertDialog.Title
-      ><AlertDialog.Description
-        >{m.share_review_description()}</AlertDialog.Description
-      ></AlertDialog.Header
-    >
+  >
+    <AlertDialog.Header>
+      <AlertDialog.Title>
+        {m.ui_review_device_request()}
+      </AlertDialog.Title><AlertDialog.Description>
+        {m.share_review_description()}
+      </AlertDialog.Description>
+    </AlertDialog.Header>
     {#if approval_candidate}
       {@render invitation_identity(approval_candidate.invite.invite_id)}
       <div class="flex flex-wrap items-center gap-2 text-sm">
         <span class="font-medium">{approval_candidate.invite.board_name}</span>
-        <Badge variant="secondary"
-          >{approval_candidate.invite.permission === "viewer"
+        <Badge variant="secondary">
+          {approval_candidate.invite.permission === "viewer"
             ? m.board_read_only()
-            : m.board_can_edit()}</Badge
-        >
+            : m.board_can_edit()}
+        </Badge>
       </div>
       {#if !approval_candidate.invite.enabled}
         <p class="text-sm text-muted-foreground">
@@ -1562,16 +1622,16 @@
         <div class="mb-2 text-xs font-medium text-muted-foreground">
           {m.ui_device_id()}
         </div>
-        <code class="block break-all text-sm leading-relaxed select-all"
-          >{verification_id(approval_candidate.node_id)}</code
-        ><Button
+        <code class="block break-all text-sm leading-relaxed select-all">
+          {verification_id(approval_candidate.node_id)}
+        </code><Button
           variant="outline"
           size="sm"
           class="mt-3"
           onclick={() => void copy_device_id(approval_candidate!.node_id)}
-          ><ClipboardIcon />
-          {m.ui_copy_id()}</Button
         >
+          <ClipboardIcon /> {m.ui_copy_id()}
+        </Button>
       </div>
     {/if}
     <div class="flex items-start gap-2 rounded-md border p-3">
@@ -1584,14 +1644,17 @@
       <Label
         for="device-id-verified"
         class="block text-sm leading-5 peer-disabled:opacity-100"
-        >{m.share_device_id_verified()}</Label
       >
+        {m.share_device_id_verified()}
+      </Label>
     </div>
-    <AlertDialog.Footer
-      ><AlertDialog.Cancel
+    <AlertDialog.Footer>
+      <AlertDialog.Cancel
         class="disabled:opacity-100"
-        disabled={device_action_pending}>{m.ui_back()}</AlertDialog.Cancel
-      ><Button
+        disabled={device_action_pending}
+      >
+        {m.ui_back()}
+      </AlertDialog.Cancel><Button
         variant="destructive"
         class="disabled:opacity-100"
         disabled={device_action_pending}
@@ -1603,11 +1666,13 @@
               false,
             );
           }
-        }}>{m.ui_reject()}</Button
-      ><Button
-        class={device_id_verified
-          ? "min-w-36 disabled:opacity-100"
-          : "min-w-36"}
+        }}
+      >
+        {m.ui_reject()}
+      </Button><Button
+        class={
+          device_id_verified ? "min-w-36 disabled:opacity-100" : "min-w-36"
+        }
         aria-busy={device_action_pending}
         disabled={device_action_pending || !device_id_verified}
         onclick={() => {
@@ -1618,45 +1683,54 @@
               true,
             );
           }
-        }}>{m.ui_approve_device()}</Button
-      ></AlertDialog.Footer
-    ></AlertDialog.Content
-  ></AlertDialog.Root
->
-<AlertDialog.Root bind:open={revoke_open}
-  ><AlertDialog.Content
+        }}
+      >
+        {m.ui_approve_device()}
+      </Button>
+    </AlertDialog.Footer>
+  </AlertDialog.Content>
+</AlertDialog.Root>
+<AlertDialog.Root bind:open={revoke_open}>
+  <AlertDialog.Content
     onEscapeKeydown={(event) => {
       if (device_action_pending) {
         event.preventDefault();
       }
     }}
-    ><AlertDialog.Header
-      ><AlertDialog.Title>{m.ui_revoke_device_access()}</AlertDialog.Title
-      ><AlertDialog.Description
-        >{m.share_revoke_description({
+  >
+    <AlertDialog.Header>
+      <AlertDialog.Title>
+        {m.ui_revoke_device_access()}
+      </AlertDialog.Title><AlertDialog.Description>
+        {m.share_revoke_description({
           name: revoke_candidate?.invite.board_name ?? m.ui_this_board(),
-        })}</AlertDialog.Description
-      ></AlertDialog.Header
-    >
+        })}
+      </AlertDialog.Description>
+    </AlertDialog.Header>
     {#if revoke_candidate}
       <code
         class="block break-all rounded-md border bg-muted/30 p-3 text-sm select-all"
-        >{revoke_candidate.node_id}</code
       >
+        {revoke_candidate.node_id}
+      </code>
     {/if}
-    <AlertDialog.Footer
-      ><AlertDialog.Cancel
+    <AlertDialog.Footer>
+      <AlertDialog.Cancel
         class="disabled:opacity-100"
-        disabled={device_action_pending}>{m.common_cancel()}</AlertDialog.Cancel
-      ><Button
+        disabled={device_action_pending}
+      >
+        {m.common_cancel()}
+      </AlertDialog.Cancel><Button
         variant="destructive"
         class="disabled:opacity-100"
         disabled={device_action_pending}
-        onclick={() => void revoke_device()}>{m.ui_revoke_access()}</Button
-      ></AlertDialog.Footer
-    ></AlertDialog.Content
-  ></AlertDialog.Root
->
+        onclick={() => void revoke_device()}
+      >
+        {m.ui_revoke_access()}
+      </Button>
+    </AlertDialog.Footer>
+  </AlertDialog.Content>
+</AlertDialog.Root>
 
 <style>
   .qr :global(svg) {

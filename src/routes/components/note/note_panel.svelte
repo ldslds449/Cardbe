@@ -508,9 +508,11 @@
 {#snippet workspace()}
   <div
     class="grid min-h-0 flex-1"
-    style:grid-template-columns={list_collapsed
-      ? "minmax(0, 1fr)"
-      : `min(${list_width.value}px, 50%) minmax(0, 1fr)`}
+    style:grid-template-columns={
+      list_collapsed
+        ? "minmax(0, 1fr)"
+        : `min(${list_width.value}px, 50%) minmax(0, 1fr)`
+    }
   >
     <div
       class="relative flex min-h-0 flex-col border-r"
@@ -558,9 +560,9 @@
               {m.note_loading()}
             </p>
           {:else if !loaded}
-            <Button variant="outline" onclick={load_notes}
-              >{m.note_retry()}</Button
-            >
+            <Button variant="outline" onclick={load_notes}>
+              {m.note_retry()}
+            </Button>
           {:else}
             {#each filtered_notes as note (note.id)}
               <div
@@ -613,9 +615,9 @@
             <Button
               size="icon-sm"
               variant="ghost"
-              aria-label={list_collapsed
-                ? m.note_show_list()
-                : m.note_hide_list()}
+              aria-label={
+                list_collapsed ? m.note_show_list() : m.note_hide_list()
+              }
               title={list_collapsed ? m.note_show_list() : m.note_hide_list()}
               aria-pressed={!list_collapsed}
               onclick={() => (list_collapsed = !list_collapsed)}
@@ -648,7 +650,8 @@
               language={note_language}
               disabled={deleting_id === selected_note.id}
               onlanguagechange={(language) =>
-                note_ref?.setCodeLanguage?.(language)}
+                note_ref?.setCodeLanguage?.(language)
+              }
             />
             <div class="flex shrink-0 items-center gap-2">
               <div class="size-8 shrink-0">
@@ -665,9 +668,9 @@
                 <Button
                   size="icon-sm"
                   variant={selected_note.pinned ? "secondary" : "ghost"}
-                  aria-label={selected_note.pinned
-                    ? m.note_unpin()
-                    : m.note_pin()}
+                  aria-label={
+                    selected_note.pinned ? m.note_unpin() : m.note_pin()
+                  }
                   title={selected_note.pinned ? m.note_unpin() : m.note_pin()}
                   disabled={deleting_id === selected_note.id}
                   onclick={() => toggle_pinned(selected_note)}
@@ -782,8 +785,10 @@
           if (note_to_delete) {
             void delete_note(note_to_delete);
           }
-        }}>{m.common_delete()}</AlertDialog.Action
+        }}
       >
+        {m.common_delete()}
+      </AlertDialog.Action>
     </AlertDialog.Footer>
   </AlertDialog.Content>
 </AlertDialog.Root>

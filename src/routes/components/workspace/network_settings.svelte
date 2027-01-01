@@ -75,9 +75,9 @@
       <p role="alert" class="text-sm text-destructive">
         {translateCommandError(load_error)}
       </p>
-      <Button variant="outline" onclick={() => void load()}
-        >{m.common_retry()}</Button
-      >
+      <Button variant="outline" onclick={() => void load()}>
+        {m.common_retry()}
+      </Button>
     </div>
   {:else if !loaded}
     <div

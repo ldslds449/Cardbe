@@ -47,11 +47,11 @@
   <Dialog.Content>
     <Dialog.Header>
       <Dialog.Title>{m.template_copy_board_title()}</Dialog.Title>
-      <Dialog.Description
-        >{m.template_copy_board_description({
+      <Dialog.Description>
+        {m.template_copy_board_description({
           name: template.name,
-        })}</Dialog.Description
-      >
+        })}
+      </Dialog.Description>
     </Dialog.Header>
     <div class="space-y-2">
       <p class="text-sm font-medium" id="copy-template-board-label">
@@ -61,20 +61,23 @@
         <Select.Trigger
           aria-labelledby="copy-template-board-label"
           class="w-full"
-          >{targets.find((b) => String(b.id) === target)?.name ??
-            m.ui_choose_a_board()}</Select.Trigger
         >
+          {targets.find((b) => String(b.id) === target)?.name ??
+            m.ui_choose_a_board()}
+        </Select.Trigger>
         <Select.Content>
           {#each targets as item (item.id)}
-            <Select.Item value={String(item.id)} label={item.name}
-              >{item.name}</Select.Item
-            >
+            <Select.Item value={String(item.id)} label={item.name}>
+              {item.name}
+            </Select.Item>
           {/each}
         </Select.Content>
       </Select.Root>
-      {#if targets.length === 0}<p class="text-sm text-muted-foreground">
+      {#if targets.length === 0}
+        <p class="text-sm text-muted-foreground">
           {m.task_move_board_empty()}
-        </p>{/if}
+        </p>
+      {/if}
     </div>
     <Dialog.Footer>
       <Button
@@ -82,11 +85,13 @@
         disabled={copying}
         onclick={() => {
           open = false;
-        }}>{m.common_cancel()}</Button
+        }}
       >
-      <Button disabled={copying || !valid} onclick={copy}
-        >{copying ? m.template_copying() : m.template_copy_action()}</Button
-      >
+        {m.common_cancel()}
+      </Button>
+      <Button disabled={copying || !valid} onclick={copy}>
+        {copying ? m.template_copying() : m.template_copy_action()}
+      </Button>
     </Dialog.Footer>
   </Dialog.Content>
 </Dialog.Root>

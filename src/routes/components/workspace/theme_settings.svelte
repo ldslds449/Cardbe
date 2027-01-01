@@ -20,9 +20,9 @@
     class="w-full justify-between"
   >
     {m.theme_system()}
-    {#if themeState.preference === "system"}<CheckIcon
-        aria-hidden="true"
-      />{/if}
+    {#if themeState.preference === "system"}
+      <CheckIcon aria-hidden="true" />
+    {/if}
   </Button>
   <div class="grid grid-cols-2 gap-2">
     {#each themes as theme (theme.id)}
@@ -38,17 +38,20 @@
           style="background:var(--background)"
           aria-hidden="true"
         >
-          <span class="h-full flex-1 rounded-sm" style="background:var(--card)"
+          <span
+            class="h-full flex-1 rounded-sm"
+            style="background:var(--card)"
           ></span>
-          <span class="h-full w-5 rounded-sm" style="background:var(--primary)"
+          <span
+            class="h-full w-5 rounded-sm"
+            style="background:var(--primary)"
           ></span>
         </span>
         <span class="flex items-center justify-between gap-1 text-xs">
           {theme.name()}
-          {#if themeState.preference === theme.id}<CheckIcon
-              class="size-3"
-              aria-hidden="true"
-            />{/if}
+          {#if themeState.preference === theme.id}
+            <CheckIcon class="size-3" aria-hidden="true" />
+          {/if}
         </span>
       </Button>
     {/each}

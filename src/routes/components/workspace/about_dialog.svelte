@@ -93,9 +93,9 @@
         <Card.Root class="gap-0 overflow-hidden py-0">
           <Card.Header class="bg-muted/30 py-4">
             <Card.Title class="text-base">Cardbe</Card.Title>
-            <Card.Description
-              >{m.ui_desktop_task_management_kept_simple()}</Card.Description
-            >
+            <Card.Description>
+              {m.ui_desktop_task_management_kept_simple()}
+            </Card.Description>
           </Card.Header>
           <Card.Content class="grid grid-cols-2 gap-4 py-4">
             <div class="space-y-1">
@@ -133,15 +133,16 @@
               {/if}
               {m.ui_check_for_updates()}
             </span>
-            <span class="text-xs font-normal opacity-70"
-              >{m.ui_current_version()}</span
-            >
+            <span class="text-xs font-normal opacity-70">
+              {m.ui_current_version()}
+            </span>
           </Button>
           <Button
             variant="outline"
             class="w-full justify-between"
             onclick={() =>
-              void open_external_url(github_url, "help.github.failed")}
+              void open_external_url(github_url, "help.github.failed")
+            }
           >
             <span class="flex items-center gap-2">
               <FolderGitIcon class="size-4" />
@@ -153,7 +154,8 @@
             variant="outline"
             class="w-full justify-between"
             onclick={() =>
-              void open_external_url(license_url, "help.license.failed")}
+              void open_external_url(license_url, "help.license.failed")
+            }
           >
             <span class="flex items-center gap-2">
               <FileTextIcon class="size-4" />
