@@ -2,7 +2,7 @@
   import { tick } from "svelte";
   import { DragDropProvider, PointerSensor } from "@dnd-kit-svelte/svelte";
   import { distance_activation_constraint } from "../dnd/activation";
-  import FlowTabSortable from "./flow_tab_sortable.svelte";
+  import SortableTab from "../dnd/sortable_tab.svelte";
   import { Button, buttonVariants } from "#lib/components/ui/button/index.js";
   import { Input } from "#lib/components/ui/input/index.js";
   import * as DropdownMenu from "#lib/components/ui/dropdown-menu/index.js";
@@ -171,7 +171,8 @@
       >
         {#each shown_tabs as tab, index (tab.id)}
           {@const active = tab.id === active_id}
-          <FlowTabSortable
+          <SortableTab
+            type="flow-tab"
             id={tab.id}
             {index}
             disabled={read_only || busy || renaming_id !== null}
@@ -260,7 +261,7 @@
                 {/if}
               {/if}
             {/snippet}
-          </FlowTabSortable>
+          </SortableTab>
         {/each}
       </div>
     </ScrollArea>

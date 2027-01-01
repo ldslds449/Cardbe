@@ -3054,5 +3054,92 @@
   "template_no_columns": "Add a column before using a template.",
   "template_kept_fields": "The template keeps the title, description, labels, priority, color, and checklist.",
   "template_reset_fields": "Dates, repeats, pinning, blockers, and checklist progress aren't saved.",
-  "common_unknown": "Unknown"
+  "common_unknown": "Unknown",
+  "view_option_default": "Default",
+  "view_board_display": "Board display",
+  "view_column_gap": "Column spacing",
+  "view_column_gap_narrow": "Narrow",
+  "view_column_gap_wide": "Wide",
+  "view_card_density": "Card density",
+  "view_card_density_compact": "Compact",
+  "view_card_density_comfortable": "Comfortable",
+  "view_card_fields": "Show on cards",
+  "view_card_field_start": "Start date",
+  "view_card_field_due": "Due date",
+  "view_card_field_created": "Created date",
+  "view_card_field_description": "Description when expanded",
+  "view_card_field_waiting": "Tasks it waits for",
+  "view_card_field_description_length": "Description length",
+  "view_card_title_lines": "Title lines",
+  "view_card_title_lines_all": "Show all",
+  "view_card_title_lines_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} line",
+        "countPlural=*": "{countFormatted} lines"
+      }
+    }
+  ],
+  "view_card_checklist_limit": "Checklist when expanded",
+  "view_card_checklist_limit_progress": "Progress only",
+  "view_card_checklist_limit_all": "All unfinished items",
+  "view_card_checklist_limit_count": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "Up to {countFormatted} item",
+        "countPlural=*": "Up to {countFormatted} items"
+      }
+    }
+  ],
+  "view_card_description_height": "Description height when expanded",
+  "view_card_description_height_short": "Short",
+  "view_card_description_height_tall": "Tall",
+  "view_card_description_height_full": "Show all",
+  "view_row_height": "Row height",
+  "calendar_row_height": "Task row height",
+  "table_row_density": "Row density",
+  "gantt_zoom": "Timeline zoom",
+  "gantt_zoom_in": "Zoom in (Ctrl+scroll)",
+  "gantt_zoom_out": "Zoom out (Ctrl+scroll)",
+  "gantt_zoom_reset": "Reset zoom",
+  "flow_display": "Canvas display",
+  "flow_show_grid": "Background grid",
+  "flow_snap_to_grid": "Snap to grid",
+  "settings_font_size": "Font size",
+  "settings_font_size_help": "Applies to the main window. The Flow canvas and floating windows keep their own zoom.",
+  "settings_font_size_small": "Small",
+  "settings_font_size_large": "Large",
+  "settings_font_size_xlarge": "Extra large",
+  "settings_week_start": "First day of the week",
+  "settings_week_start_help": "Used by the calendar, the Gantt chart, their exports, and date pickers.",
+  "calendar_hide_weekends": "Hide weekends",
+  "layout_resize_gantt_list": "Resize task list width",
+  "table_resize_column": "Resize column “{name}”",
+  "table_reset_column_widths": "Reset column widths",
+  "calendar_weekend_hidden": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=one": "{countFormatted} weekend task hidden",
+        "countPlural=*": "{countFormatted} weekend tasks hidden"
+      }
+    }
+  ]
 }

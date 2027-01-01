@@ -17,7 +17,7 @@
         ghost: "hover:bg-accent hover:text-accent-foreground",
       },
       size: {
-        sm: "h-6 px-2.5 text-[10px]",
+        sm: "h-6 px-2.5 text-[0.625rem]",
         default: "h-8 px-3 text-xs",
         lg: "h-9 px-4 text-sm",
       },

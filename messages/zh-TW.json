@@ -2674,5 +2674,76 @@
   "template_no_columns": "請先建立欄位，才能使用範本。",
   "template_kept_fields": "範本會保留標題、描述、標籤、優先度、顏色與檢查清單。",
   "template_reset_fields": "日期、重複、釘選、等待中的卡片與檢查清單完成狀態不會存入範本。",
-  "common_unknown": "未知"
+  "common_unknown": "未知",
+  "view_option_default": "標準",
+  "view_board_display": "看板顯示設定",
+  "view_column_gap": "欄位間距",
+  "view_column_gap_narrow": "窄",
+  "view_column_gap_wide": "寬",
+  "view_card_density": "卡片密度",
+  "view_card_density_compact": "緊湊",
+  "view_card_density_comfortable": "寬鬆",
+  "view_card_fields": "卡片顯示項目",
+  "view_card_field_start": "開始日期",
+  "view_card_field_due": "到期日",
+  "view_card_field_created": "建立日期",
+  "view_card_field_description": "展開時的描述",
+  "view_card_field_waiting": "等待中的任務數",
+  "view_card_field_description_length": "描述字數",
+  "view_card_title_lines": "標題行數",
+  "view_card_title_lines_all": "完整顯示",
+  "view_card_title_lines_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "selectors": [],
+      "match": {
+        "*": "{countFormatted} 行"
+      }
+    }
+  ],
+  "view_card_checklist_limit": "展開時的檢查清單",
+  "view_card_checklist_limit_progress": "只顯示進度",
+  "view_card_checklist_limit_all": "所有未完成項目",
+  "view_card_checklist_limit_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "selectors": [],
+      "match": {
+        "*": "最多 {countFormatted} 項"
+      }
+    }
+  ],
+  "view_card_description_height": "展開時的描述高度",
+  "view_card_description_height_short": "矮",
+  "view_card_description_height_tall": "高",
+  "view_card_description_height_full": "完整顯示",
+  "view_row_height": "列高",
+  "calendar_row_height": "任務列高度",
+  "table_row_density": "列高密度",
+  "gantt_zoom": "時間軸縮放",
+  "gantt_zoom_in": "放大（Ctrl＋滾輪）",
+  "gantt_zoom_out": "縮小（Ctrl＋滾輪）",
+  "gantt_zoom_reset": "重設縮放",
+  "flow_display": "畫布顯示設定",
+  "flow_show_grid": "背景格線",
+  "flow_snap_to_grid": "對齊格線",
+  "settings_font_size": "字體大小",
+  "settings_font_size_help": "套用到主視窗；白板畫布和浮動視窗維持各自的縮放比例。",
+  "settings_font_size_small": "小",
+  "settings_font_size_large": "大",
+  "settings_font_size_xlarge": "特大",
+  "settings_week_start": "每週起始日",
+  "settings_week_start_help": "套用到行事曆、甘特圖、兩者的匯出檔，以及日期選擇器。",
+  "calendar_hide_weekends": "隱藏週末",
+  "layout_resize_gantt_list": "調整任務清單寬度",
+  "table_resize_column": "調整「{name}」欄寬",
+  "table_reset_column_widths": "還原預設欄寬",
+  "calendar_weekend_hidden": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 個週末任務未顯示"
+      }
+    }
+  ]
 }

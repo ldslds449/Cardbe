@@ -37,6 +37,11 @@ export class LazyMount {
     return this.#heights.get(id);
   }
 
+  /** Drops measured heights once items would lay out differently. */
+  forget_heights() {
+    this.#heights.clear();
+  }
+
   /** Mounts the item once its placeholder nears the enclosing ScrollArea. */
   placeholder(id: string): Attachment<HTMLElement> {
     return (node) => {

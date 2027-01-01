@@ -1,21 +1,21 @@
-/** Board views in tab order; Ctrl+1 opens the first. */
+/** Board views in their default tab order, which the user can change. */
 export const WORKSPACE_VIEWS = [
   "board",
   "calendar",
   "gantt",
   "flow",
-  "statistics",
   "table",
+  "statistics",
 ] as const;
 
 export type WorkspaceView = (typeof WORKSPACE_VIEWS)[number];
 
 /** Moves `id` to the place of `target`; null when nothing would move. */
-export function reordered_ids(
-  ids: number[],
-  id: number,
-  target: number | undefined,
-): number[] | null {
+export function reordered_ids<Id>(
+  ids: readonly Id[],
+  id: Id,
+  target: Id | undefined,
+): Id[] | null {
   const from = ids.indexOf(id);
   const to = target === undefined ? -1 : ids.indexOf(target);
   if (from === -1 || to === -1 || from === to) {

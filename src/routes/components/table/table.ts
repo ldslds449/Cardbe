@@ -53,6 +53,33 @@ export const TABLE_COLUMNS = [
 
 export type TableColumnId = (typeof TABLE_COLUMNS)[number]["id"];
 
+export const TABLE_COLUMN_WIDTH_LIMITS = { min: 72, max: 2000 };
+
+export type TableColumnWidths = Partial<Record<TableColumnId, number>>;
+
+/** Stored widths of resized columns, without unknown or out-of-range ones. */
+export function parse_column_widths(stored: string | null): TableColumnWidths {
+  const widths: TableColumnWidths = {};
+  try {
+    const parsed: unknown = JSON.parse(stored ?? "null");
+    if (parsed && typeof parsed === "object") {
+      for (const { id } of TABLE_COLUMNS) {
+        const width = (parsed as Record<string, unknown>)[id];
+        if (
+          typeof width === "number" &&
+          width >= TABLE_COLUMN_WIDTH_LIMITS.min &&
+          width <= TABLE_COLUMN_WIDTH_LIMITS.max
+        ) {
+          widths[id] = width;
+        }
+      }
+    }
+  } catch {
+    // Corrupt storage starts over with the default widths.
+  }
+  return widths;
+}
+
 export const DEFAULT_HIDDEN_COLUMNS: TableColumnId[] = TABLE_COLUMNS.filter(
   (column: TableColumn) => column.optional,
 ).map((column) => column.id);
@@ -117,6 +144,45 @@ export function duration_days(task: Task): number | undefined {
 
 export const TABLE_GROUPS = ["column", "none", "priority", "due"] as const;
 export type TableGroup = (typeof TABLE_GROUPS)[number];
+
+export interface TableDisplay {
+  group: TableGroup;
+  /** Null keeps the order each column has on the board. */
+  sort: (SortRule & { field: SortField }) | null;
+  show_archived: boolean;
+}
+
+/** The stored grouping, sorting, and archived choice, each checked alone. */
+export function parse_table_display(
+  stored: string | null,
+  hidden_columns: TableColumnId[],
+): TableDisplay {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stored ?? "null");
+  } catch {
+    // Corrupt storage starts over with the defaults.
+  }
+  const { group, sort, show_archived } = (parsed ?? {}) as Partial<
+    Record<keyof TableDisplay, unknown>
+  >;
+  const rule = (sort ?? {}) as Partial<SortRule>;
+  // Sorting shows and clears in the header, so its column must be visible.
+  const sortable = TABLE_COLUMNS.some(
+    (column: TableColumn) =>
+      column.sort_field !== undefined &&
+      column.sort_field === rule.field &&
+      !hidden_columns.includes(column.id as TableColumnId),
+  );
+  return {
+    group: TABLE_GROUPS.find((known) => known === group) ?? "column",
+    sort:
+      sortable && (rule.direction === "asc" || rule.direction === "desc")
+        ? { field: rule.field as SortField, direction: rule.direction }
+        : null,
+    show_archived: show_archived === true,
+  };
+}
 
 export interface TableEntry {
   key: string;

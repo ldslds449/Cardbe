@@ -452,7 +452,7 @@
           <span class="block truncate">{item.name}</span>
           {#if item.shared_role !== "owner"}
             <span
-              class="block truncate text-[11px] font-normal leading-4 text-muted-foreground"
+              class="block truncate text-[0.6875rem] font-normal leading-4 text-muted-foreground"
             >
               {m.board_shared()} ·
               {item.shared_role === "viewer"

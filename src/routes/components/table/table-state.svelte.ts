@@ -5,15 +5,22 @@ import type { SortField, SortRule } from "../../type/column.svelte";
 import { DEFAULT_SORT_DIRECTION } from "../../utils/column-sort";
 import {
   parse_column_order,
+  parse_column_widths,
   parse_hidden_columns,
+  parse_table_display,
+  TABLE_COLUMN_WIDTH_LIMITS,
   TABLE_COLUMNS,
   type TableColumn,
   type TableColumnId,
+  type TableColumnWidths,
+  type TableDisplay,
   type TableGroup,
 } from "./table";
 
 const HIDDEN_KEY = "cardbe-table-hidden-columns";
 const ORDER_KEY = "cardbe-table-column-order";
+const WIDTHS_KEY = "cardbe-table-column-widths";
+const DISPLAY_KEY = "cardbe-table-display";
 
 function read_stored(key: string): string | null {
   try {
@@ -23,7 +30,7 @@ function read_stored(key: string): string | null {
   }
 }
 
-function store(key: string, value: TableColumnId[]) {
+function store(key: string, value: unknown) {
   try {
     globalThis.localStorage?.setItem(key, JSON.stringify(value));
   } catch (error) {
@@ -33,13 +40,10 @@ function store(key: string, value: TableColumnId[]) {
 
 /**
  * How the table shows tasks. It outlives the view, which unmounts while
- * another view is open. Hidden columns and the column order are kept on this
- * device; the rest lasts until the app closes.
+ * another view is open. Everything but the expanded rows, which last until
+ * the app closes, is kept on this device.
  */
 export class TableViewState {
-  group = $state<TableGroup>("column");
-  sort = $state<(SortRule & { field: SortField }) | null>(null);
-  show_archived = $state(false);
   hidden_columns = $state<TableColumnId[]>(
     parse_hidden_columns(read_stored(HIDDEN_KEY)),
   );
@@ -47,8 +51,63 @@ export class TableViewState {
   column_order = $state<TableColumnId[]>(
     parse_column_order(read_stored(ORDER_KEY)),
   );
+  /** Widths of resized columns; the others keep their defaults. */
+  column_widths = $state.raw<TableColumnWidths>(
+    parse_column_widths(read_stored(WIDTHS_KEY)),
+  );
+  #display = $state.raw<TableDisplay>(
+    parse_table_display(read_stored(DISPLAY_KEY), this.hidden_columns),
+  );
   // Task IDs repeat across boards, so each entry names its board as well.
   #expanded = new SvelteSet<string>();
+
+  get group(): TableGroup {
+    return this.#display.group;
+  }
+  set group(group: TableGroup) {
+    this.#set_display({ group });
+  }
+
+  get sort(): (SortRule & { field: SortField }) | null {
+    return this.#display.sort;
+  }
+  set sort(sort: (SortRule & { field: SortField }) | null) {
+    this.#set_display({ sort });
+  }
+
+  get show_archived(): boolean {
+    return this.#display.show_archived;
+  }
+  set show_archived(show_archived: boolean) {
+    this.#set_display({ show_archived });
+  }
+
+  #set_display(change: Partial<TableDisplay>) {
+    this.#display = { ...this.#display, ...change };
+    store(DISPLAY_KEY, this.#display);
+  }
+
+  set_column_width(id: TableColumnId, width: number, persist = true) {
+    const { min, max } = TABLE_COLUMN_WIDTH_LIMITS;
+    this.column_widths = {
+      ...this.column_widths,
+      [id]: Math.round(Math.min(max, Math.max(min, width))),
+    };
+    if (persist) {
+      store(WIDTHS_KEY, this.column_widths);
+    }
+  }
+
+  reset_column_width(id: TableColumnId) {
+    const { [id]: _, ...others } = this.column_widths;
+    this.column_widths = others;
+    store(WIDTHS_KEY, this.column_widths);
+  }
+
+  reset_column_widths() {
+    this.column_widths = {};
+    store(WIDTHS_KEY, this.column_widths);
+  }
 
   is_expanded(board_id: number | null, key: string): boolean {
     return this.#expanded.has(`${board_id}/${key}`);

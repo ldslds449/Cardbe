@@ -12,6 +12,7 @@
   import XIcon from "@lucide/svelte/icons/x";
   import { CalendarDate, Time, type DateValue } from "@internationalized/date";
   import { is_date_only } from "../utils/task-date-range";
+  import { view_preferences } from "../view-preferences.svelte";
 
   const id = $props.id();
 
@@ -144,6 +145,7 @@
       >
         <Calendar
           locale={getLocale()}
+          weekStartsOn={view_preferences.values.week_start}
           type="single"
           value={date}
           onValueChange={set_date}

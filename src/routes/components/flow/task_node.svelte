@@ -11,6 +11,7 @@
   import PriorityIndicator from "../task/priority_indicator.svelte";
   import { formatDate } from "#lib/i18n/index.js";
   import * as m from "#lib/paraglide/messages.js";
+  import { view_preferences } from "../../view-preferences.svelte";
   import XIcon from "@lucide/svelte/icons/x";
   let { id, data, selected }: NodeProps<TaskNode> = $props();
   let delete_open = $state(false);
@@ -20,6 +21,8 @@
 </script>
 
 <ContextMenu.Root>
+  <!-- Positions are shared with the board, so the device's font size must not
+       resize cards; the canvas has its own zoom. -->
   <ContextMenu.Trigger
     bind:ref={card}
     tabindex={0}
@@ -29,7 +32,7 @@
     aria-describedby={
       data.archived ? `flow-archive-${data.task.id}` : undefined
     }
-    style={`zoom: ${preview ?? data.scale}`}
+    style={`zoom: ${(preview ?? data.scale) / view_preferences.font_scale}`}
     class={`block w-64 rounded-lg border p-3 focus-visible:ring-2 focus-visible:ring-ring ${data.archived ? "border-dashed bg-muted/40 text-muted-foreground" : "bg-card text-card-foreground shadow-sm"} ${selected ? "border-primary ring-2 ring-ring/40" : data.archived ? "border-muted-foreground/60" : "border-border"}`}
   >
     {#if data.archived}

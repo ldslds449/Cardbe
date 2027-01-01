@@ -76,10 +76,9 @@
   import FlowView from "./components/flow/flow_view.svelte";
   import CalendarView from "./components/calendar/calendar_view.svelte";
   import StatisticsView from "./components/statistics/statistics_view.svelte";
-  import type { CalendarViewMode } from "./components/calendar/calendar";
   import GanttView from "./components/gantt/gantt_view.svelte";
   import { remember_scroll, remembered_scroll } from "./board-scroll-memory";
-  import type { GanttScale } from "./components/gantt/gantt";
+  import { view_preferences } from "./view-preferences.svelte";
   import TableView from "./components/table/table_view.svelte";
   import { TableViewState } from "./components/table/table-state.svelte";
   import type { TaskDates } from "./utils/task-date-range";
@@ -95,7 +94,6 @@
     ALL_TASKS_PAGE_ID,
     HOME_PAGE_ID,
     NOTES_PAGE_ID,
-    WORKSPACE_VIEWS,
     type WorkspaceView,
   } from "./components/workspace/workspace";
   import {
@@ -121,7 +119,12 @@
   let selected_view = $state<WorkspaceView>("board");
   $effect(() => {
     if (
-      (active_view === "statistics" || active_view === "table") &&
+      (active_view === "statistics" ||
+        active_view === "table" ||
+        (active_view === "calendar" &&
+          view_preferences.values.calendar_show_archived) ||
+        (active_view === "gantt" &&
+          view_preferences.values.gantt_show_archived)) &&
       board.active_board_id !== null &&
       board.column_fetch_finish
     ) {
@@ -131,11 +134,7 @@
   let view_switch_sequence = 0;
   let search_text = $state("");
   let calendar_visible_date = $state(new Date());
-  let calendar_view_mode = $state<CalendarViewMode>("month");
-  let calendar_show_archived = $state(false);
-  let calendar_show_recurring_previews = $state(true);
-  let gantt_scale = $state<GanttScale>("day");
-  let gantt_show_archived = $state(false);
+  view_preferences.scale_window();
   const table_view_state = new TableViewState();
   let workspace_viewport = $state<HTMLDivElement | null>(null);
   // The columns are on screen, rather than a search placeholder that would
@@ -948,7 +947,8 @@
         /^Digit[1-9]$/.test(event.code) &&
         !overlay_open
       ) {
-        const view = WORKSPACE_VIEWS[Number(event.code.slice(5)) - 1];
+        const view =
+          view_preferences.workspace_views[Number(event.code.slice(5)) - 1];
         if (view) {
           event.preventDefault();
           active_focus_id = null;
@@ -1969,8 +1969,15 @@
                     archives={board.archives}
                     {search_text}
                     search_task_ids={board.search_task_ids}
-                    bind:scale={gantt_scale}
-                    bind:show_archived={gantt_show_archived}
+                    bind:scale={
+                      () => view_preferences.values.gantt_scale,
+                      (value) => view_preferences.set("gantt_scale", value)
+                    }
+                    bind:show_archived={
+                      () => view_preferences.values.gantt_show_archived,
+                      (value) =>
+                        view_preferences.set("gantt_show_archived", value)
+                    }
                     onViewTask={view_task_by_id}
                     onViewArchivedTask={view_archived_task}
                     onCopyTaskLink={copy_task_link}
@@ -2090,10 +2097,26 @@
                         {search_text}
                         search_task_ids={board.search_task_ids}
                         bind:visible_date={calendar_visible_date}
-                        bind:view_mode={calendar_view_mode}
-                        bind:show_archived={calendar_show_archived}
+                        bind:view_mode={
+                          () => view_preferences.values.calendar_mode,
+                          (value) =>
+                            view_preferences.set("calendar_mode", value)
+                        }
+                        bind:show_archived={
+                          () => view_preferences.values.calendar_show_archived,
+                          (value) =>
+                            view_preferences.set(
+                              "calendar_show_archived",
+                              value,
+                            )
+                        }
                         bind:show_recurring_previews={
-                          calendar_show_recurring_previews
+                          () => view_preferences.values.calendar_show_recurring,
+                          (value) =>
+                            view_preferences.set(
+                              "calendar_show_recurring",
+                              value,
+                            )
                         }
                         expand_all={board.calendar_expand_all}
                         onExpandAllChange={(expanded) =>

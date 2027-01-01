@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { view_preferences } from "../../view-preferences.svelte";
   import type { NodeProps } from "@xyflow/svelte";
   import type { AnnotationNode } from "./flow";
   import * as ContextMenu from "#lib/components/ui/context-menu/index.js";
@@ -76,7 +77,7 @@
 <ContextMenu.Root>
   <ContextMenu.Trigger
     bind:ref={frame}
-    style={`width: ${data.annotation.width}px; zoom: ${preview ?? data.annotation.scale ?? 1}`}
+    style={`width: ${data.annotation.width * view_preferences.font_scale}px; zoom: ${(preview ?? data.annotation.scale ?? 1) / view_preferences.font_scale}`}
     tabindex={0}
     aria-haspopup="menu"
     class={`block w-full overflow-hidden text-foreground focus-visible:ring-2 focus-visible:ring-ring ${data.annotation.kind === "note" ? "rounded-sm border border-border bg-background pb-3 shadow-sm" : "p-3"} ${editing ? "bg-accent/50 outline-2 outline-dashed outline-primary outline-offset-2" : selected ? "ring-2 ring-ring" : ""}`}

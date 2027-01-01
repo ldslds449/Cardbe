@@ -33,6 +33,8 @@
     remember_scroll,
     remembered_scroll,
   } from "../../board-scroll-memory";
+  import RowDensityMenu from "../workspace/row_density_menu.svelte";
+  import { view_preferences } from "../../view-preferences.svelte";
   import type { Archive } from "../../type/archive.svelte";
   import type { Column } from "../../type/column.svelte";
   import {
@@ -55,9 +57,11 @@
   import DueBadge from "../task/due_badge.svelte";
   import PriorityIndicator from "../task/priority_indicator.svelte";
   import TaskActionItems from "../task/task_action_items.svelte";
+  import ResizeHandle from "../resize_handle.svelte";
   import {
     build_table_rows,
     duration_days,
+    TABLE_COLUMN_WIDTH_LIMITS,
     TABLE_COLUMNS,
     TABLE_GROUPS,
     type TableColumn,
@@ -67,11 +71,24 @@
   } from "./table";
   import type { TableViewState } from "./table-state.svelte";
 
-  const ACTIONS_WIDTH = 48;
+  // Default widths fit the text, so they follow the font size.
+  const ACTIONS_WIDTH = $derived(48 * view_preferences.font_scale);
+  const default_width = (column: TableColumn) =>
+    Math.round(column.width * view_preferences.font_scale);
   // The title and actions stay in view while the columns between them scroll
   // sideways, so their hover color is the row's, made opaque.
   const PINNED_CELL =
     "sticky z-[1] bg-background! group-hover/row:bg-[color-mix(in_oklab,var(--muted)_50%,var(--background))]!";
+  // The title and menu cells hold 1.5rem buttons, so text cells pad a bit more
+  // to keep the first lines level.
+  const DENSITY_PADDING = {
+    compact: { button: "py-0.5", text: "py-1" },
+    default: { button: "py-2", text: "py-2.5" },
+    comfortable: { button: "py-3.5", text: "py-4" },
+  };
+  const padding = $derived(
+    DENSITY_PADDING[view_preferences.values.table_density],
+  );
   // Rows drawn per frame, so a long board does not hold up the switch.
   const RENDER_BATCH = 50;
   const CLOCK_MS = 60_000;
@@ -144,11 +161,47 @@
   const shown_columns = $derived<TableColumn[]>(
     view.column_order
       .filter((id) => !view.hidden_columns.includes(id))
-      .map((id) => TABLE_COLUMNS.find((column) => column.id === id)!),
+      .map((id) => {
+        const column = TABLE_COLUMNS.find((candidate) => candidate.id === id)!;
+        return {
+          ...column,
+          width: view.column_widths[id] ?? default_width(column),
+        };
+      }),
   );
   const min_width = $derived(
     shown_columns.reduce((sum, column) => sum + column.width, ACTIONS_WIDTH),
   );
+  // The title takes the space left over until a column is resized; after that
+  // every column keeps its width and the actions column takes the space.
+  const title_resized = $derived(view.column_widths.title !== undefined);
+
+  /** The column's width on screen. */
+  function shown_width(column: TableColumn): number {
+    return column.id === "title" && !title_resized
+      ? Math.round(column.width + Math.max(0, viewport_width - min_width))
+      : column.width;
+  }
+
+  function resize_column(column: TableColumn, width: number, commit: boolean) {
+    const id = column.id as TableColumnId;
+    if (commit && id === "title" && width === default_width(TABLE_COLUMNS[0])) {
+      // Back to taking the space left over.
+      view.reset_column_width(id);
+      return;
+    }
+    if (!title_resized) {
+      // Pressing the handle without moving it changes nothing.
+      if (width === shown_width(column)) {
+        return;
+      }
+      // Otherwise the title would shrink as this column grows, moving its
+      // start edge instead of the one being dragged.
+      view.set_column_width("title", shown_width(shown_columns[0]), false);
+    }
+    view.set_column_width(id, width, commit);
+  }
+
   const all_expanded = $derived(
     table.entries.length > 0 &&
       table.entries.every((entry) => view.is_expanded(board_id, entry.key)),
@@ -727,6 +780,11 @@
             {m.calendar_show_archived()}
           </DropdownMenu.CheckboxItem>
           <DropdownMenu.Separator />
+          <RowDensityMenu
+            preference="table_density"
+            label={m.table_row_density()}
+          />
+          <DropdownMenu.Separator />
           <DropdownMenu.Group>
             <DropdownMenu.GroupHeading>
               {m.table_fields()}
@@ -750,6 +808,12 @@
               {m.table_reorder_hint()}
             </p>
           </DropdownMenu.Group>
+          {#if Object.keys(view.column_widths).length > 0}
+            <DropdownMenu.Separator />
+            <DropdownMenu.Item onclick={() => view.reset_column_widths()}>
+              {m.table_reset_column_widths()}
+            </DropdownMenu.Item>
+          {/if}
         </DropdownMenu.Content>
       </DropdownMenu.Root>
     </div>
@@ -793,11 +857,15 @@
               {#each shown_columns as column (column.id)}
                 <col
                   style:width={
-                    column.id === "title" ? undefined : `${column.width}px`
+                    column.id === "title" && !title_resized
+                      ? undefined
+                      : `${column.width}px`
                   }
                 />
               {/each}
-              <col style:width={`${ACTIONS_WIDTH}px`} />
+              <col
+                style:width={title_resized ? undefined : `${ACTIONS_WIDTH}px`}
+              />
             </colgroup>
             <!-- Row hover would make the header translucent over the rows
                  scrolled behind it, so its background is forced. -->
@@ -852,6 +920,22 @@
                     {:else}
                       <span class="block truncate">{label}</span>
                     {/if}
+                    <ResizeHandle
+                      width={shown_width(column)}
+                      bounds={{
+                        ...TABLE_COLUMN_WIDTH_LIMITS,
+                        default: default_width(
+                          TABLE_COLUMNS.find(
+                            (candidate) => candidate.id === column.id,
+                          )!,
+                        ),
+                      }}
+                      label={m.table_resize_column({ name: label })}
+                      class="end-0 justify-end"
+                      onresize={(width, commit) =>
+                        resize_column(column, width, commit)
+                      }
+                    />
                   </Table.Head>
                 {/each}
                 <Table.Head
@@ -910,7 +994,7 @@
     {#each shown_columns as column (column.id)}
       {#if column.id === "title"}
         <Table.Cell
-          class={`left-0 ps-3 align-top whitespace-normal ${PINNED_CELL}`}
+          class={`left-0 ps-3 align-top whitespace-normal ${padding.button} ${PINNED_CELL}`}
         >
           <div class="flex items-start gap-1">
             <Button
@@ -944,12 +1028,14 @@
           </div>
         </Table.Cell>
       {:else}
-        <Table.Cell class="py-2.5 align-top whitespace-normal">
+        <Table.Cell class={`align-top whitespace-normal ${padding.text}`}>
           {@render field(column.id as TableColumnId, entry)}
         </Table.Cell>
       {/if}
     {/each}
-    <Table.Cell class={`right-0 align-top ${PINNED_CELL}`}>
+    <Table.Cell
+      class={`right-0 text-end align-top ${padding.button} ${PINNED_CELL}`}
+    >
       <Button
         variant="ghost"
         size="icon-sm"

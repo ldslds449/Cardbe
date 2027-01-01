@@ -5,8 +5,10 @@ import { task_matches_search } from "../calendar/calendar";
 import {
   date_from_day_number,
   day_number,
+  days_into_week,
   task_date_range,
   type TaskDateRange,
+  type WeekStart,
 } from "../../utils/task-date-range";
 
 export type GanttScale = "day" | "week" | "month";
@@ -160,11 +162,15 @@ export function select_gantt_task(
   return next;
 }
 
-/** First day of the scale unit (Sunday-based week or month) containing a day. */
-export function unit_start(day: number, scale: GanttScale): number {
+/** First day of the scale unit (a day, week, or month) containing a day. */
+export function unit_start(
+  day: number,
+  scale: GanttScale,
+  week_start: WeekStart = 0,
+): number {
   const date = date_from_day_number(day);
   if (scale === "week") {
-    return day - date.getDay();
+    return day - days_into_week(date, week_start);
   }
   if (scale === "month") {
     return day_number(new Date(date.getFullYear(), date.getMonth(), 1));
@@ -173,10 +179,14 @@ export function unit_start(day: number, scale: GanttScale): number {
 }
 
 /** Last day of the scale unit containing a day. */
-export function unit_end(day: number, scale: GanttScale): number {
+export function unit_end(
+  day: number,
+  scale: GanttScale,
+  week_start: WeekStart = 0,
+): number {
   const date = date_from_day_number(day);
   if (scale === "week") {
-    return day + 6 - date.getDay();
+    return day + 6 - days_into_week(date, week_start);
   }
   if (scale === "month") {
     return day_number(new Date(date.getFullYear(), date.getMonth() + 1, 0));
@@ -195,7 +205,8 @@ export interface GanttTimeline {
 /**
  * The padded range covering today and every task, aligned to whole units and
  * extended to at least `min_width` pixels. `extend_before` and `extend_after`
- * add days beyond the padding, for scrolling past the tasks.
+ * add days beyond the padding, for scrolling past the tasks. `zoom` multiplies
+ * the scale's day width.
  */
 export function build_gantt_timeline(
   rows: GanttRow[],
@@ -204,6 +215,8 @@ export function build_gantt_timeline(
   min_width = 0,
   extend_before = 0,
   extend_after = 0,
+  week_start: WeekStart = 0,
+  zoom = 1,
 ): GanttTimeline {
   let min = today_day;
   let max = today_day;
@@ -213,12 +226,18 @@ export function build_gantt_timeline(
       max = Math.max(max, row.entry.range.end_day);
     }
   }
-  const { day_width, padding_days } = GANTT_SCALES[scale];
-  const first_day = unit_start(min - padding_days - extend_before, scale);
+  const { padding_days } = GANTT_SCALES[scale];
+  const day_width = GANTT_SCALES[scale].day_width * zoom;
+  const first_day = unit_start(
+    min - padding_days - extend_before,
+    scale,
+    week_start,
+  );
   const min_days = Math.ceil(min_width / day_width);
   const last_day = unit_end(
     Math.max(max + padding_days + extend_after, first_day + min_days - 1),
     scale,
+    week_start,
   );
   return {
     first_day,
@@ -243,6 +262,7 @@ export interface GanttHeaderCell {
 export function gantt_header_cells(
   timeline: GanttTimeline,
   unit: "day" | "week" | "month" | "year",
+  week_start: WeekStart = 0,
 ): GanttHeaderCell[] {
   const cells: GanttHeaderCell[] = [];
   let day = timeline.first_day;
@@ -252,7 +272,7 @@ export function gantt_header_cells(
     if (unit === "day") {
       next = day + 1;
     } else if (unit === "week") {
-      next = day - date.getDay() + 7;
+      next = day - days_into_week(date, week_start) + 7;
     } else if (unit === "month") {
       next = day_number(new Date(date.getFullYear(), date.getMonth() + 1, 1));
     } else {

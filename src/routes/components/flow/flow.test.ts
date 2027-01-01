@@ -428,7 +428,9 @@ describe("Flow task projection", () => {
   it("integrates with native views and keeps canvas removal separate from task deletion", () => {
     const read = (path: string) =>
       readFileSync(new URL(path, import.meta.url), "utf8");
-    expect(read("../workspace/workspace_tabs.svelte")).toContain('id: "flow"');
+    expect(read("../workspace/workspace_tabs.svelte")).toContain(
+      "flow: { label: m.workspace_flow",
+    );
     expect(read("../../+page.svelte")).toContain("<FlowView");
     const view = read("./flow_view.svelte");
     expect(view).not.toContain('invoke("delete_task"');

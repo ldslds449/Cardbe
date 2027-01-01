@@ -25,6 +25,7 @@ import {
   day_number,
   ranges_intersect,
   task_dates,
+  type WeekStart,
 } from "../../utils/task-date-range";
 import {
   GANTT_SCALES,
@@ -54,6 +55,8 @@ export interface GanttExportOptions {
   show_details: boolean;
   /** Task names on the bars; the list always has them. */
   show_bar_titles: boolean;
+  /** Sunday unless set. */
+  week_start?: WeekStart;
 }
 
 /** Months as `year * 12 + month index`, so ranges are plain arithmetic. */
@@ -495,7 +498,11 @@ function draw_page(
     true,
   );
 
-  const lower_cells = gantt_header_cells(timeline, options.scale);
+  const lower_cells = gantt_header_cells(
+    timeline,
+    options.scale,
+    options.week_start,
+  );
   if (options.scale === "day") {
     for (const cell of lower_cells) {
       const weekday = date_from_day_number(cell.day).getDay();

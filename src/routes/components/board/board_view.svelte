@@ -21,6 +21,13 @@
   import { done_column } from "../../type/column.svelte";
   import CardColumn from "../task/card_column.svelte";
   import { layout_widths } from "../../layout-widths.svelte";
+  import {
+    CARD_CHECKLIST_LIMITS,
+    CARD_DESCRIPTION_HEIGHTS,
+    CARD_TITLE_LINES,
+    COLUMN_GAPS,
+    view_preferences,
+  } from "../../view-preferences.svelte";
   import CardItem from "../task/card_item.svelte";
   import { LazyMount } from "../../utils/lazy-mount.svelte";
   import TaskSelectionBar from "../task/task_selection_bar.svelte";
@@ -96,22 +103,48 @@
   });
 
   /** The card's last measured height, or an estimate including its margin. */
+  const CARD_BASE_HEIGHTS = { compact: 80, default: 92, comfortable: 112 };
+  // Measured heights no longer fit once cards lay out differently.
+  $effect.pre(() => {
+    void view_preferences.values.card_density;
+    void view_preferences.values.card_title_lines;
+    void view_preferences.values.card_checklist_limit;
+    void view_preferences.values.card_description_height;
+    void view_preferences.hidden_card_fields;
+    void view_preferences.font_scale;
+    lazy_cards.forget_heights();
+  });
+
   function placeholder_height(task: Task): number {
+    // Read before the early return, so placeholders follow every change.
+    const { card_density, card_checklist_limit } = view_preferences.values;
+    const hidden_card_fields = view_preferences.hidden_card_fields;
+    const scale = view_preferences.font_scale;
     const measured = lazy_cards.height(board.task_render_key(task.id));
     if (measured !== undefined) {
       return measured;
     }
-    let height = 92;
-    if (task.labels.length > 0) {
+    let height = CARD_BASE_HEIGHTS[card_density];
+    if (task.labels.length > 0 && !hidden_card_fields.includes("labels")) {
       height += 32;
     }
-    if (task.items.length > 0) {
-      height += task_expand_mode ? 24 + 24 * task.items.length : 28;
+    if (task.items.length > 0 && !hidden_card_fields.includes("checklist")) {
+      const listed = task_expand_mode
+        ? Math.min(
+            task.items.filter((item) => !item.completed).length,
+            CARD_CHECKLIST_LIMITS[card_checklist_limit],
+          )
+        : 0;
+      height += 28 + 24 * listed;
     }
-    if (task_expand_mode && task.description.trim()) {
+    if (
+      task_expand_mode &&
+      !hidden_card_fields.includes("description") &&
+      task.description.trim()
+    ) {
       height += 72;
     }
-    return height;
+    return height * scale;
   }
 
   function card_focus_target(card: Element): HTMLElement | null {
@@ -455,7 +488,10 @@
         {m.board_search_empty({ query: search_text.trim() })}
       </p>
     {/if}
-    <div class="flex min-h-full flex-row space-x-4">
+    <div
+      class="flex min-h-full flex-row gap-(--board-column-gap)"
+      style:--board-column-gap={`${COLUMN_GAPS[view_preferences.values.column_gap]}rem`}
+    >
       {#each board.columns as column, column_idx (column.id)}
         <CardColumn
           index={column_idx}
@@ -573,6 +609,21 @@
                   )
                 }
                 {read_only}
+                density={view_preferences.values.card_density}
+                hidden_fields={view_preferences.hidden_card_fields}
+                title_lines={
+                  CARD_TITLE_LINES[view_preferences.values.card_title_lines]
+                }
+                checklist_limit={
+                  CARD_CHECKLIST_LIMITS[
+                    view_preferences.values.card_checklist_limit
+                  ]
+                }
+                description_height={
+                  CARD_DESCRIPTION_HEIGHTS[
+                    view_preferences.values.card_description_height
+                  ] * view_preferences.font_scale
+                }
                 attach={lazy_cards.item(board.task_render_key(task.id))}
               />
             {/if}

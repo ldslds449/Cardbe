@@ -73,7 +73,7 @@
       >
         {board.name}
         {#if board.is_shared || board.shared_role !== "owner"}
-          <Badge variant="outline" class="ml-auto text-[11px]">
+          <Badge variant="outline" class="ml-auto text-[0.6875rem]">
             {board.shared_role === "viewer"
               ? m.board_read_only()
               : board.shared_role === "editor"

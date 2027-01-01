@@ -554,11 +554,12 @@ export function prepare_calendar_pages(
   });
 }
 
-function localized_weekdays(): string[] {
-  const sunday = new Date(2024, 0, 7);
+/** Weekday names in the order of the exported weeks. */
+function localized_weekdays(days: CalendarDay[]): string[] {
+  const first = days[0]?.date ?? new Date(2024, 0, 7);
   return Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(sunday);
-    date.setDate(sunday.getDate() + index);
+    const date = new Date(first);
+    date.setDate(first.getDate() + index);
     return date.toLocaleDateString(getLocale(), { weekday: "short" });
   });
 }
@@ -586,7 +587,7 @@ async function render_calendar_canvas(
   }
   context.scale(scale, scale);
   const palette = PALETTES[options.theme];
-  const weekdays = localized_weekdays();
+  const weekdays = localized_weekdays(days);
 
   context.fillStyle = palette.page;
   context.fillRect(0, 0, measured.logical_width, measured.logical_height);
@@ -905,7 +906,7 @@ function draw_vector_calendar_page(
     height: WEEKDAY_HEIGHT * scale,
     color: pdf_color(palette.weekday),
   });
-  localized_weekdays().forEach((weekday, index) => {
+  localized_weekdays(days).forEach((weekday, index) => {
     const safe = pdf_safe_text(fonts, weekday);
     const width = pdf_text_width(fonts, safe, 13);
     draw_text(

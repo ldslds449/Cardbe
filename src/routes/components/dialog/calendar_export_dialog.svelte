@@ -24,6 +24,7 @@
     task_date_range,
   } from "../../utils/task-date-range";
   import { next_frame } from "../../utils/export-render";
+  import { view_preferences } from "../../view-preferences.svelte";
   import MonthPicker from "../calendar/month_picker.svelte";
   import LargeExportDialog from "./large_export_dialog.svelte";
   import {
@@ -205,6 +206,7 @@
         view_mode,
         search_task_ids,
         current_month_only,
+        view_preferences.values.week_start,
       );
     if (view_mode !== "month") {
       return { label: period_label, days: build_days(visible_date, false) };
@@ -917,7 +919,7 @@
                 </div>
               {/if}
               {#if show_details}
-                <div class="mt-0.5 text-[10px] opacity-60">
+                <div class="mt-0.5 text-[0.625rem] opacity-60">
                   {m.export_entries_date({
                     count: valid_selected_entry_keys.length,
                     date: new Date().toLocaleDateString(getLocale()),
@@ -926,7 +928,7 @@
               {/if}
             </div>
             <span
-              class="shrink-0 text-[10px] uppercase tracking-wide opacity-50"
+              class="shrink-0 text-[0.625rem] uppercase tracking-wide opacity-50"
             >
               {m.common_preview()}
             </span>

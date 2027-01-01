@@ -29,6 +29,20 @@
     remembered_scroll,
   } from "../../board-scroll-memory";
 
+  import {
+    gantt_list_width_bounds,
+    layout_widths,
+  } from "../../layout-widths.svelte";
+  import RowDensityMenu from "../workspace/row_density_menu.svelte";
+  import * as ButtonGroup from "#lib/components/ui/button-group/index.js";
+  import ZoomInIcon from "@lucide/svelte/icons/zoom-in";
+  import ZoomOutIcon from "@lucide/svelte/icons/zoom-out";
+  import {
+    GANTT_ROW_HEIGHTS,
+    GANTT_ZOOMS,
+    view_preferences,
+  } from "../../view-preferences.svelte";
+  import ResizeHandle from "../resize_handle.svelte";
   import type { Column } from "../../type/column.svelte";
   import type { Archive } from "../../type/archive.svelte";
   import type { Task } from "../../type/task.svelte";
@@ -74,9 +88,19 @@
     select_gantt_task,
   } from "./gantt";
 
-  const LIST_WIDTH = 256;
-  const ROW_HEIGHT = 36;
-  const HEADER_ROW_HEIGHT = 28;
+  const LIST_WIDTH = $derived(layout_widths.gantt_list_width);
+  // Rows grow with the text in them.
+  const ROW_HEIGHT = $derived(
+    Math.round(
+      GANTT_ROW_HEIGHTS[view_preferences.values.gantt_row_height] *
+        view_preferences.font_scale,
+    ),
+  );
+  const BAR_HEIGHT = $derived(Math.round((ROW_HEIGHT * 2) / 3));
+  const zoom = $derived(view_preferences.values.gantt_zoom);
+  const HEADER_ROW_HEIGHT = $derived(
+    Math.round(28 * view_preferences.font_scale),
+  );
   // Pointer travel before a press on a bar becomes a drag instead of a click.
   const DRAG_THRESHOLD = 4;
   // Distance from a visible timeline end where dragging scrolls, and the
@@ -180,6 +204,8 @@
       Math.max(0, viewport_client_width - LIST_WIDTH),
       extend_before,
       extend_after,
+      view_preferences.values.week_start,
+      zoom,
     ),
   );
   let upper_cells = $derived(
@@ -189,6 +215,7 @@
     gantt_header_cells(
       timeline,
       scale === "day" ? "day" : scale === "week" ? "week" : "month",
+      view_preferences.values.week_start,
     ),
   );
   // A day-scale timeline spanning years has thousands of cells; render the
@@ -432,6 +459,45 @@
     scroll_to_day(center, 1 / 2);
   }
 
+  /** Zooms one step in (1) or out (-1), or back to 100% (0). */
+  async function step_zoom(step: -1 | 0 | 1) {
+    const next = step === 0 ? 1 : GANTT_ZOOMS[GANTT_ZOOMS.indexOf(zoom) + step];
+    // A drag measures its distance in the current day width.
+    if (next === undefined || next === zoom || active_drag) {
+      return;
+    }
+    const center = center_day();
+    view_preferences.set("gantt_zoom", next);
+    await tick();
+    scroll_to_day(center, 1 / 2);
+  }
+
+  // Ctrl+wheel zooms; touchpad pinches arrive the same way in small steps.
+  const WHEEL_ZOOM_STEP = 60;
+  let wheel_distance = 0;
+  function zoom_with_wheel(event: WheelEvent) {
+    if (!event.ctrlKey && !event.metaKey) {
+      return;
+    }
+    event.preventDefault();
+    wheel_distance += event.deltaY;
+    if (Math.abs(wheel_distance) >= WHEEL_ZOOM_STEP) {
+      void step_zoom(wheel_distance < 0 ? 1 : -1);
+      wheel_distance = 0;
+    }
+  }
+
+  // Keep the same rows in view when their height changes.
+  let anchor_row_height = 0;
+  $effect(() => {
+    const height = ROW_HEIGHT;
+    const viewport = untrack(() => scroller);
+    if (viewport && anchor_row_height > 0 && anchor_row_height !== height) {
+      viewport.scrollTop *= height / anchor_row_height;
+    }
+    anchor_row_height = height;
+  });
+
   // The ScrollArea viewport scrolls; track it for row windowing and the
   // minimum timeline width.
   $effect(() => {
@@ -458,9 +524,11 @@
     const observer = new ResizeObserver(update_size);
     observer.observe(viewport);
     viewport.addEventListener("scroll", update_scroll, { passive: true });
+    viewport.addEventListener("wheel", zoom_with_wheel, { passive: false });
     return () => {
       observer.disconnect();
       viewport.removeEventListener("scroll", update_scroll);
+      viewport.removeEventListener("wheel", zoom_with_wheel);
     };
   });
 
@@ -1113,6 +1181,37 @@
           </Button>
         {/each}
       </div>
+      <ButtonGroup.Root aria-label={m.gantt_zoom()}>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          aria-label={m.gantt_zoom_out()}
+          title={m.gantt_zoom_out()}
+          disabled={zoom === GANTT_ZOOMS[0]}
+          onclick={() => void step_zoom(-1)}
+        >
+          <ZoomOutIcon />
+        </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          class="min-w-14 px-2 tabular-nums"
+          title={m.gantt_zoom_reset()}
+          onclick={() => void step_zoom(0)}
+        >
+          {formatNumber(zoom, { style: "percent" })}
+        </Button>
+        <Button
+          variant="outline"
+          size="icon-sm"
+          aria-label={m.gantt_zoom_in()}
+          title={m.gantt_zoom_in()}
+          disabled={zoom === GANTT_ZOOMS.at(-1)}
+          onclick={() => void step_zoom(1)}
+        >
+          <ZoomInIcon />
+        </Button>
+      </ButtonGroup.Root>
       <DropdownMenu.Root>
         <DropdownMenu.Trigger>
           {#snippet child({ props })}
@@ -1121,7 +1220,7 @@
               {m.calendar_display()}
               <Badge
                 variant="secondary"
-                class="ml-0.5 h-5 min-w-5 justify-center rounded-full px-1.5 text-[10px] tabular-nums"
+                class="ml-0.5 h-5 min-w-5 justify-center rounded-full px-1.5 text-[0.625rem] tabular-nums"
               >
                 {formatNumber(Number(show_archived))}
               </Badge>
@@ -1135,6 +1234,11 @@
           >
             {m.calendar_show_archived()}
           </DropdownMenu.CheckboxItem>
+          <DropdownMenu.Separator />
+          <RowDensityMenu
+            preference="gantt_row_height"
+            label={m.view_row_height()}
+          />
         </DropdownMenu.Content>
       </DropdownMenu.Root>
     </div>
@@ -1158,121 +1262,133 @@
       </Empty.Header>
     </Empty.Root>
   {:else}
-    <ScrollArea
-      bind:viewport={scroller}
-      class="min-h-0 flex-1"
-      orientation="both"
-    >
-      <!-- Mouse panning only; the scrollbars, wheel, and keyboard still scroll. -->
-      <!-- svelte-ignore a11y_no_static_element_interactions -->
-      <div
-        class={`relative ${panning ? "cursor-grabbing select-none **:cursor-grabbing" : ""}`}
-        style={`width: ${total_width}px;`}
-        onpointerdown={start_pan}
-      >
+    <div class="relative min-h-0 flex-1">
+      <ScrollArea bind:viewport={scroller} class="h-full" orientation="both">
+        <!-- Mouse panning only; the scrollbars, wheel, and keyboard still scroll. -->
+        <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
-          class="sticky top-0 z-30 flex border-b bg-background"
-          style={`height: ${HEADER_ROW_HEIGHT * 2}px;`}
+          class={`relative ${panning ? "cursor-grabbing select-none **:cursor-grabbing" : ""}`}
+          style={`width: ${total_width}px;`}
+          onpointerdown={start_pan}
         >
           <div
-            class="sticky left-0 z-10 flex shrink-0 items-end border-r bg-background px-3 pb-1.5 text-xs font-semibold text-muted-foreground"
-            style={`width: ${LIST_WIDTH}px;`}
+            class="sticky top-0 z-30 flex border-b bg-background"
+            style={`height: ${HEADER_ROW_HEIGHT * 2}px;`}
           >
-            {m.gantt_task_header()}
-          </div>
-          <div class="relative shrink-0" style={`width: ${timeline.width}px;`}>
-            {#each visible_upper_cells as cell (cell.key)}
-              <div
-                class="absolute top-0 border-l border-border/70 text-xs font-medium"
-                style={`left: ${cell.x}px; width: ${cell.width}px; height: ${HEADER_ROW_HEIGHT}px;`}
-              >
-                <span
-                  class="sticky inline-block truncate px-2 leading-7"
-                  style={`left: ${LIST_WIDTH}px; max-width: ${cell.width}px;`}
-                >
-                  {gantt_upper_label(cell, scale)}
-                </span>
-              </div>
-            {/each}
-            {#each visible_lower_cells as cell (cell.key)}
-              {@const is_today = cell_contains_today(cell)}
-              <div
-                class={`absolute flex items-center justify-center overflow-hidden border-l border-t border-border/70 text-[11px] tabular-nums ${
-                  is_today
-                    ? "font-semibold text-primary"
-                    : scale === "day" && is_weekend(cell.day)
-                      ? "bg-muted/60 text-muted-foreground"
-                      : "text-muted-foreground"
-                }`}
-                style={`left: ${cell.x}px; width: ${cell.width}px; top: ${HEADER_ROW_HEIGHT}px; height: ${HEADER_ROW_HEIGHT}px;`}
-                title={cell_title(cell)}
-              >
-                <span class="truncate px-1">
-                  {gantt_lower_label(cell, scale)}
-                </span>
-              </div>
-            {/each}
-          </div>
-        </div>
-
-        <div
-          bind:this={rows_element}
-          class="relative"
-          style={`height: ${body_height}px;`}
-        >
-          {#if row_drop}
             <div
-              class="pointer-events-none absolute left-0 z-30 bg-primary/10 ring-2 ring-primary ring-inset"
-              style={`top: ${row_drop.start * ROW_HEIGHT}px; height: ${row_drop.count * ROW_HEIGHT}px; width: ${total_width}px;`}
-            ></div>
-          {/if}
-          <div
-            class="pointer-events-none absolute inset-y-0"
-            style={`left: ${LIST_WIDTH}px; width: ${timeline.width}px;`}
-            aria-hidden="true"
-          >
-            {#each visible_lower_cells as cell (cell.key)}
-              <div
-                class={`absolute inset-y-0 border-l border-border/50 ${
-                  scale === "day" && is_weekend(cell.day) ? "bg-muted/40" : ""
-                }`}
-                style={`left: ${cell.x}px; width: ${cell.width}px;`}
-              ></div>
-            {/each}
+              class="sticky left-0 z-10 flex shrink-0 items-end border-r bg-background px-3 pb-1.5 text-xs font-semibold text-muted-foreground"
+              style={`width: ${LIST_WIDTH}px;`}
+            >
+              {m.gantt_task_header()}
+            </div>
             <div
-              class="absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-primary/70"
-              style={`left: ${(today_day - timeline.first_day + 0.5) * timeline.day_width}px;`}
-            ></div>
-          </div>
-
-          {#each visible_rows as row, offset (row.key)}
-            {@const index = window_range.start + offset}
-            {@const row_style = `top: ${index * ROW_HEIGHT}px; height: ${ROW_HEIGHT}px; width: ${total_width}px;`}
-            {#if row.kind === "task"}
-              {@render task_row(row.entry, row_style)}
-            {:else}
-              <div class="absolute left-0 flex" style={row_style}>
+              class="relative shrink-0"
+              style={`width: ${timeline.width}px;`}
+            >
+              {#each visible_upper_cells as cell (cell.key)}
                 <div
-                  class="sticky left-0 z-20 flex shrink-0 items-center gap-2 border-r border-b bg-muted px-3 text-xs font-semibold"
-                  style={`width: ${LIST_WIDTH}px;`}
+                  class="absolute top-0 border-l border-border/70 text-xs font-medium"
+                  style={`left: ${cell.x}px; width: ${cell.width}px; height: ${HEADER_ROW_HEIGHT}px;`}
                 >
-                  {#if row.column === null}
-                    <ArchiveIcon class="size-3.5 text-muted-foreground" />
-                  {/if}
-                  <span class="min-w-0 flex-1 truncate">
-                    {gantt_group_name(row)}
-                  </span>
-                  <span class="tabular-nums text-muted-foreground">
-                    {formatNumber(row.count)}
+                  <span
+                    class="sticky inline-block truncate px-2 leading-7"
+                    style={`left: ${LIST_WIDTH}px; max-width: ${cell.width}px;`}
+                  >
+                    {gantt_upper_label(cell, scale)}
                   </span>
                 </div>
-                <div class="flex-1 border-b bg-muted/40"></div>
-              </div>
+              {/each}
+              {#each visible_lower_cells as cell (cell.key)}
+                {@const is_today = cell_contains_today(cell)}
+                <div
+                  class={`absolute flex items-center justify-center overflow-hidden border-l border-t border-border/70 text-[0.6875rem] tabular-nums ${
+                    is_today
+                      ? "font-semibold text-primary"
+                      : scale === "day" && is_weekend(cell.day)
+                        ? "bg-muted/60 text-muted-foreground"
+                        : "text-muted-foreground"
+                  }`}
+                  style={`left: ${cell.x}px; width: ${cell.width}px; top: ${HEADER_ROW_HEIGHT}px; height: ${HEADER_ROW_HEIGHT}px;`}
+                  title={cell_title(cell)}
+                >
+                  <span class={cell.width < 24 ? "" : "truncate px-1"}>
+                    {gantt_lower_label(cell, scale)}
+                  </span>
+                </div>
+              {/each}
+            </div>
+          </div>
+
+          <div
+            bind:this={rows_element}
+            class="relative"
+            style={`height: ${body_height}px;`}
+          >
+            {#if row_drop}
+              <div
+                class="pointer-events-none absolute left-0 z-30 bg-primary/10 ring-2 ring-primary ring-inset"
+                style={`top: ${row_drop.start * ROW_HEIGHT}px; height: ${row_drop.count * ROW_HEIGHT}px; width: ${total_width}px;`}
+              ></div>
             {/if}
-          {/each}
+            <div
+              class="pointer-events-none absolute inset-y-0"
+              style={`left: ${LIST_WIDTH}px; width: ${timeline.width}px;`}
+              aria-hidden="true"
+            >
+              {#each visible_lower_cells as cell (cell.key)}
+                <div
+                  class={`absolute inset-y-0 border-l border-border/50 ${
+                    scale === "day" && is_weekend(cell.day) ? "bg-muted/40" : ""
+                  }`}
+                  style={`left: ${cell.x}px; width: ${cell.width}px;`}
+                ></div>
+              {/each}
+              <div
+                class="absolute inset-y-0 z-10 w-0.5 -translate-x-1/2 bg-primary/70"
+                style={`left: ${(today_day - timeline.first_day + 0.5) * timeline.day_width}px;`}
+              ></div>
+            </div>
+
+            {#each visible_rows as row, offset (row.key)}
+              {@const index = window_range.start + offset}
+              {@const row_style = `top: ${index * ROW_HEIGHT}px; height: ${ROW_HEIGHT}px; width: ${total_width}px;`}
+              {#if row.kind === "task"}
+                {@render task_row(row.entry, row_style)}
+              {:else}
+                <div class="absolute left-0 flex" style={row_style}>
+                  <div
+                    class="sticky left-0 z-20 flex shrink-0 items-center gap-2 border-r border-b bg-muted px-3 text-xs font-semibold"
+                    style={`width: ${LIST_WIDTH}px;`}
+                  >
+                    {#if row.column === null}
+                      <ArchiveIcon class="size-3.5 text-muted-foreground" />
+                    {/if}
+                    <span class="min-w-0 flex-1 truncate">
+                      {gantt_group_name(row)}
+                    </span>
+                    <span class="tabular-nums text-muted-foreground">
+                      {formatNumber(row.count)}
+                    </span>
+                  </div>
+                  <div class="flex-1 border-b bg-muted/40"></div>
+                </div>
+              {/if}
+            {/each}
+          </div>
         </div>
+      </ScrollArea>
+      <div class="absolute inset-y-0 z-40" style:left={`${LIST_WIDTH}px`}>
+        <ResizeHandle
+          width={LIST_WIDTH}
+          bounds={gantt_list_width_bounds}
+          label={m.layout_resize_gantt_list()}
+          class="-start-1.5"
+          onresize={(width, commit) =>
+            layout_widths.set_gantt_list_width(width, commit)
+          }
+        />
       </div>
-    </ScrollArea>
+    </div>
   {/if}
 </section>
 
@@ -1373,8 +1489,8 @@
         <!-- svelte-ignore a11y_no_static_element_interactions -->
         <div
           data-gantt-bar
-          class="group/bar absolute top-1/2 flex h-6 -translate-y-1/2 items-center"
-          style={`left: ${x}px; width: ${width}px;`}
+          class="group/bar absolute top-1/2 flex -translate-y-1/2 items-center"
+          style={`left: ${x}px; width: ${width}px; height: ${BAR_HEIGHT}px;`}
           ondblclick={(event) => event.stopPropagation()}
         >
           <button
@@ -1433,7 +1549,7 @@
             {@render resize_handle(entry, "resize-end")}
           {/if}
           <span
-            class={`pointer-events-none absolute left-full ml-2 whitespace-nowrap text-[11px] tabular-nums ${previewing ? "font-medium text-primary" : "text-muted-foreground"}`}
+            class={`pointer-events-none absolute left-full ml-2 whitespace-nowrap text-[0.6875rem] tabular-nums ${previewing ? "font-medium text-primary" : "text-muted-foreground"}`}
             aria-hidden="true"
           >
             {[width < 56 ? entry.task.title : "", label, day_count]

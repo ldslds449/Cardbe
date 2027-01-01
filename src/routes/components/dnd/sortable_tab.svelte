@@ -4,12 +4,15 @@
   import { useSortable } from "@dnd-kit-svelte/svelte/sortable";
 
   let {
+    type,
     id,
     index,
     disabled,
     class: class_name,
     children,
   }: {
+    /** Tabs only trade places with tabs of the same type. */
+    type: string;
     id: string;
     index: number;
     disabled: boolean;
@@ -21,9 +24,9 @@
   const { ref, handleRef, isDragging } = useSortable({
     id: () => id,
     index: () => index,
-    type: "flow-tab",
-    accept: "flow-tab",
-    group: "flow-tabs",
+    type: () => type,
+    accept: () => type,
+    group: () => type,
     disabled: () => disabled,
   });
 </script>

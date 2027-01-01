@@ -25,6 +25,7 @@
   import * as Popover from "#lib/components/ui/popover/index.js";
   import PlusIcon from "@lucide/svelte/icons/plus";
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
+  import SlidersHorizontalIcon from "@lucide/svelte/icons/sliders-horizontal";
   import CircleHelpIcon from "@lucide/svelte/icons/circle-help";
   import ListPlusIcon from "@lucide/svelte/icons/list-plus";
   import TypeIcon from "@lucide/svelte/icons/type";
@@ -52,6 +53,7 @@
     type Task,
   } from "../../type/task.svelte";
   import type { Archive } from "../../type/archive.svelte";
+  import { view_preferences } from "../../view-preferences.svelte";
   import TaskNodeComponent from "./task_node.svelte";
   import TaskEdgeComponent from "./task_edge.svelte";
   import {
@@ -162,6 +164,8 @@
   let note_query = $state("");
   let selected_note_ids = $state<number[]>([]);
   let editing_annotation_id = $state<string | null>(null);
+  // Distance between the background dots, which cards can snap to.
+  const GRID_SIZE = 20;
   let insertion_position = $state.raw<{ x: number; y: number } | null>(null);
   let context_edge_id = $state<string | null>(null);
   // Keeps the edge menu while it closes after its line has been removed.
@@ -1065,6 +1069,35 @@
           {saving ? m.flow_saving() : m.board_loading()}
         </span>
       {/if}
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger
+          class={buttonVariants({ size: "icon-sm", variant: "ghost" })}
+          aria-label={m.flow_display()}
+          title={m.flow_display()}
+        >
+          <SlidersHorizontalIcon />
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content align="end" class="min-w-44">
+          <DropdownMenu.CheckboxItem
+            closeOnSelect={false}
+            bind:checked={
+              () => view_preferences.values.flow_show_grid,
+              (shown) => view_preferences.set("flow_show_grid", shown)
+            }
+          >
+            {m.flow_show_grid()}
+          </DropdownMenu.CheckboxItem>
+          <DropdownMenu.CheckboxItem
+            closeOnSelect={false}
+            bind:checked={
+              () => view_preferences.values.flow_snap_to_grid,
+              (snap) => view_preferences.set("flow_snap_to_grid", snap)
+            }
+          >
+            {m.flow_snap_to_grid()}
+          </DropdownMenu.CheckboxItem>
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
       <Popover.Root>
         <Popover.Trigger
           class={buttonVariants({ size: "icon-sm", variant: "ghost" })}
@@ -1144,6 +1177,11 @@
             selectionKey={null}
             selectionMode={SelectionMode.Partial}
             onlyRenderVisibleElements
+            snapGrid={
+              view_preferences.values.flow_snap_to_grid
+                ? [GRID_SIZE, GRID_SIZE]
+                : undefined
+            }
             nodesDraggable={!read_only && !saving}
             nodesConnectable={!read_only && !saving}
             deleteKey={read_only || saving ? null : ["Backspace", "Delete"]}
@@ -1159,7 +1197,9 @@
               update_selection(selection)
             }
           >
-            <Background patternColor="var(--border)" />
+            {#if view_preferences.values.flow_show_grid}
+              <Background gap={GRID_SIZE} patternColor="var(--border)" />
+            {/if}
             <Controls
               showLock={false}
               fitViewOptions={{ padding: 0.2, duration: 200 }}

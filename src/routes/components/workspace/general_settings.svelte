@@ -9,9 +9,31 @@
   import { Separator } from "#lib/components/ui/separator/index.js";
   import { Switch } from "#lib/components/ui/switch/index.js";
   import { m } from "#lib/paraglide/messages.js";
-  import { language, isLanguagePreference } from "#lib/i18n/index.js";
+  import {
+    formatDate,
+    language,
+    isLanguagePreference,
+  } from "#lib/i18n/index.js";
   import { logger } from "#lib/logger.js";
   import { board } from "../../board.svelte";
+  import type { WeekStart } from "../../utils/task-date-range";
+  import {
+    FONT_SCALES,
+    view_preferences,
+    type FontSize,
+  } from "../../view-preferences.svelte";
+
+  const font_size_labels: Record<FontSize, () => string> = {
+    small: m.settings_font_size_small,
+    default: m.view_option_default,
+    large: m.settings_font_size_large,
+    xlarge: m.settings_font_size_xlarge,
+  };
+
+  function weekday_label(day: WeekStart): string {
+    // January 7, 2024 is a Sunday.
+    return formatDate(new Date(2024, 0, 7 + day), { weekday: "long" });
+  }
 
   let {
     update_check_in_progress = false,
@@ -67,6 +89,67 @@
     <Select.Item value="zh-CN">简体中文</Select.Item>
   </Select.Content>
 </Select.Root>
+<Separator />
+<Field.Field orientation="horizontal">
+  <Field.Content>
+    <Field.Label for="settings-font-size">
+      {m.settings_font_size()}
+    </Field.Label>
+    <Field.Description id="settings-font-size-help">
+      {m.settings_font_size_help()}
+    </Field.Description>
+  </Field.Content>
+  <Select.Root
+    type="single"
+    value={view_preferences.values.font_size}
+    onValueChange={(value) =>
+      view_preferences.set("font_size", value as FontSize)
+    }
+  >
+    <Select.Trigger
+      id="settings-font-size"
+      class="w-36 shrink-0"
+      aria-describedby="settings-font-size-help"
+    >
+      {font_size_labels[view_preferences.values.font_size]()}
+    </Select.Trigger>
+    <Select.Content>
+      {#each Object.keys(FONT_SCALES) as FontSize[] as size (size)}
+        <Select.Item value={size}>{font_size_labels[size]()}</Select.Item>
+      {/each}
+    </Select.Content>
+  </Select.Root>
+</Field.Field>
+<Separator />
+<Field.Field orientation="horizontal">
+  <Field.Content>
+    <Field.Label for="settings-week-start">
+      {m.settings_week_start()}
+    </Field.Label>
+    <Field.Description id="settings-week-start-help">
+      {m.settings_week_start_help()}
+    </Field.Description>
+  </Field.Content>
+  <Select.Root
+    type="single"
+    value={String(view_preferences.values.week_start)}
+    onValueChange={(value) =>
+      view_preferences.set("week_start", value === "1" ? 1 : 0)
+    }
+  >
+    <Select.Trigger
+      id="settings-week-start"
+      class="w-36 shrink-0"
+      aria-describedby="settings-week-start-help"
+    >
+      {weekday_label(view_preferences.values.week_start)}
+    </Select.Trigger>
+    <Select.Content>
+      <Select.Item value="0">{weekday_label(0)}</Select.Item>
+      <Select.Item value="1">{weekday_label(1)}</Select.Item>
+    </Select.Content>
+  </Select.Root>
+</Field.Field>
 <Separator />
 <Field.Field orientation="horizontal">
   <Field.Content>

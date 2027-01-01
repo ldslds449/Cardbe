@@ -31,6 +31,7 @@
   import * as Kbd from "#lib/components/ui/kbd/index.js";
   import * as Menubar from "#lib/components/ui/menubar/index.js";
   import { cn } from "#lib/utils.js";
+  import BoardDisplayMenu from "../board/board_display_menu.svelte";
   import AboutDialog from "./about_dialog.svelte";
   import DiagnosticsDialog from "./diagnostics_dialog.svelte";
   import SettingsDialog from "./settings_dialog.svelte";
@@ -514,6 +515,7 @@
       </DropdownMenu.Root>
 
       {#if show_task_details_toggle}
+        <BoardDisplayMenu />
         <Button
           onclick={() => {
             void board.set_task_expand_mode(!board.task_expand_mode);

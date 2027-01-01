@@ -12,6 +12,8 @@
   import { useSortable } from "@dnd-kit-svelte/svelte/sortable";
   import type { Attachment } from "svelte/attachments";
 
+  import CalendarArrowUpIcon from "@lucide/svelte/icons/calendar-arrow-up";
+  import CalendarPlusIcon from "@lucide/svelte/icons/calendar-plus";
   import ChevronDownIcon from "@lucide/svelte/icons/chevron-down";
   import ChevronUpIcon from "@lucide/svelte/icons/chevron-up";
   import ClockIcon from "@lucide/svelte/icons/clock";
@@ -44,6 +46,12 @@
   } from "../../type/task.svelte";
   import { tab_label, type FlowTab } from "../flow/flow";
   import { display_task_color } from "../../utils/task-color";
+  import { is_date_only } from "../../utils/task-date-range";
+  import {
+    DEFAULT_HIDDEN_CARD_FIELDS,
+    type CardField,
+    type Density,
+  } from "../../view-preferences.svelte";
   import Markdown from "../markdown.svelte";
   import CollapsibleBlock from "../collapsible_block.svelte";
   import { markdown_stats } from "../../utils/markdown-outline";
@@ -51,11 +59,38 @@
   import PriorityIndicator from "./priority_indicator.svelte";
   import ChecklistDisplay from "./checklist_display.svelte";
   import DeleteTaskDialog from "./delete_task_dialog.svelte";
-  import { due_label, due_label_class } from "./due-label";
+  import { due_label, due_label_class, short_date } from "./due-label";
   import {
     claim_context_menu,
     release_context_menu,
   } from "./exclusive-context-menu";
+
+  const DENSITY_CLASSES: Record<
+    Density,
+    { card: string; inset: string; actions: string }
+  > = {
+    compact: {
+      card: "my-0.75 gap-1.5 py-2.25",
+      inset: "px-3.5",
+      actions: "top-1.5 right-2.5",
+    },
+    default: {
+      card: "my-1 gap-2 py-3",
+      inset: "px-4",
+      actions: "top-2 right-3",
+    },
+    comfortable: {
+      card: "my-2 gap-3 py-4",
+      inset: "px-5",
+      actions: "top-3 right-4",
+    },
+  };
+
+  const TITLE_CLAMP_CLASSES = {
+    1: "line-clamp-1",
+    2: "line-clamp-2",
+    3: "line-clamp-3",
+  };
 
   interface CardItemProps {
     task: Task;
@@ -93,6 +128,15 @@
     selected?: boolean;
     selecting?: boolean;
     onSelect?: (event: MouseEvent | null) => void;
+    density?: Density;
+    /** Left off the card even when the task has them. */
+    hidden_fields?: readonly CardField[];
+    /** Cuts longer titles; omit to show them whole. */
+    title_lines?: 1 | 2 | 3;
+    /** Unfinished checklist items listed when expanded; 0 keeps the progress. */
+    checklist_limit?: number;
+    /** Pixels of the description shown when expanded, before it is cut. */
+    description_height?: number;
     /** Attached to the card element, e.g. to window a long column. */
     attach?: Attachment<HTMLElement>;
   }
@@ -129,8 +173,16 @@
     selected = false,
     selecting = false,
     onSelect,
+    density = "default",
+    hidden_fields = DEFAULT_HIDDEN_CARD_FIELDS,
+    title_lines,
+    checklist_limit = 5,
+    description_height = 160,
     attach,
   }: CardItemProps = $props();
+
+  const density_classes = $derived(DENSITY_CLASSES[density]);
+  const shows = (field: CardField) => !hidden_fields.includes(field);
 
   const { ref, isDragging, isDropTarget } = useSortable({
     id: () => task.id,
@@ -163,17 +215,26 @@
     }
     prevent_menu_focus_restore = false;
   }
+  const shows_checklist = $derived(task.items.length > 0 && shows("checklist"));
+  const has_description = $derived(
+    task.description.trim().length > 0 && shows("description"),
+  );
+  const expanded = $derived(expand_content || content_open);
   let has_expandable_content = $derived(
-    task.items.length > 0 || task.description.trim().length > 0,
+    (shows_checklist && checklist_limit > 0) || has_description,
   );
   // Buttons in the top-right corner: content toggle, menu, and pin. Each is
   // 1.5rem wide with 0.25rem gaps; the group sits 0.25rem past the title.
+  // Room for the toggle depends only on the task: hiding its content in the
+  // display settings must not wrap the title differently.
   let header_button_count = $derived(
     read_only
       ? 0
       : 1 +
           (onTogglePin ? 1 : 0) +
-          (onToggleContent && has_expandable_content && !expand_content
+          (onToggleContent &&
+          !expand_content &&
+          (task.items.length > 0 || task.description.trim().length > 0)
             ? 1
             : 0),
   );
@@ -193,6 +254,20 @@
   let due_metadata = $derived(
     task.due_time
       ? due_label(task.due_time, new Date(), task.due_at_midnight)
+      : undefined,
+  );
+  const start_text = $derived(
+    task.start_time && shows("start")
+      ? short_date(
+          task.start_time,
+          new Date(),
+          !is_date_only(task.start_time, task.start_at_midnight),
+        )
+      : undefined,
+  );
+  const created_text = $derived(
+    task.created_time && shows("created")
+      ? short_date(task.created_time, new Date(), false)
       : undefined,
   );
 
@@ -224,6 +299,18 @@
   }
 </script>
 
+{#snippet title_text()}
+  {#if header_button_count > 0}
+    <!-- Only the first line, beside the hover buttons, leaves room for them. -->
+    <span
+      aria-hidden="true"
+      class="float-right h-[1em]"
+      style:width="{header_button_count * 1.75 - 0.25}rem"
+    ></span>
+  {/if}
+  {task.title}
+{/snippet}
+
 <ContextMenu.Root
   bind:open={context_menu_open}
   onOpenChange={handle_context_menu_open}
@@ -242,7 +329,8 @@
       class={cn(
         // Dragging makes the wrapper focusable; its square outline is
         // replaced by the rounded card's border.
-        "relative my-1 w-full gap-2 border-2 py-3 transition-[border-color,box-shadow] duration-150 hover:border-muted-foreground/40 hover:shadow-sm group-focus-visible:border-ring",
+        "relative w-full border-2 transition-[border-color,box-shadow] duration-150 hover:border-muted-foreground/40 hover:shadow-sm group-focus-visible:border-ring",
+        density_classes.card,
         read_only && "cursor-pointer",
         selected && "border-primary bg-primary/5 hover:border-primary",
       )}
@@ -261,20 +349,23 @@
           : undefined
       }
     >
-      <Card.Header class="w-full px-4">
+      <Card.Header class={cn("w-full", density_classes.inset)}>
         <Card.Title
           class="break-normal [overflow-wrap:anywhere]"
           style="color: {display_task_color(task.color)};"
         >
-          {#if header_button_count > 0}
-            <!-- Only the first line, beside the hover buttons, leaves room for them. -->
-            <span
-              aria-hidden="true"
-              class="float-right h-[1em]"
-              style:width="{header_button_count * 1.75 - 0.25}rem"
-            ></span>
+          {#if title_lines}
+            <!-- The inner block lets the spacer float, which it can't as a
+                 direct child of the clamped box. -->
+            <div
+              class={cn("leading-snug", TITLE_CLAMP_CLASSES[title_lines])}
+              title={task.title}
+            >
+              <div>{@render title_text()}</div>
+            </div>
+          {:else}
+            {@render title_text()}
           {/if}
-          {task.title}
         </Card.Title>
         <!-- Priority leads, then the tasks it waits on and the due date (with
              its repeat); the description size comes last as secondary
@@ -287,10 +378,10 @@
               <PinIcon class="size-3.5 fill-current" />
             </span>
           {/if}
-          {#if task.priority}
+          {#if task.priority && shows("priority")}
             <PriorityIndicator priority={task.priority} />
           {/if}
-          {#if waiting_count > 0}
+          {#if waiting_count > 0 && shows("waiting")}
             <span
               class="inline-flex items-center gap-1 text-xs text-muted-foreground"
               title={m.task_waiting_count({ count: waiting_count })}
@@ -302,7 +393,17 @@
               </span>
             </span>
           {/if}
-          {#if due_metadata != undefined}
+          {#if start_text}
+            <span
+              class="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+              title={m.task_start_time()}
+            >
+              <CalendarArrowUpIcon class="size-3.5 shrink-0" />
+              <span class="sr-only">{m.task_start_time()}</span>
+              <span>{start_text}</span>
+            </span>
+          {/if}
+          {#if due_metadata && shows("due")}
             <span
               class={`inline-flex items-center gap-1.5 text-xs ${due_label_class(
                 due_metadata.status,
@@ -314,7 +415,7 @@
                 <ClockIcon class="size-3.5 shrink-0" />
               {/if}
               <span>{due_metadata.text}</span>
-              {#if task.recurrence}
+              {#if task.recurrence && shows("recurrence")}
                 <span
                   class="inline-flex text-muted-foreground"
                   title={recurrence_label(task.recurrence)}
@@ -326,7 +427,7 @@
                 </span>
               {/if}
             </span>
-          {:else if task.recurrence}
+          {:else if task.recurrence && shows("recurrence")}
             <span
               class="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
             >
@@ -334,7 +435,21 @@
               <span>{recurrence_label(task.recurrence)}</span>
             </span>
           {/if}
-          {#if description_length > 0 && !(expand_content || content_open)}
+          {#if created_text}
+            <span
+              class="inline-flex items-center gap-1.5 text-xs text-muted-foreground"
+              title={m.task_created_time()}
+            >
+              <CalendarPlusIcon class="size-3.5 shrink-0" />
+              <span class="sr-only">{m.task_created_time()}</span>
+              <span>{created_text}</span>
+            </span>
+          {/if}
+          {#if
+            description_length > 0 &&
+            shows("description_length") &&
+            !(has_description && expanded)
+          }
             <span
               class="inline-flex items-center gap-1 text-xs text-muted-foreground"
               title={m.task_description_length({ count: description_length })}
@@ -352,7 +467,10 @@
       </Card.Header>
       {#if !read_only}
         <div
-          class="absolute top-2 right-3 z-20 flex items-start gap-1"
+          class={cn(
+            "absolute z-20 flex items-start gap-1",
+            density_classes.actions,
+          )}
           ondblclick={(event) => event.stopPropagation()}
         >
           {#if onToggleContent && has_expandable_content && !expand_content}
@@ -419,35 +537,32 @@
           </div>
         </div>
       {/if}
-      {#if
-        task.items.length > 0 ||
-        (task.description.trim().length > 0 && (expand_content || content_open))
-      }
+      {#if shows_checklist || (has_description && expanded)}
         <Card.Content
-          class="w-full break-normal [overflow-wrap:anywhere] px-4 text-muted-foreground"
+          class={cn(
+            "w-full break-normal [overflow-wrap:anywhere] text-muted-foreground",
+            density_classes.inset,
+          )}
         >
-          {#if task.items.length > 0}
+          {#if shows_checklist}
             <ChecklistDisplay
               items={task.items}
-              show_items={expand_content || content_open}
-              preview_limit={5}
+              show_items={expanded && checklist_limit > 0}
+              preview_limit={checklist_limit}
               onToggleItem={read_only ? undefined : onToggleChecklistItem}
             />
           {/if}
           <!-- Not a Collapsible: it measures each card on mount, with no animation to size. -->
-          {#if
-            task.description.trim().length > 0 &&
-            (expand_content || content_open)
-          }
+          {#if has_description && expanded}
             <div
               class={
-                task.items.length > 0
+                shows_checklist
                   ? "mt-3 rounded-md bg-muted/40 px-3 py-2"
                   : "rounded-md bg-muted/40 px-3 py-2"
               }
             >
               <CollapsibleBlock
-                max_height={160}
+                max_height={description_height}
                 expand_label={m.markdown_show_all()}
                 collapse_label={m.markdown_show_less()}
               >
@@ -457,8 +572,8 @@
           {/if}
         </Card.Content>
       {/if}
-      {#if task.labels.length > 0}
-        <Card.Footer class="px-4">
+      {#if task.labels.length > 0 && shows("labels")}
+        <Card.Footer class={density_classes.inset}>
           <div class="flex flex-wrap gap-1.5 w-full">
             {#each task.labels as lbl (lbl)}
               <LabelBadge label={lbl} />

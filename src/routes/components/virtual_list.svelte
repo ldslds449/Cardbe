@@ -4,6 +4,7 @@
   import { createVirtualizer } from "@tanstack/svelte-virtual";
   import { ScrollArea } from "#lib/components/ui/scroll-area/index.js";
   import { cn } from "#lib/utils.js";
+  import { view_preferences } from "../view-preferences.svelte";
 
   let {
     items,
@@ -29,6 +30,8 @@
     children: Snippet<[T, number]>;
   } = $props();
 
+  // Callers give the height at the default font size.
+  const row_height = $derived(rowHeight * view_preferences.font_scale);
   let viewport = $state<HTMLDivElement | null>(null);
   let previous_reset_key = "";
   let measured_row_height = 104;
@@ -42,7 +45,7 @@
     const currentItems = items;
     const currentGetItemKey = getItemKey;
     const currentViewport = viewport;
-    const currentRowHeight = rowHeight;
+    const currentRowHeight = row_height;
     const currentOverscan = overscan;
     untrack(() => {
       $virtualizer.setOptions({
@@ -95,7 +98,7 @@
       style={`transform: translateY(${$virtualizer.getVirtualItems()[0]?.start ?? 0}px);`}
     >
       {#each $virtualizer.getVirtualItems() as entry (entry.key)}
-        <div style={`height: ${rowHeight}px;`}>
+        <div style={`height: ${row_height}px;`}>
           {@render children(items[entry.index], entry.index)}
         </div>
       {/each}

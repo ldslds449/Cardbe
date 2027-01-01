@@ -508,7 +508,7 @@
             <Button
               {...props}
               variant="outline"
-              class="max-w-[5rem] px-2 text-[10px] justify-between h-9"
+              class="max-w-[5rem] px-2 text-[0.625rem] justify-between h-9"
             >
               {activeFormat.toUpperCase()}
               <ChevronDownIcon class="h-3 w-3 opacity-50" />
@@ -523,7 +523,7 @@
                   <Command.Item
                     value={fmt}
                     onSelect={() => setFormat(fmt as ColorFormat)}
-                    class="text-[10px] h-7 flex justify-center"
+                    class="text-[0.625rem] h-7 flex justify-center"
                   >
                     {fmt.toUpperCase()}
                   </Command.Item>
@@ -536,13 +536,13 @@
     {:else}
       <Button
         variant="outline"
-        class="max-w-[5rem] px-2 text-[10px] justify-between h-9"
+        class="max-w-[5rem] px-2 text-[0.625rem] justify-between h-9"
       >
         {activeFormat.toUpperCase()}
       </Button>
     {/if}
     <Input
-      class="h-9 font-mono text-[10px] uppercase flex-1"
+      class="h-9 font-mono text-[0.625rem] uppercase flex-1"
       {value}
       oninput={(e) => {
         const parsed = parseColor(e.currentTarget.value);
@@ -558,7 +558,7 @@
 
     {#if allowOpacity}
       <Input
-        class="h-9 font-mono text-[10px] text-right max-w-[4.2rem]"
+        class="h-9 font-mono text-[0.625rem] text-right max-w-[4.2rem]"
         value={Math.round(a * 100) + "%"}
         oninput={handleAlphaInput}
         maxlength={3}

@@ -3,6 +3,7 @@ import type { Archive } from "../../type/archive.svelte";
 import type { Task } from "../../type/task.svelte";
 import {
   day_number,
+  days_into_week,
   move_task_dates,
   ranges_intersect,
   resize_task_dates,
@@ -12,6 +13,7 @@ import {
   task_dates,
   type TaskDateRange,
   type TaskDates,
+  type WeekStart,
 } from "../../utils/task-date-range";
 
 export interface CalendarTask {
@@ -302,9 +304,9 @@ export interface CalendarSpanSegment {
   entry: CalendarTask;
   key: string;
   lane: number;
-  /** Zero-based weekday column where this week's segment starts. */
+  /** Zero-based visible day where this week's segment starts. */
   column: number;
-  /** Number of days covered in this week. */
+  /** Number of visible days covered in this week. */
   length: number;
   /** The task starts before this segment (an earlier week or outside the grid). */
   continues_before: boolean;
@@ -346,34 +348,40 @@ function compare_keys(left: string, right: string): number {
   return left < right ? -1 : left > right ? 1 : 0;
 }
 
+/** The columns of `days` (ascending day numbers) a range covers, if any. */
+export function covered_columns(
+  days: number[],
+  start_day: number,
+  end_day: number,
+): { start: number; end: number } | null {
+  const start = days.findIndex((day) => day >= start_day);
+  const end = days.findLastIndex((day) => day <= end_day);
+  return start !== -1 && start <= end ? { start, end } : null;
+}
+
 /**
  * Packs one week's entries into shared lanes: multi-day bars first (earlier,
  * then longer), then single-day entries by time in the remaining gaps. Lanes
  * are assigned per week so later weeks reuse space freed by earlier tasks.
  */
-function pack_week(
-  entries: CalendarTask[],
-  first_day: number,
-  last_day: number,
-): PlacedEntry[] {
+function pack_week(entries: CalendarTask[], days: number[]): PlacedEntry[] {
   const spans: PlacedEntry[] = [];
   const singles: PlacedEntry[] = [];
   for (const entry of entries) {
     const { range } = entry;
-    const key = calendar_task_key(entry);
-    if (range.kind === "span") {
-      if (ranges_intersect(range, first_day, last_day)) {
-        spans.push({
-          entry,
-          key,
-          start: Math.max(range.start_day, first_day) - first_day,
-          end: Math.min(range.end_day, last_day) - first_day,
-          lane: 0,
-        });
-      }
-    } else if (range.start_day >= first_day && range.start_day <= last_day) {
-      const column = range.start_day - first_day;
-      singles.push({ entry, key, start: column, end: column, lane: 0 });
+    const is_span = range.kind === "span";
+    const columns = covered_columns(
+      days,
+      range.start_day,
+      is_span ? range.end_day : range.start_day,
+    );
+    if (columns) {
+      (is_span ? spans : singles).push({
+        entry,
+        key: calendar_task_key(entry),
+        ...columns,
+        lane: 0,
+      });
     }
   }
   spans.sort(
@@ -418,21 +426,24 @@ function range_columns(item: { start: number; end: number }): number[] {
 /**
  * Lays out each week with at most `max_lanes` lanes. A day whose entries do not
  * all fit gives its last lane to a "+N" button, so anything there is hidden too;
- * a hidden bar then counts on every day it covers.
+ * a hidden bar then counts on every day it covers. `days` holds whole weeks;
+ * `hide_weekends` leaves Saturdays and Sundays out of the result.
  */
 export function layout_calendar_weeks(
   days: CalendarDay[],
   entries: CalendarTask[],
   max_lanes: number,
+  hide_weekends = false,
 ): CalendarWeek[] {
   const lane_limit = Math.max(1, max_lanes);
   const weeks: CalendarWeek[] = [];
 
   for (let index = 0; index < days.length; index += 7) {
-    const week_days = days.slice(index, index + 7);
-    const first_day = day_number(week_days[0].date);
-    const last_day = first_day + week_days.length - 1;
-    const placed = pack_week(entries, first_day, last_day);
+    const week_days = days
+      .slice(index, index + 7)
+      .filter((day) => !hide_weekends || !is_weekend(day.date));
+    const day_numbers = week_days.map((day) => day_number(day.date));
+    const placed = pack_week(entries, day_numbers);
 
     const hidden = new Set<PlacedEntry>();
     const overflow = week_days.map(() => false);
@@ -489,8 +500,8 @@ export function layout_calendar_weeks(
           lane: item.lane,
           column: item.start,
           length: item.end - item.start + 1,
-          continues_before: range.start_day < first_day + item.start,
-          continues_after: range.end_day > first_day + item.end,
+          continues_before: range.start_day < day_numbers[item.start],
+          continues_after: range.end_day > day_numbers[item.end],
         });
       } else {
         week.singles[item.start].push({
@@ -505,10 +516,24 @@ export function layout_calendar_weeks(
   return weeks;
 }
 
+function is_weekend(date: Date): boolean {
+  return date.getDay() === 0 || date.getDay() === 6;
+}
+
 export interface CalendarLayout {
-  /** Days with entries grouped by due date, as used by summaries and export. */
+  /**
+   * Every day, hidden weekends included, with entries grouped by due date, as
+   * used by summaries and export.
+   */
   days: CalendarDay[];
   weeks: CalendarWeek[];
+  /** Entries missing from the weeks because they only cover hidden days. */
+  weekend_only_count: number;
+}
+
+export interface CalendarWeekOptions {
+  week_start?: WeekStart;
+  hide_weekends?: boolean;
 }
 
 export function build_calendar(
@@ -522,13 +547,14 @@ export function build_calendar(
   view_mode: CalendarViewMode = "month",
   search_task_ids?: ReadonlySet<string> | null,
   max_lanes = Number.POSITIVE_INFINITY,
+  { week_start = 0, hide_weekends = false }: CalendarWeekOptions = {},
 ): CalendarLayout {
   const first =
     view_mode === "week"
       ? start_of_day(visible_month)
       : new Date(visible_month.getFullYear(), visible_month.getMonth(), 1);
   const grid_start = new Date(first);
-  grid_start.setDate(first.getDate() - first.getDay());
+  grid_start.setDate(first.getDate() - days_into_week(first, week_start));
   const day_count = view_mode === "week" ? 7 : 42;
   const first_day = day_number(grid_start);
   const last_day = first_day + day_count - 1;
@@ -577,7 +603,20 @@ export function build_calendar(
     };
   });
 
-  return { days, weeks: layout_calendar_weeks(days, entries, max_lanes) };
+  const weeks = layout_calendar_weeks(days, entries, max_lanes, hide_weekends);
+  const shown_days = weeks.flatMap((week) =>
+    week.days.map((day) => day_number(day.date)),
+  );
+  return {
+    days,
+    weeks,
+    weekend_only_count: hide_weekends
+      ? entries.filter(
+          ({ range }) =>
+            !covered_columns(shown_days, range.start_day, range.end_day),
+        ).length
+      : 0,
+  };
 }
 
 export function build_calendar_days(
@@ -621,6 +660,7 @@ export function build_calendar_export_days(
   view_mode: CalendarViewMode,
   search_task_ids: ReadonlySet<string> | null | undefined,
   current_month_only: boolean,
+  week_start: WeekStart = 0,
 ): CalendarDay[] {
   const { days, weeks } = build_calendar(
     columns,
@@ -632,6 +672,8 @@ export function build_calendar_export_days(
     show_recurring_previews,
     view_mode,
     search_task_ids,
+    Number.POSITIVE_INFINITY,
+    { week_start },
   );
   const shown = days.filter(
     (day) => !current_month_only || day.in_current_month,

@@ -179,7 +179,7 @@
         <ScrollArea orientation="horizontal" class="pb-2">
           <div class="flex min-w-max gap-2">
             <div
-              class="grid grid-rows-8 gap-1 text-[10px] leading-3 text-muted-foreground"
+              class="grid grid-rows-8 gap-1 text-[0.625rem] leading-3 text-muted-foreground"
               aria-hidden="true"
             >
               {#each weekday_labels as label}
@@ -190,7 +190,7 @@
               {#each weeks as week}
                 <div class="flex w-3 flex-col gap-1">
                   <span
-                    class="h-3 overflow-visible text-[10px] leading-3 text-muted-foreground"
+                    class="h-3 overflow-visible text-[0.625rem] leading-3 text-muted-foreground"
                   >
                     {week.some((day) => day.in_year && day.date.getDate() === 1)
                       ? formatDate(

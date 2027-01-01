@@ -212,16 +212,16 @@
         />
       {/if}
       {#if !writable}
-        <Badge variant="outline" class="shrink-0 py-0 text-[11px]">
+        <Badge variant="outline" class="shrink-0 py-0 text-[0.6875rem]">
           {m.board_read_only()}
         </Badge>
       {:else if shared}
-        <Badge variant="outline" class="shrink-0 py-0 text-[11px]">
+        <Badge variant="outline" class="shrink-0 py-0 text-[0.6875rem]">
           {m.explorer_shared()}
         </Badge>
       {/if}
       {#each item.task.labels.slice(0, MAX_LABELS) as label (label)}
-        <LabelBadge {label} class="shrink-0 py-0 text-[11px]" />
+        <LabelBadge {label} class="shrink-0 py-0 text-[0.6875rem]" />
       {/each}
       {#if item.task.labels.length > MAX_LABELS}
         <span class="shrink-0">

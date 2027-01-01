@@ -21,6 +21,7 @@
     type ExportFormat,
     type ExportTheme,
   } from "../../utils/export-render";
+  import { view_preferences } from "../../view-preferences.svelte";
   import MonthPicker from "../calendar/month_picker.svelte";
   import LargeExportDialog from "./large_export_dialog.svelte";
   import type { GanttRow, GanttScale } from "../gantt/gantt";
@@ -94,6 +95,7 @@
     show_title,
     show_details,
     show_bar_titles,
+    week_start: view_preferences.values.week_start,
   });
   const task_count = $derived(
     open && initialized ? count_export_tasks(rows, range) : 0,

@@ -2678,5 +2678,76 @@
   "template_no_columns": "请先创建列，才能使用模板。",
   "template_kept_fields": "模板会保留标题、描述、标签、优先级、颜色与检查清单。",
   "template_reset_fields": "日期、重复、置顶、等待中的卡片与检查清单完成状态不会保存到模板。",
-  "common_unknown": "未知"
+  "common_unknown": "未知",
+  "view_option_default": "标准",
+  "view_board_display": "看板显示设置",
+  "view_column_gap": "列间距",
+  "view_column_gap_narrow": "窄",
+  "view_column_gap_wide": "宽",
+  "view_card_density": "卡片密度",
+  "view_card_density_compact": "紧凑",
+  "view_card_density_comfortable": "宽松",
+  "view_card_fields": "卡片显示内容",
+  "view_card_field_start": "开始日期",
+  "view_card_field_due": "到期日",
+  "view_card_field_created": "创建日期",
+  "view_card_field_description": "展开时的描述",
+  "view_card_field_waiting": "等待中的任务数",
+  "view_card_field_description_length": "描述字数",
+  "view_card_title_lines": "标题行数",
+  "view_card_title_lines_all": "完整显示",
+  "view_card_title_lines_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "selectors": [],
+      "match": {
+        "*": "{countFormatted} 行"
+      }
+    }
+  ],
+  "view_card_checklist_limit": "展开时的检查清单",
+  "view_card_checklist_limit_progress": "仅显示进度",
+  "view_card_checklist_limit_all": "所有未完成项",
+  "view_card_checklist_limit_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "selectors": [],
+      "match": {
+        "*": "最多 {countFormatted} 项"
+      }
+    }
+  ],
+  "view_card_description_height": "展开时的描述高度",
+  "view_card_description_height_short": "矮",
+  "view_card_description_height_tall": "高",
+  "view_card_description_height_full": "完整显示",
+  "view_row_height": "行高",
+  "calendar_row_height": "任务行高",
+  "table_row_density": "行密度",
+  "gantt_zoom": "时间轴缩放",
+  "gantt_zoom_in": "放大（Ctrl+滚轮）",
+  "gantt_zoom_out": "缩小（Ctrl+滚轮）",
+  "gantt_zoom_reset": "重置缩放",
+  "flow_display": "画布显示设置",
+  "flow_show_grid": "背景网格",
+  "flow_snap_to_grid": "对齐网格",
+  "settings_font_size": "字号",
+  "settings_font_size_help": "应用于主窗口；白板画布和浮动窗口保持各自的缩放比例。",
+  "settings_font_size_small": "小",
+  "settings_font_size_large": "大",
+  "settings_font_size_xlarge": "特大",
+  "settings_week_start": "每周起始日",
+  "settings_week_start_help": "应用于日历、甘特图、两者的导出文件，以及日期选择器。",
+  "calendar_hide_weekends": "隐藏周末",
+  "layout_resize_gantt_list": "调整任务列表宽度",
+  "table_resize_column": "调整“{name}”列宽",
+  "table_reset_column_widths": "恢复默认列宽",
+  "calendar_weekend_hidden": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 个周末任务未显示"
+      }
+    }
+  ]
 }

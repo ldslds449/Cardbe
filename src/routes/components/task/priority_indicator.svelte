@@ -59,7 +59,7 @@
   <Badge
     variant={priority === "urgent" ? "destructive" : "outline"}
     class={cn(
-      "gap-0.5 py-0 ps-1 pe-1.5 text-[11px] [&>svg]:size-3.5",
+      "gap-0.5 py-0 ps-1 pe-1.5 text-[0.6875rem] [&>svg]:size-3.5",
       priority === "high"
         ? "border-destructive/60 text-destructive"
         : priority === "medium"

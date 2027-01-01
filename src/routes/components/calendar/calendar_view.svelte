@@ -43,12 +43,18 @@
   import UnarchiveTaskDialog from "../archive/unarchive_task_dialog.svelte";
   import CalendarDayDropZone from "./calendar_day_drop_zone.svelte";
   import { drag_plugins } from "../dnd/plugins";
+  import RowDensityMenu from "../workspace/row_density_menu.svelte";
+  import {
+    CALENDAR_ROW_HEIGHTS,
+    view_preferences,
+  } from "../../view-preferences.svelte";
   import CalendarTaskDraggable from "./calendar_task_draggable.svelte";
   import CalendarExportDialog from "../dialog/calendar_export_dialog.svelte";
   import {
     build_calendar,
     calendar_drop_dates,
     calendar_task_key,
+    covered_columns,
     count_due_tasks,
     date_key,
     start_of_day,
@@ -62,6 +68,7 @@
   } from "./calendar";
   import {
     day_number,
+    days_into_week,
     is_date_only,
     task_date_range,
     task_dates,
@@ -71,7 +78,9 @@
 
   // Each week row is a grid of task lanes below the date header; the number
   // of lanes follows the measured height so overflow becomes a "+N" button.
-  const LANE_HEIGHT_REM = 1.75;
+  const LANE_HEIGHT_REM = $derived(
+    CALENDAR_ROW_HEIGHTS[view_preferences.values.calendar_row_height],
+  );
   const DAY_CHROME_REM = 2.375;
 
   const initial_today = start_of_day(new Date());
@@ -131,13 +140,6 @@
     read_only = false,
   }: CalendarViewProps = $props();
 
-  const weekdays = $derived(
-    Array.from({ length: 7 }, (_, day) =>
-      new Date(2024, 0, 7 + day).toLocaleDateString(getLocale(), {
-        weekday: "short",
-      }),
-    ),
-  );
   let today = $state(initial_today);
   let delete_confirm_open = $state(false);
   let delete_target = $state<Task | null>(null);
@@ -337,9 +339,11 @@
         : 0;
     span_grab = {
       id: segment_drag_id(segment),
-      day:
-        day_number(week.days[segment.column].date) +
-        Math.min(segment.length - 1, Math.max(0, offset)),
+      day: day_number(
+        week.days[
+          segment.column + Math.min(segment.length - 1, Math.max(0, offset))
+        ].date,
+      ),
     };
   }
 
@@ -495,15 +499,13 @@
     }
     const span = preview.kind === "span";
     const end_day = span ? preview.end_day : preview.start_day;
-    const first_day = day_number(week.days[0].date);
-    const last_day = first_day + week.days.length - 1;
-    if (preview.start_day > last_day || end_day < first_day) {
+    const days = week.days.map((day) => day_number(day.date));
+    const covered = covered_columns(days, preview.start_day, end_day);
+    if (!covered) {
       return [];
     }
-    const start = Math.max(preview.start_day, first_day);
-    const end = Math.min(end_day, last_day);
-    const column = start - first_day;
-    const length = end - start + 1;
+    const column = covered.start;
+    const length = covered.end - covered.start + 1;
     // Prefer the task's own lane, otherwise the first free lane; a full week
     // draws the ghost over its last lane.
     const task_id = preview.task.id;
@@ -522,8 +524,8 @@
         column,
         length,
         lane,
-        continues_before: span && preview.start_day < first_day,
-        continues_after: span && preview.end_day > last_day,
+        continues_before: span && preview.start_day < days[covered.start],
+        continues_after: span && preview.end_day > days[covered.end],
         span,
       },
     ];
@@ -645,7 +647,10 @@
       });
     }
     const start = start_of_day(date);
-    start.setDate(start.getDate() - start.getDay());
+    start.setDate(
+      start.getDate() -
+        days_into_week(start, view_preferences.values.week_start),
+    );
     const end = new Date(start);
     end.setDate(end.getDate() + 6);
     if (start.getFullYear() !== end.getFullYear()) {
@@ -676,6 +681,8 @@
   );
 
   function root_font_size(): number {
+    // The computed size is not reactive; the preference that sets it is.
+    void view_preferences.font_scale;
     return (
       Number.parseFloat(getComputedStyle(document.documentElement).fontSize) ||
       16
@@ -713,9 +720,21 @@
       view_mode,
       search_task_ids,
       visible_lanes,
+      {
+        week_start: view_preferences.values.week_start,
+        hide_weekends: view_preferences.values.calendar_hide_weekends,
+      },
     ),
   );
   let calendar_days = $derived(calendar.days);
+  const weekdays = $derived(
+    calendar.weeks[0].days.map((day) =>
+      day.date.toLocaleDateString(getLocale(), { weekday: "short" }),
+    ),
+  );
+  let day_columns = $derived(
+    `repeat(${calendar.weeks[0].days.length}, minmax(0, 1fr))`,
+  );
   let today_day = $derived(day_number(today));
 
   let current_period_task_count = $derived(
@@ -735,8 +754,17 @@
     ),
   );
   let week_count = $derived(view_mode === "month" ? 6 : 1);
+  // Every week fits a task above its "+N" button, or taller rows would leave
+  // only the button in short windows.
+  const WEEKDAY_ROW_REM = 2.5;
+  let min_height_rem = $derived(
+    Math.max(
+      view_mode === "month" ? 36 : 18,
+      WEEKDAY_ROW_REM + week_count * (DAY_CHROME_REM + 2 * LANE_HEIGHT_REM),
+    ),
+  );
   let calendar_height = $derived(
-    `max(calc(100vh - 12rem), ${view_mode === "month" ? 36 : 18}rem)`,
+    `max(calc(100vh - 12rem), ${min_height_rem}rem)`,
   );
   // Expanded weeks keep their collapsed height and grow only to fit more
   // lanes: the frame less its borders, the weekday row, and its gap.
@@ -744,8 +772,11 @@
     `calc((${calendar_height} - ${weekday_height}px - 3px) / ${week_count})`,
   );
 
+  let larger_text = $derived(view_preferences.font_scale > 1);
   let enabled_display_option_count = $derived(
-    Number(show_recurring_previews) + Number(show_archived),
+    Number(show_recurring_previews) +
+      Number(show_archived) +
+      Number(view_preferences.values.calendar_hide_weekends),
   );
 </script>
 
@@ -754,9 +785,10 @@
   aria-label={m.calendar_label()}
 >
   <header
-    class="sticky top-0 z-20 -mx-5 -mt-5 flex items-center justify-between gap-4 border-b bg-background/95 px-5 py-4 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85"
+    class={`sticky top-0 z-20 -mx-5 -mt-5 flex items-center justify-between gap-4 border-b bg-background/95 px-5 py-4 shadow-sm backdrop-blur supports-[backdrop-filter]:bg-background/85 ${larger_text ? "flex-wrap" : ""}`}
   >
-    <div>
+    <!-- With larger text, the controls wrap below when they leave no room. -->
+    <div class={larger_text ? "min-w-0 flex-1 basis-56" : ""}>
       <div class="flex items-center gap-2">
         <CalendarDaysIcon class="size-5 text-muted-foreground" />
         <h2 class="text-xl font-semibold tracking-tight">
@@ -778,9 +810,13 @@
             </span>
           {/if}
         </span>
+        {#if calendar.weekend_only_count > 0}
+          <span class="mx-1.5" aria-hidden="true">·</span>
+          {m.calendar_weekend_hidden({ count: calendar.weekend_only_count })}
+        {/if}
       </p>
       <div
-        class="mt-2 flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground"
+        class="mt-2 flex flex-wrap items-center gap-3 text-[0.6875rem] text-muted-foreground"
         aria-label={m.calendar_legend()}
       >
         <span class="inline-flex items-center gap-1.5">
@@ -913,40 +949,53 @@
         {/if}
         {m.calendar_expand_all_short()}
       </Button>
-      {#if !read_only}
-        <DropdownMenu.Root>
-          <DropdownMenu.Trigger>
-            {#snippet child({ props })}
-              <Button {...props} variant="outline" size="sm" class="gap-1.5">
-                <SlidersHorizontalIcon class="size-3.5" />
-                {m.calendar_display()}
-                <Badge
-                  variant="secondary"
-                  class="ml-0.5 h-5 min-w-5 justify-center rounded-full px-1.5 text-[10px] tabular-nums"
-                >
-                  {formatNumber(enabled_display_option_count)}
-                </Badge>
-              </Button>
-            {/snippet}
-          </DropdownMenu.Trigger>
-          <DropdownMenu.Content align="end" class="min-w-48">
-            <DropdownMenu.Label>{m.calendar_items()}</DropdownMenu.Label>
-            <DropdownMenu.Separator />
-            <DropdownMenu.CheckboxItem
-              bind:checked={show_recurring_previews}
-              closeOnSelect={false}
-            >
-              {m.calendar_show_recurring()}
-            </DropdownMenu.CheckboxItem>
-            <DropdownMenu.CheckboxItem
-              bind:checked={show_archived}
-              closeOnSelect={false}
-            >
-              {m.calendar_show_archived()}
-            </DropdownMenu.CheckboxItem>
-          </DropdownMenu.Content>
-        </DropdownMenu.Root>
-      {/if}
+      <DropdownMenu.Root>
+        <DropdownMenu.Trigger>
+          {#snippet child({ props })}
+            <Button {...props} variant="outline" size="sm" class="gap-1.5">
+              <SlidersHorizontalIcon class="size-3.5" />
+              {m.calendar_display()}
+              <Badge
+                variant="secondary"
+                class="ml-0.5 h-5 min-w-5 justify-center rounded-full px-1.5 text-[0.625rem] tabular-nums"
+              >
+                {formatNumber(enabled_display_option_count)}
+              </Badge>
+            </Button>
+          {/snippet}
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Content align="end" class="min-w-48">
+          <DropdownMenu.Label>{m.calendar_items()}</DropdownMenu.Label>
+          <DropdownMenu.Separator />
+          <DropdownMenu.CheckboxItem
+            bind:checked={show_recurring_previews}
+            closeOnSelect={false}
+          >
+            {m.calendar_show_recurring()}
+          </DropdownMenu.CheckboxItem>
+          <DropdownMenu.CheckboxItem
+            bind:checked={show_archived}
+            closeOnSelect={false}
+          >
+            {m.calendar_show_archived()}
+          </DropdownMenu.CheckboxItem>
+          <DropdownMenu.Separator />
+          <DropdownMenu.CheckboxItem
+            bind:checked={
+              () => view_preferences.values.calendar_hide_weekends,
+              (hidden) => view_preferences.set("calendar_hide_weekends", hidden)
+            }
+            closeOnSelect={false}
+          >
+            {m.calendar_hide_weekends()}
+          </DropdownMenu.CheckboxItem>
+          <DropdownMenu.Separator />
+          <RowDensityMenu
+            preference="calendar_row_height"
+            label={m.calendar_row_height()}
+          />
+        </DropdownMenu.Content>
+      </DropdownMenu.Root>
     </div>
   </header>
 
@@ -960,7 +1009,11 @@
       class="flex flex-none flex-col gap-px overflow-hidden rounded-xl border bg-border shadow-sm"
       style={`${expand_all ? "min-height" : "height"}: ${calendar_height};`}
     >
-      <div class="grid grid-cols-7 gap-px" bind:clientHeight={weekday_height}>
+      <div
+        class="grid gap-px"
+        style={`grid-template-columns: ${day_columns};`}
+        bind:clientHeight={weekday_height}
+      >
         {#each weekdays as weekday}
           <div
             class="bg-muted/80 px-3 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
@@ -983,10 +1036,10 @@
             ...ghosts.map((ghost) => ghost.lane + 1),
           )}
           <div
-            class={`grid grid-cols-7 gap-x-px overflow-hidden not-first:border-t ${
+            class={`grid gap-x-px overflow-hidden not-first:border-t ${
               expand_all ? "flex-auto" : "min-h-0 flex-1 basis-0"
             }`}
-            style={`grid-template-rows: auto${
+            style={`grid-template-columns: ${day_columns}; grid-template-rows: auto${
               lane_count > 0
                 ? ` repeat(${lane_count}, var(--calendar-lane-height))`
                 : ""
@@ -1021,7 +1074,7 @@
                   <div class="flex items-center gap-1">
                     {#if day_entries.length > 0}
                       <span
-                        class="text-[11px] tabular-nums text-muted-foreground"
+                        class="text-[0.6875rem] tabular-nums text-muted-foreground"
                       >
                         {formatNumber(day_entries.length)}
                       </span>
@@ -1242,7 +1295,7 @@
       >
         <button
           type="button"
-          class="flex h-6 w-full items-center gap-1.5 overflow-hidden px-1.5 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+          class="flex h-[calc(var(--calendar-lane-height)-0.25rem)] w-full items-center gap-1.5 overflow-hidden px-1.5 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
           title={[entry.task.title, entry.column.name, time_label, status_label]
             .filter(Boolean)
             .join(" · ")}
@@ -1256,7 +1309,7 @@
           ></span>
           {#if time_label}
             <span
-              class="shrink-0 text-[10px] tabular-nums text-muted-foreground"
+              class="shrink-0 text-[0.625rem] tabular-nums text-muted-foreground"
             >
               {time_label}
             </span>
@@ -1313,7 +1366,7 @@
       >
         <button
           type="button"
-          class="flex h-6 min-w-0 flex-1 items-center gap-1.5 overflow-hidden px-1.5 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
+          class="flex h-[calc(var(--calendar-lane-height)-0.25rem)] min-w-0 flex-1 items-center gap-1.5 overflow-hidden px-1.5 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring"
           title={`${entry.task.title} · ${entry.column.name} · ${range_label}`}
           aria-label={m.calendar_span_label({
             title: entry.task.title,
@@ -1337,7 +1390,7 @@
             {entry.task.title}
           </span>
           <span
-            class="min-w-0 flex-1 truncate text-[10px] tabular-nums text-muted-foreground"
+            class="min-w-0 flex-1 truncate text-[0.625rem] tabular-nums text-muted-foreground"
           >
             {range_label}
           </span>
@@ -1380,7 +1433,7 @@
   {@const preview = drop_preview}
   {#if preview?.dates}
     <div
-      class={`pointer-events-none relative z-30 flex h-6.5 min-w-0 items-center gap-1.5 overflow-hidden border-2 border-dashed border-primary bg-[color-mix(in_oklab,var(--primary)_15%,var(--card))] px-1.5 text-xs shadow-sm self-center ${
+      class={`pointer-events-none relative z-30 flex h-[calc(var(--calendar-lane-height)-0.125rem)] min-w-0 items-center gap-1.5 overflow-hidden border-2 border-dashed border-primary bg-[color-mix(in_oklab,var(--primary)_15%,var(--card))] px-1.5 text-xs shadow-sm self-center ${
         ghost.continues_before
           ? "rounded-l-none border-l-0"
           : "ml-1.5 rounded-l-md"
@@ -1392,7 +1445,7 @@
         {preview.task.title}
       </span>
       <span
-        class="min-w-0 flex-1 truncate text-[10px] font-medium tabular-nums text-primary"
+        class="min-w-0 flex-1 truncate text-[0.625rem] font-medium tabular-nums text-primary"
       >
         {task_range_label(preview.dates)}
       </span>
@@ -1405,12 +1458,14 @@
     ? task_time_label(preview.dates, preview.kind)
     : ""}
   <div
-    class="pointer-events-none relative z-30 mx-1.5 flex h-6.5 min-w-0 items-center gap-1.5 self-center overflow-hidden rounded-md border-2 border-dashed border-primary bg-[color-mix(in_oklab,var(--primary)_15%,var(--card))] px-1.5 text-xs shadow-sm"
+    class="pointer-events-none relative z-30 mx-1.5 flex h-[calc(var(--calendar-lane-height)-0.125rem)] min-w-0 items-center gap-1.5 self-center overflow-hidden rounded-md border-2 border-dashed border-primary bg-[color-mix(in_oklab,var(--primary)_15%,var(--card))] px-1.5 text-xs shadow-sm"
     style={`grid-column: ${ghost.column + 1}; grid-row: ${ghost.lane + 2};`}
     aria-hidden="true"
   >
     {#if time_label}
-      <span class="shrink-0 text-[10px] font-medium tabular-nums text-primary">
+      <span
+        class="shrink-0 text-[0.625rem] font-medium tabular-nums text-primary"
+      >
         {time_label}
       </span>
     {/if}
@@ -1508,7 +1563,7 @@
         <button
           {...props}
           type="button"
-          class="w-full min-w-0 truncate rounded-sm px-1.5 py-0.5 text-left text-[11px] font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          class="w-full min-w-0 truncate rounded-sm px-1.5 py-0.5 text-left text-[0.6875rem] font-medium text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
           ondblclick={(event) => event.stopPropagation()}
         >
           {m.calendar_more_tasks({ count: hidden_count })}
@@ -1577,7 +1632,7 @@
           </span>
           {#if detail}
             <span
-              class="truncate text-[10px] tabular-nums text-muted-foreground"
+              class="truncate text-[0.625rem] tabular-nums text-muted-foreground"
             >
               {detail}
             </span>

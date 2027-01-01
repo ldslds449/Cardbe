@@ -711,3 +711,103 @@ describe("build_calendar_export_days", () => {
     ]);
   });
 });
+
+describe("week options", () => {
+  // January 2026: the 9th is a Friday, the 10th and 11th a weekend.
+  const layout = (tasks: Task[], options = {}) =>
+    build_calendar(
+      [make_column(tasks)],
+      new Date(2026, 0, 7),
+      new Date(2026, 0, 7),
+      "",
+      [],
+      false,
+      false,
+      "month",
+      null,
+      Number.POSITIVE_INFINITY,
+      options,
+    );
+  const keys = (days: { key: string }[]) => days.map((day) => day.key);
+
+  it("starts weeks on Monday in the grid and exports", () => {
+    const { days, weeks } = layout([], { week_start: 1 });
+    expect(days[0].key).toBe("2025-12-29");
+    expect(days).toHaveLength(42);
+    expect(keys(weeks[1].days)[6]).toBe("2026-01-11");
+    // A month that starts on a Sunday still shows its first day.
+    expect(
+      build_calendar_export_days(
+        [],
+        new Date(2026, 1, 1),
+        new Date(2026, 1, 1),
+        "",
+        [],
+        false,
+        false,
+        "month",
+        null,
+        true,
+        1,
+      )[0].key,
+    ).toBe("2026-01-26");
+  });
+
+  it.each([0, 1])("joins bars across a hidden weekend (start %i)", (start) => {
+    const { days, weeks, weekend_only_count } = layout(
+      [
+        make_task({
+          start_time: new Date(2026, 0, 9),
+          due_time: new Date(2026, 0, 12),
+        }),
+      ],
+      { week_start: start, hide_weekends: true },
+    );
+    expect(days).toHaveLength(42);
+    expect(weeks.every((week) => week.days.length === 5)).toBe(true);
+    const segments = weeks.flatMap((week) => week.segments);
+    expect(
+      segments.map(({ column, length, continues_before, continues_after }) => [
+        column,
+        length,
+        continues_before,
+        continues_after,
+      ]),
+    ).toEqual([
+      [4, 1, false, true],
+      [0, 1, true, false],
+    ]);
+    expect(weekend_only_count).toBe(0);
+  });
+
+  it("marks bars whose ends fall on hidden days as continuing", () => {
+    const { weeks } = layout(
+      [
+        make_task({
+          start_time: new Date(2026, 0, 4),
+          due_time: new Date(2026, 0, 10),
+        }),
+      ],
+      { hide_weekends: true },
+    );
+    expect(weeks.flatMap((week) => week.segments)).toMatchObject([
+      { column: 0, length: 5, continues_before: true, continues_after: true },
+    ]);
+  });
+
+  it("counts tasks that only cover hidden days", () => {
+    const tasks = [
+      make_task({ due_time: new Date(2026, 0, 10) }),
+      make_task({
+        id: "task_2",
+        start_time: new Date(2026, 0, 10),
+        due_time: new Date(2026, 0, 11),
+      }),
+      make_task({ id: "task_3", due_time: new Date(2026, 0, 9) }),
+    ];
+    const hidden = layout(tasks, { hide_weekends: true });
+    expect(hidden.weekend_only_count).toBe(2);
+    expect(hidden.weeks.flatMap((week) => week.entries.flat())).toHaveLength(1);
+    expect(layout(tasks).weekend_only_count).toBe(0);
+  });
+});

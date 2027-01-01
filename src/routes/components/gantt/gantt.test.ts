@@ -330,3 +330,22 @@ describe("gantt_column_rows", () => {
     expect([5, 6, 7, -1].map(at)).toEqual([null, null, null, null]);
   });
 });
+
+it("starts weeks on Monday when asked", () => {
+  const sunday = day(2026, 9, 18);
+  expect(unit_start(sunday, "week", 1)).toBe(day(2026, 9, 12));
+  expect(unit_end(sunday, "week", 1)).toBe(sunday);
+  const timeline = build_gantt_timeline([], sunday, "week", 0, 0, 0, 1);
+  const weeks = gantt_header_cells(timeline, "week", 1);
+  expect(weeks.every((cell) => cell.width === 7 * timeline.day_width)).toBe(
+    true,
+  );
+  expect(date_from_day_number(weeks[0].day).getDay()).toBe(1);
+});
+
+it("zooms the day width and still fills the viewport", () => {
+  const today = day_number(new Date(2026, 6, 10));
+  const zoomed = build_gantt_timeline([], today, "day", 3000, 0, 0, 0, 0.5);
+  expect(zoomed.day_width).toBe(18);
+  expect(zoomed.width).toBeGreaterThanOrEqual(3000);
+});

@@ -312,7 +312,7 @@
           {/each}
         </div>
         <div
-          class="mt-2 flex justify-between text-[10px] text-muted-foreground"
+          class="mt-2 flex justify-between text-[0.625rem] text-muted-foreground"
           aria-hidden="true"
         >
           <span>

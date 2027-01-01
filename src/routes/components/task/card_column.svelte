@@ -233,7 +233,7 @@
         {width}
         bounds={column_width_bounds}
         label={m.layout_resize_column()}
-        class="-end-3.5"
+        class="-end-[calc(var(--board-column-gap,1rem)/2+0.375rem)]"
         onresize={onResize}
       />
     {/if}

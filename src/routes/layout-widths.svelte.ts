@@ -25,6 +25,13 @@ export const description_dialog_width_bounds: WidthBounds = {
 // instead of above it, so long descriptions use the horizontal space.
 export const task_dialog_split_width = 800;
 
+/** The task list beside the Gantt timeline. */
+export const gantt_list_width_bounds: WidthBounds = {
+  min: 160,
+  max: 640,
+  default: 256,
+};
+
 // Dialogs are capped at the viewport width minus their 1rem margins.
 export function task_dialog_is_split(width: number, viewport_width: number) {
   return Math.min(width, viewport_width - 32) >= task_dialog_split_width;
@@ -34,6 +41,7 @@ type StoredWidths = {
   columns: Record<string, number>;
   task_dialog?: number;
   description_dialog?: number;
+  gantt_list?: number;
 };
 
 export function clamp_width(width: number, bounds: WidthBounds): number {
@@ -86,6 +94,7 @@ function readStored(): StoredWidths {
         record.description_dialog,
         description_dialog_width_bounds,
       ),
+      gantt_list: valid_width(record.gantt_list, gantt_list_width_bounds),
     };
   } catch {
     // Storage may be unavailable or corrupt; start with default widths.
@@ -93,7 +102,8 @@ function readStored(): StoredWidths {
   }
 }
 
-// Device-local layout widths: per-board column width and task dialog widths.
+// Device-local layout widths: per-board column width, task dialog
+// widths, and the Gantt task list.
 // These are view preferences, so they stay out of SQLite, sync, and Undo.
 export class LayoutWidthState {
   private widths = $state<StoredWidths>(readStored());
@@ -142,6 +152,17 @@ export class LayoutWidthState {
       width,
       description_dialog_width_bounds,
     );
+    if (persist) {
+      this.persist();
+    }
+  }
+
+  get gantt_list_width(): number {
+    return this.widths.gantt_list ?? gantt_list_width_bounds.default;
+  }
+
+  set_gantt_list_width(width: number, persist = true) {
+    this.widths.gantt_list = clamp_width(width, gantt_list_width_bounds);
     if (persist) {
       this.persist();
     }

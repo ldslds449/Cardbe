@@ -11,6 +11,8 @@ import {
   DEFAULT_HIDDEN_COLUMNS,
   duration_days,
   parse_column_order,
+  parse_column_widths,
+  parse_table_display,
   parse_hidden_columns,
   TABLE_COLUMNS,
   type TableOptions,
@@ -283,6 +285,59 @@ describe("table view state", () => {
     view.set_expanded(1, ["task:1"], true);
     expect(view.is_expanded(1, "task:1")).toBe(true);
     expect(view.is_expanded(2, "task:1")).toBe(false);
+  });
+});
+
+describe("remembered table display", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("drops invalid widths and choices one by one", () => {
+    for (const stored of [null, "{", "3", "[]"]) {
+      expect(parse_column_widths(stored)).toEqual({});
+      expect(parse_table_display(stored, [])).toEqual({
+        group: "column",
+        sort: null,
+        show_archived: false,
+      });
+    }
+    expect(
+      parse_column_widths('{"title":300,"labels":1,"due_time":"9","x":200}'),
+    ).toEqual({ title: 300 });
+    const stored =
+      '{"group":"due","sort":{"field":"priority","direction":"desc"},"show_archived":1}';
+    expect(parse_table_display(stored, [])).toEqual({
+      group: "due",
+      sort: { field: "priority", direction: "desc" },
+      show_archived: false,
+    });
+    expect(parse_table_display(stored, ["priority"]).sort).toBeNull();
+    expect(
+      parse_table_display('{"sort":{"field":"priority"}}', []).sort,
+    ).toBeNull();
+  });
+
+  it("restores grouping, sorting, archived tasks, and widths", () => {
+    const stored = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => stored.get(key) ?? null,
+      setItem: (key: string, value: string) => stored.set(key, value),
+    });
+    const view = new TableViewState();
+    view.group = "priority";
+    view.cycle_sort("title");
+    view.show_archived = true;
+    view.set_column_width("labels", 5000);
+    view.set_column_width("due_time", 200, false);
+    const restored = new TableViewState();
+    expect(restored.group).toBe("priority");
+    expect(restored.sort).toEqual({ field: "title", direction: "asc" });
+    expect(restored.show_archived).toBe(true);
+    expect(restored.column_widths).toEqual({ labels: 2000 });
+    restored.set_column_width("title", 300);
+    restored.reset_column_width("title");
+    expect(new TableViewState().column_widths).toEqual({ labels: 2000 });
+    restored.reset_column_widths();
+    expect(new TableViewState().column_widths).toEqual({});
   });
 });
 

@@ -6,7 +6,7 @@
   import ChevronUpIcon from "@lucide/svelte/icons/chevron-up";
 
   // Clips tall content to `max_height` pixels with a fade and a toggle that
-  // appears only when the content actually overflows.
+  // appears only when the content actually overflows. Infinity never clips.
   let {
     max_height,
     expand_label,
@@ -30,7 +30,9 @@
   const clipped = $derived(!expanded && overflowing);
   // Also cap content before its first measurement, so a remounted card (such
   // as one dragged into another column) never starts at its full height.
-  const capped = $derived(!expanded && (!content_size || overflowing));
+  const capped = $derived(
+    !expanded && max_height !== Infinity && (!content_size || overflowing),
+  );
 </script>
 
 <div class={cn("min-w-0", className)}>

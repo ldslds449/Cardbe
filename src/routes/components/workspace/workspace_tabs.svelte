@@ -1,4 +1,9 @@
 <script lang="ts">
+  import { tick, type ComponentProps } from "svelte";
+  import { DragDropProvider, PointerSensor } from "@dnd-kit-svelte/svelte";
+  import { distance_activation_constraint } from "../dnd/activation";
+  import SortableTab from "../dnd/sortable_tab.svelte";
+  import { view_preferences } from "../../view-preferences.svelte";
   import { m } from "#lib/paraglide/messages.js";
   import {
     primary_modifier_aria,
@@ -15,7 +20,7 @@
   import { Badge } from "#lib/components/ui/badge/index.js";
   import { Button } from "#lib/components/ui/button/index.js";
   import { ScrollArea } from "#lib/components/ui/scroll-area/index.js";
-  import type { WorkspaceView } from "./workspace";
+  import { reordered_ids, type WorkspaceView } from "./workspace";
   import type { BoardRole } from "../../board.svelte";
   import { formatDateTime } from "#lib/i18n/index.js";
 
@@ -37,24 +42,77 @@
     onSwitchView: (view: WorkspaceView) => void;
   } = $props();
 
-  const views = $derived<
-    {
-      id: WorkspaceView;
-      label: string;
-      icon: typeof Columns3Icon;
-    }[]
-  >([
-    { id: "board", label: m.board_title(), icon: Columns3Icon },
-    { id: "calendar", label: m.workspace_calendar(), icon: CalendarDaysIcon },
-    { id: "gantt", label: m.workspace_gantt(), icon: ChartGanttIcon },
-    { id: "flow", label: m.workspace_flow(), icon: WorkflowIcon },
-    {
-      id: "statistics",
-      label: m.workspace_statistics(),
+  const VIEWS: Record<
+    WorkspaceView,
+    { label: () => string; icon: typeof Columns3Icon }
+  > = {
+    board: { label: m.board_title, icon: Columns3Icon },
+    calendar: { label: m.workspace_calendar, icon: CalendarDaysIcon },
+    gantt: { label: m.workspace_gantt, icon: ChartGanttIcon },
+    flow: { label: m.workspace_flow, icon: WorkflowIcon },
+    table: { label: m.workspace_table, icon: TableIcon },
+    statistics: {
+      label: m.workspace_statistics,
       icon: ChartNoAxesCombinedIcon,
     },
-    { id: "table", label: m.workspace_table(), icon: TableIcon },
-  ]);
+  };
+
+  // Keyboard users reorder with Alt+Arrow, so only pointers drag.
+  const sensors = [
+    PointerSensor.configure({
+      activationConstraints: () => [distance_activation_constraint(8)] as never,
+    }),
+  ];
+  type DragProps = ComponentProps<typeof DragDropProvider>;
+  const TAB_TYPE = "workspace-view";
+  let tab_list = $state<HTMLElement | null>(null);
+  let drag_order = $state.raw<WorkspaceView[] | null>(null);
+  const shown_views = $derived(drag_order ?? view_preferences.workspace_views);
+
+  function drag_over(
+    event: Parameters<NonNullable<DragProps["onDragOver"]>>[0],
+  ) {
+    const { source, target } = event.operation;
+    if (source?.type === TAB_TYPE && target?.type === TAB_TYPE) {
+      drag_order =
+        reordered_ids(
+          shown_views,
+          source.id as WorkspaceView,
+          target.id as WorkspaceView,
+        ) ?? drag_order;
+    }
+  }
+  function drag_end(event: Parameters<NonNullable<DragProps["onDragEnd"]>>[0]) {
+    const order = drag_order;
+    drag_order = null;
+    if (!event.canceled && order) {
+      view_preferences.set("view_order", order);
+    }
+  }
+  async function tab_keydown(event: KeyboardEvent, view: WorkspaceView) {
+    if (
+      !event.altKey ||
+      (event.key !== "ArrowLeft" && event.key !== "ArrowRight")
+    ) {
+      return;
+    }
+    event.preventDefault();
+    const views = view_preferences.workspace_views;
+    const offset = event.key === "ArrowLeft" ? -1 : 1;
+    const order = reordered_ids(
+      views,
+      view,
+      views[views.indexOf(view) + offset],
+    );
+    if (order) {
+      view_preferences.set("view_order", order);
+      // Moving the tab in the list drops its focus.
+      await tick();
+      tab_list
+        ?.querySelector<HTMLElement>(`[data-workspace-view="${view}"]`)
+        ?.focus();
+    }
+  }
 </script>
 
 <div
@@ -68,30 +126,47 @@
     orientation="horizontal"
     scrollbarXClasses="h-1.5"
   >
-    <div
-      class="flex h-10 w-max items-end"
-      aria-label={m.workspace_views()}
-      role="tablist"
-    >
-      {#each views as view, index (view.id)}
-        {@const Icon = view.icon}
-        <Button
-          variant="ghost"
-          class={`h-10 rounded-none border-b-2 px-4 text-sm transition-colors ${selected_view === view.id ? "border-b-primary text-foreground" : "border-b-transparent text-muted-foreground hover:text-foreground"}`}
-          role="tab"
-          aria-selected={selected_view === view.id}
-          aria-keyshortcuts={`${primary_modifier_aria}+${index + 1}`}
-          title={m.workspace_view_shortcut({
-            view: view.label,
-            shortcut: primary_shortcut_label(String(index + 1)),
-          })}
-          onclick={() => onSwitchView(view.id)}
-        >
-          <Icon />
-          {view.label}
-        </Button>
-      {/each}
-    </div>
+    <DragDropProvider {sensors} onDragOver={drag_over} onDragEnd={drag_end}>
+      <div
+        bind:this={tab_list}
+        class="flex h-10 w-max items-end"
+        aria-label={m.workspace_views()}
+        role="tablist"
+      >
+        {#each shown_views as id, index (id)}
+          {@const view = VIEWS[id]}
+          {@const Icon = view.icon}
+          <SortableTab
+            type={TAB_TYPE}
+            {id}
+            {index}
+            disabled={false}
+            class="h-10"
+          >
+            {#snippet children(handle)}
+              <Button
+                {@attach handle}
+                data-workspace-view={id}
+                variant="ghost"
+                class={`h-10 rounded-none border-b-2 px-4 text-sm transition-colors ${selected_view === id ? "border-b-primary text-foreground" : "border-b-transparent text-muted-foreground hover:text-foreground"}`}
+                role="tab"
+                aria-selected={selected_view === id}
+                aria-keyshortcuts={`${primary_modifier_aria}+${index + 1} Alt+ArrowLeft Alt+ArrowRight`}
+                title={m.workspace_view_shortcut({
+                  view: view.label(),
+                  shortcut: primary_shortcut_label(String(index + 1)),
+                })}
+                onclick={() => onSwitchView(id)}
+                onkeydown={(event) => void tab_keydown(event, id)}
+              >
+                <Icon />
+                {view.label()}
+              </Button>
+            {/snippet}
+          </SortableTab>
+        {/each}
+      </div>
+    </DragDropProvider>
   </ScrollArea>
 
   <div

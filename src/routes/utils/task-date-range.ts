@@ -42,6 +42,14 @@ export function date_from_day_number(day: number): Date {
   return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate());
 }
 
+/** First day of the week as `Date.getDay()` numbers it: Sunday or Monday. */
+export type WeekStart = 0 | 1;
+
+/** Days between the start of the date's week and the date. */
+export function days_into_week(date: Date, week_start: WeekStart = 0): number {
+  return (date.getDay() - week_start + 7) % 7;
+}
+
 export function is_date_only(date: Date, at_midnight = false): boolean {
   return (
     !at_midnight &&
