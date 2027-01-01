@@ -11,13 +11,31 @@
           method: "POST",
           body: JSON.stringify(results),
         });
-      try {
-        const { run } = await import("/scripts/test-fixtures/xss.ts");
-        await report(await run());
-      } catch (error) {
-        await report([
+      const reportSetupError = (error) =>
+        report([
           { name: "browser test setup", error: String(error.stack ?? error) },
         ]);
+      // Chromium aborts every pending request, even to localhost, when a network
+      // interface changes (ERR_NETWORK_CHANGED). Failed imports stay cached, so
+      // reload the page. Only loading is retried, never the XSS scenarios.
+      const attempt = Number(sessionStorage.getItem("attempt") ?? "1");
+      let fixture;
+      try {
+        fixture = await import("/scripts/test-fixtures/xss.ts");
+      } catch (error) {
+        if (attempt < 3) {
+          sessionStorage.setItem("attempt", String(attempt + 1));
+          location.reload();
+        } else {
+          await reportSetupError(error);
+        }
+      }
+      if (fixture) {
+        try {
+          await report(await fixture.run());
+        } catch (error) {
+          await reportSetupError(error);
+        }
       }
     </script>
   </body>

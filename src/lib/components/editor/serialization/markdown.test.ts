@@ -965,7 +965,7 @@ it("blocks XSS in Markdown previews, clipboard content and public shares", async
     await server.listen();
     timeout = setTimeout(
       () => rejectResult(new Error("XSS browser tests timed out")),
-      90_000,
+      150_000,
     );
     child = spawn(
       browser,
@@ -1023,4 +1023,4 @@ it("blocks XSS in Markdown previews, clipboard content and public shares", async
     // The only directory removed is the fresh temporary browser profile above.
     await removeProfile(profile);
   }
-}, 160_000);
+}, 220_000);

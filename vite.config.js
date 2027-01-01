@@ -38,6 +38,10 @@ export default defineConfig({
     // https://viteplus.dev/guide/vitest-v5#remove-unneeded-compatibility-settings
     // https://vitest.dev/guide/migration/#clearmocks-is-enabled-by-default
     clearMocks: false,
+    // The defaults (5 s and 10 s) are too short for a first import or grammar
+    // compilation on a busy machine.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
   plugins: lazyPlugins(() => [
     tailwindcss(),
