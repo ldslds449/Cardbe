@@ -22,6 +22,7 @@ mod state;
 mod storage;
 mod task_dates;
 mod task_events;
+mod task_reminders;
 
 use commands::{
     archive, board, boards, calendar_export, diagnostics, external, floating_task, import_export,
@@ -630,6 +631,8 @@ pub fn run() {
             settings::set_calendar_expand_all,
             settings::set_column_notify_muted,
             settings::set_notify_reminder,
+            notifications::get_task_reminder,
+            notifications::set_task_reminder,
             settings::get_iroh_network_settings,
             settings::set_iroh_network_settings,
             settings::set_language,

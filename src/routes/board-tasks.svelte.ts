@@ -896,6 +896,59 @@ export abstract class TaskBoardStore extends IrohBoardStore {
       });
   }
 
+  /**
+   * The card's own reminder on this computer, in minutes before it is due;
+   * `null` uses the general setting and `undefined` could not be loaded.
+   */
+  async get_task_reminder(task_id: string): Promise<number | null | undefined> {
+    const board_id = this.active_board_id;
+    if (board_id === null) {
+      return undefined;
+    }
+    const { id } = this.capture_task_id(task_id);
+    try {
+      const persisted_task_id = await id;
+      return await addMission(() =>
+        invoke<number | null>("get_task_reminder", {
+          boardId: board_id,
+          taskId: persisted_task_id,
+        }),
+      );
+    } catch (error) {
+      logger.error("task.reminder_load.failed", error);
+      toast.error(translateCommandError(error));
+      return undefined;
+    }
+  }
+
+  async set_task_reminder(
+    task_id: string,
+    minutes: number | null,
+  ): Promise<boolean> {
+    const board_id = this.active_board_id;
+    if (board_id === null) {
+      return false;
+    }
+    const { id } = this.capture_task_id(task_id);
+    try {
+      const persisted_task_id = await id;
+      await addMission(() =>
+        invoke<void>("set_task_reminder", {
+          boardId: board_id,
+          taskId: persisted_task_id,
+          minutes,
+        }),
+      );
+      return true;
+    } catch (error) {
+      logger.error("task.reminder_save.failed", error);
+      toast.error(m.settings_notify_save_error(), {
+        description: translateCommandError(error),
+      });
+      return false;
+    }
+  }
+
   update_task(task_id: string, task: Task): Promise<boolean> {
     if (!this.can_edit) {
       return Promise.resolve(false);

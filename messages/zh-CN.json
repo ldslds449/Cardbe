@@ -1756,6 +1756,10 @@
   "notification_more_body": "打开 Cardbe 查看其他即将到期或已逾期的任务",
   "notification_settings": "通知设置",
   "notification_due_enabled": "任务到期时通知",
+  "task_reminder": "提醒",
+  "task_reminder_general": "使用全局设置（{reminder}）",
+  "task_reminder_device_only": "此提醒仅保存在这台电脑上。",
+  "task_reminder_notifications_off": "通知已停用，启用后才会收到提醒。",
   "notification_reminder_label": "提前提醒",
   "notification_reminder_off": "仅在到期时",
   "notification_reminder_minutes": [

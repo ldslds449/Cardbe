@@ -82,9 +82,16 @@ impl Database {
         if board_changed {
             stats.event_op = match &events {
                 EventWrite::Record(source) => {
+                    crate::task_reminders::follow_recurrences(
+                        &transaction,
+                        self.active_board_id,
+                        before,
+                        after,
+                    )?;
                     task_events::record(&transaction, self.active_board_id, before, after, source)?
                 }
                 EventWrite::Reset(source) => {
+                    crate::task_reminders::reset(&transaction, self.active_board_id)?;
                     task_events::record_reset(&transaction, self.active_board_id, source)?
                 }
             };
@@ -327,6 +334,7 @@ impl Database {
         }
         crate::flow::initialize(&tx)?;
         task_events::initialize(&tx)?;
+        crate::task_reminders::initialize(&tx)?;
         validate_cardbe_schema(&tx)?;
         let migrated: Option<String> = tx
             .query_row(

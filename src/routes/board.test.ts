@@ -1290,6 +1290,31 @@ describe("Undo scope and shared Task Explorer updates", () => {
     expect(toast.error).toHaveBeenCalled();
   });
 
+  it("saves a card reminder on its board and reports failures", async () => {
+    const store = create_store();
+    vi.mocked(toast.error).mockClear();
+    vi.mocked(toast.success).mockClear();
+    invoke_mock.mockResolvedValue(undefined);
+    const saving = store.set_task_reminder("task_3", 0);
+    store.active_board_id = 9;
+    expect(await saving).toBe(true);
+    expect(invoke_mock).toHaveBeenCalledWith("set_task_reminder", {
+      boardId: 7,
+      taskId: 3,
+      minutes: 0,
+    });
+    // Reminders are not undoable, so no Undo prompt appears.
+    expect(toast.success).not.toHaveBeenCalled();
+
+    invoke_mock.mockRejectedValueOnce({ code: "TASK_NOT_FOUND" });
+    expect(await store.set_task_reminder("task_3", null)).toBe(false);
+    invoke_mock.mockRejectedValueOnce({ code: "INTERNAL_ERROR" });
+    expect(await store.get_task_reminder("task_3")).toBeUndefined();
+    expect(toast.error).toHaveBeenCalledTimes(2);
+    invoke_mock.mockResolvedValueOnce(null);
+    expect(await store.get_task_reminder("task_3")).toBeNull();
+  });
+
   it("mutes column notifications per board and restores them when saving fails", async () => {
     const store = create_store();
     vi.mocked(toast.error).mockClear();

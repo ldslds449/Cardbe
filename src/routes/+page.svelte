@@ -31,6 +31,7 @@
     clone_task,
     task_from_template,
     get_task_id,
+    serialize_task,
     with_checklist_item,
     type Task,
     type TaskTemplate,
@@ -433,6 +434,10 @@
   // Saving an edit started from the details returns to them.
   let task_dialog_return_to_view = $state(false);
   let dialog_task = $state<Task>(create_task());
+  // The reminder chosen in the editor, or `undefined` when left unchanged.
+  let dialog_reminder = $state<number | null | undefined>(undefined);
+  let dialog_saved_reminder = $state<number | null | undefined>(null);
+  let dialog_reminder_request = 0;
   let dialog_title = $state(m.task_add_card);
   let dialog_button_text = $state(m.common_add);
   let dialog_callback = $state<() => Promise<boolean>>(async () => false);
@@ -502,6 +507,7 @@
 
   // Opens the editor for a draft that has no saved details to switch to.
   function open_task_editor() {
+    reset_dialog_reminder();
     view_task = null;
     view_task_edit_callback = undefined;
     task_dialog_return_to_view = false;
@@ -1178,6 +1184,53 @@
     }
   }
 
+  // New cards start with the general setting.
+  function reset_dialog_reminder(task_id?: string) {
+    const request = ++dialog_reminder_request;
+    dialog_reminder = undefined;
+    dialog_saved_reminder = task_id === undefined ? null : undefined;
+    if (task_id !== undefined) {
+      void board.get_task_reminder(task_id).then((minutes) => {
+        if (request === dialog_reminder_request) {
+          dialog_saved_reminder = minutes;
+        }
+      });
+    }
+  }
+
+  function chosen_reminder() {
+    return dialog_task.due_time ? dialog_reminder : undefined;
+  }
+
+  async function save_task_edit(task_id: string, original: Task) {
+    const reminder = chosen_reminder();
+    // Reminders are not board content, so changing only the reminder must not
+    // offer to undo an update.
+    const task_changed =
+      JSON.stringify(serialize_task(dialog_task)) !==
+      JSON.stringify(serialize_task(original));
+    if (
+      (reminder === undefined || task_changed) &&
+      !(await board.update_task(task_id, dialog_task))
+    ) {
+      return false;
+    }
+    return reminder === undefined || board.set_task_reminder(task_id, reminder);
+  }
+
+  function add_dialog_task(
+    column_id: string,
+    onCreated?: (id: string) => void,
+  ) {
+    const reminder = chosen_reminder();
+    return board.add_new_task(column_id, dialog_task, null, (id) => {
+      if (typeof reminder === "number") {
+        void board.set_task_reminder(id, reminder);
+      }
+      onCreated?.(id);
+    });
+  }
+
   function edit_task_routine(col_idx: number, t_idx: number) {
     if (active_board_read_only) {
       return;
@@ -1187,10 +1240,12 @@
     dialog_template_id = "none";
     const task = board.columns[col_idx].tasks[t_idx];
     const task_id = task.id;
+    const original = clone_task(task);
     dialog_title = m.task_edit;
     dialog_button_text = m.common_update;
-    dialog_callback = () => board.update_task(task_id, dialog_task);
+    dialog_callback = () => save_task_edit(task_id, original);
     dialog_task = clone_task(task);
+    reset_dialog_reminder(task_id);
     task_dialog_return_to_view =
       task_dialog_open && task_dialog_mode === "view";
     view_task = task;
@@ -1213,8 +1268,7 @@
     const column_id = board.columns[col_idx].id;
     dialog_title = m.task_add_card;
     dialog_button_text = m.common_add;
-    dialog_callback = () =>
-      board.add_new_task(column_id, dialog_task, null, onCreated);
+    dialog_callback = () => add_dialog_task(column_id, onCreated);
     reset_task(dialog_task);
     dialog_task.due_time = due_time ? new Date(due_time) : undefined;
     open_task_editor();
@@ -1288,7 +1342,7 @@
     dialog_title = m.task_import;
     dialog_button_text = m.common_import;
     dialog_task = clone_task(task);
-    dialog_callback = () => board.add_new_task(column_id, dialog_task);
+    dialog_callback = () => add_dialog_task(column_id);
     open_task_editor();
   }
 
@@ -1401,7 +1455,7 @@
     dialog_title = m.task_template_create_card;
     dialog_button_text = m.common_add;
     dialog_task = task_from_template(template.task);
-    dialog_callback = () => board.add_new_task(column_id, dialog_task);
+    dialog_callback = () => add_dialog_task(column_id);
     templates_dialog_open = false;
     open_task_editor();
   }
@@ -2236,6 +2290,10 @@
               : { board_id: board.active_board_id, columns: board.columns }
           }
           bind:task={dialog_task}
+          bind:reminder={dialog_reminder}
+          saved_reminder={dialog_saved_reminder}
+          general_reminder={board.notify_reminder_minutes}
+          notify_enabled={board.notify_enabled}
           label_suggestions={board.labels}
           card_reference_options={board.columns.flatMap((column) =>
             column.tasks.map((task) => ({ task, column_name: column.name })),

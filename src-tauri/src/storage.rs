@@ -27,6 +27,8 @@ pub struct DueTask {
     pub board_name: String,
     pub column_id: i64,
     pub task: Task,
+    /// The task's own reminder on this device, in minutes before its due time.
+    pub reminder_minutes: Option<u32>,
 }
 type IrohInviteRecord = (String, i64, String, IrohPermission, bool);
 type IrohInviteSummaryRecord = (String, i64, IrohPermission, bool, String, String);
@@ -1128,6 +1130,7 @@ pub(crate) fn persist_local_board_change(
     if before != after {
         mark_local_board_change(tx, board_id, role)?;
         persist_loro_local_delta(tx, board_id, before, after, peer)?;
+        crate::task_reminders::follow_recurrences(tx, board_id, before, after)?;
         task_events::record(tx, board_id, before, after, source)?;
     }
     Ok(())

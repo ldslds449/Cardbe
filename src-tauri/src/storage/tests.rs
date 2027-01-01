@@ -3712,6 +3712,107 @@ fn cross_board_batch_move_keeps_board_order_or_moves_nothing() {
 }
 
 #[test]
+fn task_reminders_follow_board_moves_and_received_snapshots() {
+    use crate::models::{Recurrence, RecurrenceFrequency};
+    use crate::task_reminders;
+    let dir = test_dir("task-reminders");
+    fs::create_dir_all(&dir).unwrap();
+    let mut loaded = load(&dir).unwrap();
+    let database = &mut loaded.database;
+    let recurring = |id, title: &str| Task {
+        id,
+        title: title.into(),
+        due_time: Some(1_700_000_000_000),
+        recurrence: Some(Recurrence {
+            frequency: RecurrenceFrequency::Daily,
+            interval: 1,
+        }),
+        ..Task::default()
+    };
+    let column = |id, done, tasks| Column {
+        id,
+        name: format!("Column {id}"),
+        color: String::new(),
+        sort_order: Default::default(),
+        sort_rules: Vec::new(),
+        done,
+        tasks,
+    };
+    let data = StoredData {
+        columns: vec![
+            column(1, false, vec![recurring(1, "Move"), recurring(2, "Stay")]),
+            column(2, true, vec![]),
+        ],
+        ..StoredData::default()
+    };
+    let source = database.create_board_with_data("Source", &data).unwrap().id;
+    let target = database
+        .create_board_with_data(
+            "Target",
+            &StoredData {
+                columns: vec![column(1, false, vec![]), column(2, true, vec![])],
+                ..StoredData::default()
+            },
+        )
+        .unwrap()
+        .id;
+    for (task_id, minutes) in [(1, 30), (2, 60)] {
+        task_reminders::set(&database.connection, source, task_id, Some(minutes)).unwrap();
+    }
+    let due = database
+        .tasks_due_between(1_700_000_000_000, 1_700_000_000_001)
+        .unwrap();
+    assert_eq!(
+        due.iter()
+            .map(|due| due.reminder_minutes)
+            .collect::<Vec<_>>(),
+        vec![Some(30), Some(60)]
+    );
+
+    // Moving into the done column also creates the next occurrence there.
+    database
+        .move_tasks_to_board(source, &[1], target, 2)
+        .unwrap();
+    let moved = database.read_board_complete(target).unwrap();
+    for column in &moved.columns {
+        assert_eq!(column.tasks.len(), 1);
+        assert_eq!(
+            task_reminders::get(&database.connection, target, column.tasks[0].id).unwrap(),
+            Some(30)
+        );
+    }
+    assert_eq!(
+        task_reminders::get(&database.connection, source, 1).unwrap(),
+        None
+    );
+
+    // Another member completes the task of a shared board.
+    let now = 1_800_000_000_000;
+    let mut shared = database.read_board_complete(source).unwrap();
+    let before = shared.clone();
+    crate::board_mutations::move_task(&mut shared, 2, 2, None).unwrap();
+    crate::completion::reconcile(&before, &mut shared, now).unwrap();
+    let next = shared.columns[0].tasks[0].id;
+    database
+        .apply_iroh_snapshot(source, "Shared", IrohPermission::Viewer, 2, &shared, None)
+        .unwrap();
+    for task_id in [2, next] {
+        assert_eq!(
+            task_reminders::get(&database.connection, source, task_id).unwrap(),
+            Some(60)
+        );
+    }
+
+    database.delete_board(source).unwrap();
+    assert_eq!(
+        task_reminders::get(&database.connection, source, 2).unwrap(),
+        None
+    );
+    drop(loaded);
+    fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn cross_board_move_preserves_task_and_rejects_read_only_boards() {
     let dir = test_dir("cross-board-move");
     fs::create_dir_all(&dir).unwrap();

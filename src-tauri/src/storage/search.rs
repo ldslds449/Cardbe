@@ -122,9 +122,10 @@ impl Database {
         let bound = |time: u128| i64::try_from(time).unwrap_or(i64::MAX);
         let mut stmt = self.connection.prepare(
             // Tasks in a done column are completed and need no reminder.
-            "SELECT t.board_id,b.name,t.column_id,t.payload
+            "SELECT t.board_id,b.name,t.column_id,t.payload,r.minutes
              FROM cardbe_tasks t JOIN cardbe_boards b ON b.id=t.board_id
              JOIN cardbe_columns c ON c.board_id=t.board_id AND c.id=t.column_id
+             LEFT JOIN cardbe_task_reminders r ON r.board_id=t.board_id AND r.task_id=t.id
              WHERE c.done=0 AND json_extract(t.payload,'$.due_time')>=?1
                AND json_extract(t.payload,'$.due_time')<?2
              ORDER BY t.board_id,t.column_id,t.position,t.id",
@@ -135,16 +136,18 @@ impl Database {
                 r.get::<_, String>(1)?,
                 r.get::<_, i64>(2)?,
                 r.get::<_, String>(3)?,
+                r.get::<_, Option<u32>>(4)?,
             ))
         })?;
         let mut tasks = Vec::new();
         for row in rows {
-            let (board_id, board_name, column_id, payload) = row?;
+            let (board_id, board_name, column_id, payload, reminder_minutes) = row?;
             tasks.push(DueTask {
                 board_id,
                 board_name,
                 column_id,
                 task: serde_json::from_str(&payload)?,
+                reminder_minutes,
             });
         }
         Ok(tasks)

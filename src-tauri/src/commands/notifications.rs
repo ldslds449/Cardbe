@@ -79,6 +79,10 @@ fn due_notice(task: &Task, since: u128, now: u128, reminder: u128) -> Option<(u1
         .then_some((remind_at, DueNotice::Reminder))
 }
 
+fn reminder_millis(minutes: u32) -> u128 {
+    u128::from(minutes) * 60_000
+}
+
 #[derive(Debug, PartialEq, Eq)]
 struct Notice {
     kind: DueNotice,
@@ -89,12 +93,13 @@ struct Notice {
 }
 
 /// Notices in the order they happened, skipping columns muted on this device.
+/// `reminder_minutes` applies to tasks without a reminder of their own.
 fn due_notices(
     tasks: Vec<DueTask>,
     muted_columns: &BTreeMap<i64, BTreeSet<i64>>,
     since: u128,
     now: u128,
-    reminder: u128,
+    reminder_minutes: u32,
 ) -> Vec<Notice> {
     let mut notices = tasks
         .into_iter()
@@ -104,7 +109,8 @@ fn due_notices(
                 .is_some_and(|muted| muted.contains(&due.column_id))
         })
         .filter_map(|due| {
-            due_notice(&due.task, since, now, reminder).map(|(time, kind)| {
+            let minutes = due.reminder_minutes.unwrap_or(reminder_minutes);
+            due_notice(&due.task, since, now, reminder_millis(minutes)).map(|(time, kind)| {
                 let notice = Notice {
                     kind,
                     board_id: due.board_id,
@@ -230,7 +236,9 @@ fn check_due_tasks(app: &AppHandle) -> Result<(), CommandError> {
     if !settings.notify_enabled {
         return Ok(());
     }
-    let reminder = u128::from(settings.notify_reminder_minutes) * 60_000;
+    let reminder_minutes = settings.notify_reminder_minutes;
+    // Tasks may have a longer reminder than the general setting.
+    let longest_reminder = reminder_millis(REMINDER_MINUTES.into_iter().max().unwrap_or(0));
     // The checked time persists, so restarting does not repeat notifications
     // and tasks that became due while the app was closed notify once.
     let since = guard
@@ -241,14 +249,14 @@ fn check_due_tasks(app: &AppHandle) -> Result<(), CommandError> {
         Some(since) if since < now => {
             let tasks = guard
                 .database
-                .tasks_due_between(since.saturating_sub(DATE_ONLY_SPAN), now + reminder)
+                .tasks_due_between(since.saturating_sub(DATE_ONLY_SPAN), now + longest_reminder)
                 .map_err(CommandError::repository)?;
             due_notices(
                 tasks,
                 &guard.stored.settings.notify_muted_columns,
                 since,
                 now,
-                reminder,
+                reminder_minutes,
             )
         }
         // The first check only records where later checks start.
@@ -311,6 +319,39 @@ pub fn set_notification_texts(
     Ok(())
 }
 
+/// A task's own reminder on this device; `None` uses the general setting.
+#[tauri::command]
+pub fn get_task_reminder(
+    state: State<'_, SharedAppData>,
+    board_id: i64,
+    task_id: i64,
+) -> Result<Option<u32>, CommandError> {
+    let guard = lock_app(&state)?;
+    crate::task_reminders::get(&guard.database.connection, board_id, task_id)
+        .map_err(CommandError::internal)
+}
+
+/// Device-local like other notification settings, so viewers may change it.
+#[tauri::command]
+pub fn set_task_reminder(
+    state: State<'_, SharedAppData>,
+    board_id: i64,
+    task_id: i64,
+    minutes: Option<u32>,
+) -> Result<(), CommandError> {
+    if minutes.is_some_and(|minutes| !REMINDER_MINUTES.contains(&minutes)) {
+        return Err(CommandError::InvalidArgument);
+    }
+    let guard = lock_app(&state)?;
+    if crate::task_reminders::set(&guard.database.connection, board_id, task_id, minutes)
+        .map_err(CommandError::internal)?
+    {
+        Ok(())
+    } else {
+        Err(CommandError::TaskNotFound)
+    }
+}
+
 #[tauri::command]
 pub fn get_task_detail(
     state: State<'_, SharedAppData>,
@@ -353,6 +394,7 @@ mod tests {
             board_name: format!("Board {board_id}"),
             column_id,
             task,
+            reminder_minutes: None,
         }
     }
 
@@ -530,6 +572,22 @@ mod tests {
             due_notices(tasks, &muted, 0, 200, 0),
             vec![notice(1, 8, "Review"), notice(2, 7, "Follow up")]
         );
+    }
+
+    #[test]
+    fn a_task_reminder_replaces_the_general_setting() {
+        let notified = |general, own| {
+            let mut task = due(1, 10, task_with_due_time(25 * HOUR));
+            task.reminder_minutes = own;
+            due_notices(vec![task], &BTreeMap::new(), 0, 24 * HOUR + 1, general)
+                .into_iter()
+                .map(|notice| notice.kind)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(notified(0, Some(1440)), vec![DueNotice::Reminder]);
+        assert_eq!(notified(60, None), vec![DueNotice::Reminder]);
+        // Zero turns this task's reminder off.
+        assert_eq!(notified(60, Some(0)), vec![]);
     }
 
     #[test]

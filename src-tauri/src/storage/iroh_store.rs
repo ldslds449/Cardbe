@@ -276,6 +276,7 @@ impl Database {
         data.archives = projected.archives;
         data.templates = projected.templates;
         write_board_transaction(&tx, board_id, &data)?;
+        crate::task_reminders::follow_recurrences(&tx, board_id, &previous, &data)?;
         task_events::record(&tx, board_id, &previous, &data, &EventSource::remote())?;
         tx.execute("INSERT INTO cardbe_loro_docs(board_id,payload) VALUES(?1,?2) ON CONFLICT(board_id) DO UPDATE SET payload=excluded.payload", params![board_id, merged])?;
         tx.execute(
@@ -318,6 +319,7 @@ impl Database {
         let tx = self.connection.transaction()?;
         if content_changed {
             write_board_transaction(&tx, board_id, &data)?;
+            crate::task_reminders::follow_recurrences(&tx, board_id, &previous, &data)?;
             task_events::record(&tx, board_id, &previous, &data, &EventSource::remote())?;
         }
         if !crate::loro_board::same_state_vector(&current, &merged)? {
@@ -558,6 +560,7 @@ impl Database {
             return Err(DomainError::BoardNotFound.into());
         }
         write_board_transaction(&tx, board_id, data)?;
+        crate::task_reminders::follow_recurrences(&tx, board_id, &previous, data)?;
         task_events::record(&tx, board_id, &previous, data, &EventSource::remote())?;
         if let Some(update) = loro_update.filter(|bytes| !bytes.is_empty()) {
             tx.execute("INSERT INTO cardbe_loro_docs(board_id,payload) VALUES(?1,?2) ON CONFLICT(board_id) DO UPDATE SET payload=excluded.payload", params![board_id, update])?;
@@ -598,6 +601,7 @@ impl Database {
         let copy_id = tx.last_insert_rowid();
         write_board_transaction(&tx, copy_id, local)?;
         write_board_transaction(&tx, board_id, &conflict.data)?;
+        crate::task_reminders::follow_recurrences(&tx, board_id, &previous, &conflict.data)?;
         task_events::record(
             &tx,
             board_id,

@@ -34,6 +34,10 @@
     onToggleChecklistItem,
     history,
     task = $bindable(create_task()),
+    reminder = $bindable(),
+    saved_reminder,
+    general_reminder = 0,
+    notify_enabled = true,
     label_suggestions = [],
     card_reference_options = [],
     columns = [],
@@ -64,6 +68,13 @@
     history?: { board_id: number; columns: Column[] };
     /** The draft edited in edit mode. */
     task: Task;
+    /** The reminder chosen in this draft; `null` uses the general setting. */
+    reminder?: number | null;
+    /** The saved reminder; `undefined` while it is loading. */
+    saved_reminder?: number | null;
+    /** Minutes of the general reminder setting. */
+    general_reminder?: number;
+    notify_enabled?: boolean;
     label_suggestions?: string[];
     card_reference_options?: CardReferenceOption[];
     columns?: Column[];
@@ -162,7 +173,7 @@
   bind:content_ref
   {expanded}
   label={resize_label}
-  draft={mode === "edit" ? { task, template_name } : undefined}
+  draft={mode === "edit" ? { task, template_name, reminder } : undefined}
   draftVersion={mode === "edit" ? 1 : 0}
   busy={mode === "edit" && submitting}
   onOpenFocus={focus_content}
@@ -194,6 +205,10 @@
       bind:this={editor}
       bind:task
       bind:template_name
+      bind:reminder
+      {saved_reminder}
+      {general_reminder}
+      {notify_enabled}
       bind:selected_template_id
       bind:expanded
       bind:submitting

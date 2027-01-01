@@ -68,6 +68,10 @@
   import Markdown from "../markdown.svelte";
   import MarkdownOutlineMenu from "../markdown_outline_menu.svelte";
   import {
+    reminderLabel,
+    reminderMinutes,
+  } from "../workspace/notification-reminders";
+  import {
     markdown_outline,
     markdown_stats,
     split_markdown_sections,
@@ -88,6 +92,10 @@
     dialog_ref,
     expanded: description_expanded = $bindable(false),
     header_actions,
+    reminder = $bindable(),
+    saved_reminder,
+    general_reminder = 0,
+    notify_enabled = true,
     label_suggestions = [],
     card_reference_options = [],
     columns = [],
@@ -109,6 +117,13 @@
     /** Shows only the description editor, filling the dialog. */
     expanded?: boolean;
     header_actions?: Snippet;
+    /** The reminder chosen in this draft; `null` uses the general setting. */
+    reminder?: number | null;
+    /** The saved reminder; `undefined` while it is loading. */
+    saved_reminder?: number | null;
+    /** Minutes of the general reminder setting. */
+    general_reminder?: number;
+    notify_enabled?: boolean;
     label_suggestions?: string[];
     card_reference_options?: CardReferenceOption[];
     /** The board's columns, for choosing the tasks this one waits on. */
@@ -125,6 +140,20 @@
     dialog_done_callback?: () => Promise<void> | void;
     submitting?: boolean;
   } = $props();
+
+  const shown_reminder = $derived(
+    reminder === undefined ? saved_reminder : reminder,
+  );
+  function reminder_label(minutes: number | null) {
+    return minutes === null
+      ? m.task_reminder_general({ reminder: reminderLabel(general_reminder) })
+      : reminderLabel(minutes);
+  }
+  function set_reminder(value: string) {
+    const minutes = value === "general" ? null : Number(value);
+    // Returning to the saved choice leaves nothing to save.
+    reminder = minutes === saved_reminder ? undefined : minutes;
+  }
 
   let invalid_title = $state(false);
   // A date-only due date covers its whole day, so a start on that day is valid.
@@ -956,6 +985,40 @@
       <Field.Error>{m.task_start_after_due()}</Field.Error>
     {/if}
     {#if task.due_time}
+      <Field.Field>
+        <Field.FieldLabel id="task-reminder-label">
+          {m.task_reminder()}
+        </Field.FieldLabel>
+        <Select.Root
+          type="single"
+          disabled={shown_reminder === undefined}
+          value={String(shown_reminder ?? "general")}
+          onValueChange={set_reminder}
+        >
+          <Select.Trigger
+            class="w-full"
+            aria-labelledby="task-reminder-label task-reminder-value"
+            aria-describedby="task-reminder-help"
+          >
+            <span id="task-reminder-value">
+              {reminder_label(shown_reminder ?? null)}
+            </span>
+          </Select.Trigger>
+          <Select.Content>
+            <Select.Item value="general">{reminder_label(null)}</Select.Item>
+            {#each reminderMinutes as minutes (minutes)}
+              <Select.Item value={String(minutes)}>
+                {reminder_label(minutes)}
+              </Select.Item>
+            {/each}
+          </Select.Content>
+        </Select.Root>
+        <Field.Description id="task-reminder-help">
+          {notify_enabled
+            ? m.task_reminder_device_only()
+            : m.task_reminder_notifications_off()}
+        </Field.Description>
+      </Field.Field>
       <Field.Field>
         <Field.FieldLabel>{m.task_repeat()}</Field.FieldLabel>
         <div class="flex items-center gap-2">

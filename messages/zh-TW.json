@@ -1752,6 +1752,10 @@
   "notification_more_body": "開啟 Cardbe 查看其他即將到期或已逾期的任務",
   "notification_settings": "通知設定",
   "notification_due_enabled": "任務到期時通知",
+  "task_reminder": "提醒",
+  "task_reminder_general": "使用全域設定（{reminder}）",
+  "task_reminder_device_only": "這項提醒只會儲存在這台電腦。",
+  "task_reminder_notifications_off": "目前已停用通知，啟用後才會收到提醒。",
   "notification_reminder_label": "提前提醒",
   "notification_reminder_off": "僅在到期時",
   "notification_reminder_minutes": [

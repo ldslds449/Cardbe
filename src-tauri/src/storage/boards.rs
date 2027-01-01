@@ -318,8 +318,11 @@ impl Database {
         if moved.len() != selected.len() {
             return Err(DomainError::TaskNotFound.into());
         }
+        let mut moved_ids = Vec::with_capacity(moved.len());
         for mut task in moved {
+            let source_task_id = task.id;
             task.id = target.allocate_task_id()?;
+            moved_ids.push((source_task_id, task.id));
             // Tasks only wait on tasks of their own board.
             task.blocked_by.clear();
             for label in &task.labels {
@@ -331,6 +334,9 @@ impl Database {
         crate::completion::reconcile(&before_target, &mut target, now)?;
         target.keep_pinned_tasks_first();
         let tx = self.connection.transaction()?;
+        for (from, to) in moved_ids {
+            crate::task_reminders::transfer(&tx, (source_id, from), (target_id, to))?;
+        }
         for (id, before, after) in [
             (source_id, &before_source, &source),
             (target_id, &before_target, &target),
@@ -352,6 +358,7 @@ impl Database {
                 after,
                 self.loro_peers.entry(id).or_default(),
             )?;
+            crate::task_reminders::follow_recurrences(&tx, id, before, after)?;
             task_events::record_transfer(&tx, id, before, after)?;
         }
         // Moved tasks leave their plugin sources, which recreate them on the source board.
@@ -405,6 +412,7 @@ impl Database {
             data,
             self.loro_peers.entry(board_id).or_default(),
         )?;
+        crate::task_reminders::follow_recurrences(&tx, board_id, &before, data)?;
         let event_op = task_events::record(&tx, board_id, &before, data, &EventSource::local())?;
         tx.commit()?;
         if self.active_board_id == board_id {

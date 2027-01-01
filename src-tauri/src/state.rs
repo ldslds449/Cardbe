@@ -197,6 +197,9 @@ impl AppData {
         };
         data.refresh_labels();
         data.forget_deleted_muted_columns();
+        if let Err(error) = crate::task_reminders::forget_deleted(&data.database.connection) {
+            log::warn!(target: "notifications", "Could not forget reminders of deleted tasks: {error}");
+        }
         Ok(data)
     }
 
@@ -634,6 +637,129 @@ mod tests {
         assert_eq!(count(), 1);
 
         drop(state);
+        fs::remove_dir_all(dir).unwrap();
+    }
+
+    #[test]
+    fn task_reminders_follow_recurrences_and_survive_undo() {
+        use crate::models::{Recurrence, RecurrenceFrequency};
+        use crate::task_reminders;
+        let dir = std::env::temp_dir().join(format!(
+            "cardbe-task-reminders-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(&dir).unwrap();
+        let recurring = |id, title: &str| Task {
+            id,
+            title: title.into(),
+            due_time: Some(1_700_000_000_000),
+            recurrence: Some(Recurrence {
+                frequency: RecurrenceFrequency::Daily,
+                interval: 1,
+            }),
+            ..Task::default()
+        };
+        let column = |id, done, tasks| Column {
+            id,
+            name: format!("Column {id}"),
+            color: String::new(),
+            sort_order: Default::default(),
+            sort_rules: Vec::new(),
+            done,
+            tasks,
+        };
+        let stored = StoredData {
+            columns: vec![
+                column(
+                    1,
+                    false,
+                    vec![
+                        recurring(3, "Completed"),
+                        recurring(4, "Archived"),
+                        recurring(5, "General"),
+                        recurring(6, "Deleted"),
+                    ],
+                ),
+                column(2, true, vec![]),
+            ],
+            ..StoredData::default()
+        };
+        let mut app = app_data(&dir, stored);
+        let board_id = app.active_board_id;
+        let revision = app.database.board_sync_state(board_id).unwrap();
+        for (task_id, minutes) in [(3, 1440), (4, 0), (6, 5)] {
+            assert!(task_reminders::set(
+                &app.database.connection,
+                board_id,
+                task_id,
+                Some(minutes)
+            )
+            .unwrap());
+        }
+        assert!(!task_reminders::set(&app.database.connection, board_id, 99, Some(5)).unwrap());
+        assert_eq!(app.database.board_sync_state(board_id).unwrap(), revision);
+
+        update_locked(&mut app, |data| {
+            crate::board_mutations::move_task(data, 3, 2, None).map_err(|e| e.to_string())?;
+            for task_id in [4, 5] {
+                crate::commands::archive::archive_task_in(data, task_id, 1_800_000_000_000)
+                    .map_err(|e| e.to_string())?;
+            }
+            Ok(())
+        })
+        .unwrap();
+        let reminder = |app: &AppData, title: &str| {
+            let task = app.stored.columns[0]
+                .tasks
+                .iter()
+                .find(|task| task.title == title)
+                .unwrap();
+            task_reminders::get(&app.database.connection, board_id, task.id).unwrap()
+        };
+        assert!(app.stored.columns[0].tasks.iter().all(|task| task.id > 5));
+        assert_eq!(reminder(&app, "Completed"), Some(1440));
+        assert_eq!(reminder(&app, "Archived"), Some(0));
+        assert_eq!(reminder(&app, "General"), None);
+
+        // A cleared reminder stays cleared when its task is restored.
+        let next = app.stored.columns[0]
+            .tasks
+            .iter()
+            .find(|task| task.title == "Completed")
+            .unwrap()
+            .id;
+        task_reminders::set(&app.database.connection, board_id, next, None).unwrap();
+        update_locked(&mut app, |data| {
+            data.columns[0].tasks.retain(|task| task.id != next);
+            Ok(())
+        })
+        .unwrap();
+        undo_locked(&mut app, board_id).unwrap();
+        assert_eq!(reminder(&app, "Completed"), None);
+
+        update_locked(&mut app, |data| {
+            data.columns[0].tasks.retain(|task| task.id != 6);
+            Ok(())
+        })
+        .unwrap();
+        undo_locked(&mut app, board_id).unwrap();
+        assert_eq!(reminder(&app, "Deleted"), Some(5));
+
+        // Once Undo history is gone, a deleted task's reminder is forgotten.
+        update_locked(&mut app, |data| {
+            data.columns[0].tasks.retain(|task| task.id != 6);
+            Ok(())
+        })
+        .unwrap();
+        task_reminders::forget_deleted(&app.database.connection).unwrap();
+        let get = |id| task_reminders::get(&app.database.connection, board_id, id).unwrap();
+        assert_eq!(get(6), None);
+        assert_eq!(get(4), Some(0), "archived tasks can be restored");
+        drop(app);
         fs::remove_dir_all(dir).unwrap();
     }
 
