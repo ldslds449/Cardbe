@@ -583,7 +583,7 @@ describe("Iroh sync", () => {
     },
   );
 
-  it.each(["en", "zh-TW"] as const)(
+  it.each(["en", "zh-TW", "zh-CN"] as const)(
     "replaces the last revoked board in %s",
     async (locale) => {
       const originalGetLocale = runtimeGetLocale;

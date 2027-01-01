@@ -1,11 +1,13 @@
-export const supportedLocales = ["en", "zh-TW"] as const;
+export const supportedLocales = ["en", "zh-TW", "zh-CN"] as const;
 export type Locale = (typeof supportedLocales)[number];
 export type LanguagePreference = "system" | Locale;
 
 export function isLanguagePreference(
   value: unknown,
 ): value is LanguagePreference {
-  return value === "system" || value === "en" || value === "zh-TW";
+  return (
+    value === "system" || supportedLocales.some((locale) => locale === value)
+  );
 }
 
 export function resolveLocale(
@@ -22,6 +24,15 @@ export function resolveLocale(
     locale?.startsWith("zh-hant-")
   ) {
     return "zh-TW";
+  }
+  if (
+    locale === "zh" ||
+    locale === "zh-cn" ||
+    locale === "zh-sg" ||
+    locale === "zh-hans" ||
+    locale?.startsWith("zh-hans-")
+  ) {
+    return "zh-CN";
   }
   return "en";
 }

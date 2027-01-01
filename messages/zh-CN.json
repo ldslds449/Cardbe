@@ -1,0 +1,2678 @@
+{
+  "common_save": "保存",
+  "common_cancel": "取消",
+  "common_confirm": "确认",
+  "common_delete": "删除",
+  "common_edit": "编辑",
+  "common_close": "关闭",
+  "common_add": "添加",
+  "common_create": "创建",
+  "common_name": "名称",
+  "common_done": "完成",
+  "common_preview": "预览",
+  "common_saving": "保存中…",
+  "common_custom": "自定义",
+  "board_title": "看板",
+  "board_list": "看板",
+  "board_list_navigation": "看板列表",
+  "board_search": "搜索看板",
+  "board_empty": "找不到看板",
+  "board_create": "创建看板",
+  "board_new": "新建看板",
+  "board_create_description": "为新看板命名。",
+  "board_rename": "重命名看板",
+  "board_rename_action": "重命名",
+  "board_rename_description": "为这个看板选择新名称。",
+  "board_name": "看板名称",
+  "board_delete_description": "这会永久删除看板及其所有内容，且无法撤销。",
+  "board_delete_description_with_archives": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "这会永久删除看板及其所有内容，包含 {countFormatted} 个已归档任务，且无法撤销。"
+      }
+    }
+  ],
+  "board_shared": "与我分享",
+  "board_read_only": "只读",
+  "board_can_edit": "可编辑",
+  "board_sharing": "看板分享…",
+  "board_publish": "网页发布",
+  "board_publish_open": "网页发布…",
+  "board_search_tasks": "搜索此看板",
+  "board_clear_search": "清除搜索",
+  "board_searching": "正在搜索任务",
+  "board_search_error": "搜索无法使用，请重试或清除搜索。",
+  "column_create": "添加列",
+  "column_new": "新建列",
+  "column_delete": "删除列",
+  "column_delete_confirm": "确定要删除此列及其中所有任务吗？",
+  "column_name_required": "请输入名称",
+  "column_archive_tasks": "归档所有任务",
+  "column_sort_field_due_time": "到期日",
+  "column_sort_field_start_time": "开始时间",
+  "column_sort_field_created_time": "创建时间",
+  "column_sort_field_title": "标题",
+  "column_sort_field_checklist_progress": "检查清单进度",
+  "column_sort_due_time_asc": "最早优先",
+  "column_sort_due_time_desc": "最晚优先",
+  "column_sort_start_time_asc": "最早优先",
+  "column_sort_start_time_desc": "最晚优先",
+  "column_sort_created_time_asc": "最旧优先",
+  "column_sort_created_time_desc": "最新优先",
+  "column_sort_title_asc": "升序",
+  "column_sort_title_desc": "降序",
+  "column_sort_checklist_progress_asc": "完成度低的优先",
+  "column_sort_checklist_progress_desc": "完成度高的优先",
+  "column_sort_priority_asc": "低的优先",
+  "column_sort_priority_desc": "高的优先",
+  "column_sort_field_dependency": "依赖顺序",
+  "column_sort_dependency_asc": "需先完成的优先",
+  "column_sort_dependency_desc": "等待中的优先",
+  "column_sort_rule": "{field}：{direction}",
+  "column_sort_hint_one": "按“{first}”排序。单击即可修改。",
+  "column_sort_hint_two": "按“{first}”排序，再按“{second}”排序。单击即可修改。",
+  "column_sort_hint_three": "按“{first}”排序，再按“{second}”与“{third}”排序。单击即可修改。",
+  "column_sort_more": "+{count}",
+  "column_sort_open": "排序…",
+  "column_notify_mute": "停止发送到期通知",
+  "column_notify_muted_hint": "此列的任务不会发送到期通知",
+  "column_notify_unmute": "恢复发送到期通知",
+  "column_notify_active_hint": "此列的任务会发送到期通知",
+  "column_sort_dialog_title": "排序“{name}”",
+  "column_sort_dialog_description": "卡片先按第一层排序，相同时再按下一层。置顶的卡片固定在最上方，没有该值的卡片排在最后；手动排列的顺序会保留，切回手动排序即可恢复。",
+  "column_sort_dialog_empty": "尚未设置排序层级，卡片会维持手动排列的顺序。",
+  "column_sort_level": "第 {index} 层",
+  "column_sort_level_field": "第 {index} 层排序字段",
+  "column_sort_level_direction": "第 {index} 层排序方向",
+  "column_sort_level_remove": "移除第 {index} 层",
+  "column_sort_level_move_up": "将第 {index} 层上移",
+  "column_sort_level_move_down": "将第 {index} 层下移",
+  "column_sort_level_add": "添加排序层级",
+  "column_sort_apply": "应用",
+  "column_sort_clear": "改回手动排序",
+  "task_create": "添加任务",
+  "task_new": "新建任务",
+  "task_add_card": "添加卡片",
+  "task_edit": "编辑卡片",
+  "task_delete": "删除任务",
+  "task_import": "导入任务",
+  "task_title": "标题",
+  "task_title_required": "请输入标题",
+  "task_color_reset": "重置任务颜色",
+  "task_quick_colors": "常用颜色",
+  "task_repeat": "重复",
+  "task_repeat_every": "每隔",
+  "task_repeat_interval": "重复间隔",
+  "task_repeat_none": "不重复",
+  "task_repeat_days": "天",
+  "task_repeat_weeks": "周",
+  "task_repeat_months": "月",
+  "task_repeat_days_label": "天",
+  "task_repeat_weeks_label": "周",
+  "task_repeat_months_label": "月",
+  "task_repeat_description": "完成或归档此任务时会创建下一次任务，只会创建一次。",
+  "task_priority": "优先级",
+  "task_priority_none": "未设置",
+  "task_priority_low": "低",
+  "task_priority_medium": "中",
+  "task_priority_high": "高",
+  "task_priority_urgent": "紧急",
+  "task_priority_value": "优先级：{level}",
+  "task_blockers": "需先完成",
+  "task_blockers_add": "添加卡片",
+  "task_blockers_remove": "移除“{name}”",
+  "task_blockers_description": "这个看板上要先做完的卡片。它们完成或归档后，就不用再等。",
+  "task_blockers_help": "需先完成说明",
+  "task_waiting_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "等待 {countFormatted} 张卡片"
+      }
+    }
+  ],
+  "task_waiting_on": "正在等待",
+  "task_waited_on_by": "等这张完成的卡片",
+  "task_label": "标签",
+  "task_label_add": "添加标签",
+  "task_label_help": "标签格式说明",
+  "task_checklist": "检查清单",
+  "task_item": "项",
+  "task_item_add": "添加项",
+  "task_item_delete": "删除项",
+  "task_description": "描述",
+  "task_description_placeholder": "描述（支持 Markdown）",
+  "task_description_preview": "描述预览",
+  "task_preview_empty": "尚无内容可预览",
+  "task_reference": "引用卡片",
+  "task_reference_help": "卡片引用说明",
+  "task_search_cards": "搜索卡片",
+  "task_search_cards_placeholder": "搜索卡片…",
+  "task_cards_empty": "找不到卡片。",
+  "task_due_none": "未设置到期日",
+  "task_due_clear": "清除到期日",
+  "task_start_none": "未设置开始日",
+  "task_start_clear": "清除开始日",
+  "task_start_after_due": "开始时间不能晚于到期时间。",
+  "task_time_add": "添加时间",
+  "task_time_remove": "移除时间",
+  "task_details_hide": "隐藏任务详情",
+  "task_details_show": "显示任务详情",
+  "task_template_open": "打开任务模板",
+  "task_template_save": "保存为模板",
+  "task_template_edit": "编辑模板",
+  "task_template_create_card": "从模板添加卡片",
+  "task_template_name": "模板名称",
+  "task_template_name_required": "请输入模板名称",
+  "task_template_choose": "选择模板",
+  "task_explorer": "任务总览",
+  "workspace_today": "今天",
+  "workspace_statistics": "统计",
+  "task_pin": "置顶任务",
+  "task_unpin": "取消置顶任务",
+  "workspace_calendar": "日历",
+  "workspace_gantt": "甘特图",
+  "gantt_label": "任务排期甘特图",
+  "gantt_scale": "时间轴刻度",
+  "gantt_scale_day": "日",
+  "gantt_scale_week": "周",
+  "gantt_scale_month": "月",
+  "gantt_task_header": "任务",
+  "gantt_empty_title": "还没有排期的任务",
+  "gantt_empty_description": "为任务设置开始或到期日期，就会显示在时间轴上。",
+  "gantt_keyboard_hint": "按 Alt+左右键可将任务前后移动一天；按 Alt+Shift+左右键可调整到期日期。",
+  "gantt_export_show_bar_titles": "在任务条上显示任务名称",
+  "gantt_export_title": "导出甘特图",
+  "gantt_export_description": "将时间轴保存为图片或 PDF，不需安装 Cardbe 也能打开。会应用当前的搜索与归档筛选。",
+  "gantt_export_document_title": "甘特图导出",
+  "gantt_export_date": "导出日期：{date}",
+  "gantt_export_success": "已将甘特图导出为 {format}",
+  "gantt_export_error": "无法导出甘特图",
+  "gantt_export_empty": "这段期间没有已排期的任务。",
+  "gantt_export_png_large": "图片很大，导出会比较久、占用较多内存，有些程序可能打不开。若要缩小，可以降低 DPI、改用较大的时间刻度、减少月份，或改用 PDF。",
+  "gantt_export_pdf_large": "PDF 页面很大，有些阅读器可能无法正常显示。若要缩小，可以改用 A4 或 A3、改用较大的时间刻度，或减少月份。",
+  "gantt_export_paper_hint": "时间轴或任务较多时，会自动分成多页。",
+  "export_max_months": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "最多 {countFormatted} 个月"
+      }
+    }
+  ],
+  "gantt_total_days": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "共 {countFormatted} 天"
+      }
+    }
+  ],
+  "gantt_selection_hint": "按住 Ctrl 或 ⌘ 单击可选择多个任务，按住 Shift 单击可连续选择。拖动任一已选中的任务条即可一起平移，也可以按 Alt+左右键一次移动一天。按 Esc 取消选择。",
+  "task_dates_shifted_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已平移 {countFormatted} 个任务的日期"
+      }
+    }
+  ],
+  "gantt_summary": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "共 {countFormatted} 个已排期任务"
+      }
+    }
+  ],
+  "gantt_undated_summary": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 个没有日期的任务未显示"
+      }
+    }
+  ],
+  "workspace_table": "表格",
+  "table_label": "任务详细信息表格",
+  "table_fields": "字段",
+  "table_details": "“{name}”的详细信息",
+  "table_expand_all": "全部展开",
+  "table_collapse_all": "全部折叠",
+  "table_empty_title": "还没有任务",
+  "table_empty_description": "在这个看板添加任务后，就能在这里查看完整信息。",
+  "table_duration": "天数",
+  "table_reorder_hint": "拖动表头，或在这里按 Alt+上下键，即可调整顺序。",
+  "table_duration_days": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 天"
+      }
+    }
+  ],
+  "table_summary": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 个任务"
+      }
+    }
+  ],
+  "workspace_navigation": "工作区导航",
+  "workspace_views": "工作区视图",
+  "settings_title": "设置",
+  "settings_language": "语言",
+  "settings_language_system": "跟随系统",
+  "settings_language_save_error": "无法保存语言设置",
+  "settings_notify_disable": "停用通知",
+  "settings_notify_enable": "启用通知",
+  "settings_theme_toggle": "切换外观",
+  "notes_open": "打开笔记",
+  "notes_close": "关闭笔记",
+  "menu_file": "文件",
+  "menu_help": "帮助",
+  "menu_undo": "撤销",
+  "menu_about": "关于 Cardbe",
+  "menu_diagnostics": "诊断…",
+  "menu_export_board": "导出此看板…",
+  "menu_import_board": "导入为新看板…",
+  "menu_backup": "备份所有数据…",
+  "menu_restore": "恢复所有数据…",
+  "notification_close": "关闭通知",
+  "share_read_only": "已分享 · 只读",
+  "share_can_edit": "已分享 · 可编辑",
+  "share_conflict": "冲突",
+  "share_syncing": "同步中…",
+  "share_pending": "待处理",
+  "share_sync_error": "无法同步分享看板",
+  "share_background": "背景同步",
+  "share_sync": "立即同步",
+  "share_sync_board": "立即同步分享的看板",
+  "share_resolve_conflict": "在看板分享中解决冲突",
+  "board_delete_named_confirm": "确定要删除“{name}”吗？",
+  "task_delete_named_confirm": "确定要删除“{name}”吗？",
+  "task_delete_confirm": "确定要删除此任务吗？",
+  "column_add_named_task": "添加任务到“{name}”",
+  "workspace_current_board": "当前看板：{name}",
+  "share_synced_at": "已于 {time} 同步",
+  "task_due_today": "今天到期 · {date}",
+  "task_due_soon": "即将到期 · {date}",
+  "board_shared_name": "{name} — 与我分享，{permission}",
+  "task_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 个任务"
+      }
+    }
+  ],
+  "common_update": "更新",
+  "common_import": "导入",
+  "common_change": "更改",
+  "common_not_set": "未设置",
+  "task_details": "任务详情",
+  "task_details_label": "任务详情",
+  "task_start_time": "开始时间",
+  "task_due_time": "到期时间",
+  "task_created_time": "创建时间",
+  "task_completed_time": "完成时间",
+  "task_history": "历史记录",
+  "task_history_loading": "正在加载历史记录…",
+  "task_history_empty": "尚未记录到任何动态。",
+  "task_history_incomplete": "开始记录之前的动态不会显示。",
+  "task_history_created": "创建于“{column}”",
+  "task_history_moved": "从“{from}”移到“{to}”",
+  "task_history_archived": "从“{from}”归档",
+  "task_history_restored": "恢复到“{to}”",
+  "task_history_deleted": "已删除",
+  "task_history_transferred_in": "从其他看板移入“{to}”",
+  "task_history_transferred_out": "移到其他看板",
+  "task_history_deleted_column": "已删除的列",
+  "task_history_from_remote": "来自其他设备",
+  "task_history_from_plugin": "由插件更改",
+  "task_labels": "标签",
+  "task_description_empty": "无描述",
+  "task_description_empty_hint": "可以在描述里记下细节、步骤或参考资料。",
+  "task_template_search": "搜索模板",
+  "task_template_search_placeholder": "搜索模板…",
+  "task_template_empty": "找不到模板。",
+  "task_template_untitled": "无标题卡片",
+  "task_template_apply": "应用模板",
+  "task_template_remove": "移除模板",
+  "task_template_replace_title": "要替换已输入的内容吗？",
+  "task_template_replace_description": "已输入的标题、描述和其他字段会被模板内容替换。",
+  "task_template_remove_description": "已输入的标题、描述和其他字段会被清空。",
+  "task_template_replace_confirm": "替换",
+  "task_template_update": "更新模板",
+  "task_menu": "任务操作",
+  "task_expand": "展开任务",
+  "task_collapse": "折叠任务",
+  "board_columns_empty": "尚未创建列",
+  "board_columns_empty_description": "尚未添加列，请先添加第一个列！",
+  "task_checklist_label": "任务检查清单",
+  "task_checklist_completion": "检查清单完成进度",
+  "task_added": "已添加任务",
+  "task_deleted": "已删除任务",
+  "task_archived": "已归档任务",
+  "task_archived_all": "已归档所有任务",
+  "task_select": "选择任务",
+  "task_deselect": "取消选择任务",
+  "column_select_tasks": "选择此列所有任务",
+  "task_selection_toolbar": "已选择任务的操作",
+  "task_selection_move": "移至列",
+  "task_selection_clear": "取消选择",
+  "task_selection_pin": "置顶",
+  "task_selection_unpin": "取消置顶",
+  "task_priority_set_count": [
+    {
+      "declarations": [
+        "input count",
+        "input level",
+        "local countFormatted = count: number"
+      ],
+      "match": {
+        "count=*": "已将 {countFormatted} 个任务的优先级设为“{level}”"
+      }
+    }
+  ],
+  "task_priority_cleared_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已清除 {countFormatted} 个任务的优先级"
+      }
+    }
+  ],
+  "task_pinned_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已置顶 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "task_unpinned_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已取消置顶 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "task_moved_board_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已将 {countFormatted} 个任务移至其他看板"
+      }
+    }
+  ],
+  "task_move_selected_board_description": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "将选择的 {countFormatted} 个任务移至其他可编辑的看板。移动后会清除当前看板的撤销记录，且无法撤销此操作。"
+      }
+    }
+  ],
+  "task_selection_hint": "按住 Ctrl 或 ⌘ 单击可选择多个任务，按住 Shift 单击可连续选择，按 Esc 取消选择。",
+  "task_selection_selected": "已选择",
+  "task_selection_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已选择 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "task_delete_selected_confirm": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "确定要删除选择的 {countFormatted} 个任务吗？"
+      }
+    }
+  ],
+  "task_deleted_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已删除 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "task_archived_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已归档 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "task_moved_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已移动 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "task_completed_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已完成 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "task_reopened_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已重新打开 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "task_complete": "标为完成",
+  "task_reopen": "重新打开",
+  "task_reopen_action": "重新打开…",
+  "task_reopen_description": "选择要把“{name}”移回哪一列。",
+  "task_reopen_selected_description": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "选择要把 {countFormatted} 个已完成的任务移回哪一列。"
+      }
+    }
+  ],
+  "task_restored": "已恢复任务",
+  "task_updated": "已更新任务",
+  "task_add_error": "无法添加任务",
+  "task_delete_error": "无法删除任务",
+  "task_archive_error": "无法归档任务",
+  "task_archive_all_error": "无法归档任务",
+  "task_restore_error": "无法恢复任务",
+  "task_update_error": "无法更新任务",
+  "task_move_error": "无法移动任务",
+  "task_missing": "任务已不存在",
+  "task_original_missing": "原始任务已不存在",
+  "task_template_load_error": "无法加载任务模板",
+  "task_template_save_error": "无法保存模板",
+  "task_template_update_error": "无法更新模板",
+  "task_template_delete_error": "无法删除模板",
+  "column_added": "已添加列",
+  "column_updated": "已更新列",
+  "column_done_hint": "移到这列的任务算已完成",
+  "column_done_badge": "完成",
+  "column_done_set_action": "设为完成列",
+  "column_done_unset": "取消完成列",
+  "column_done_set": "已将“{name}”设为完成列，移到这里的任务会算完成",
+  "column_done_cleared": "已取消完成列",
+  "column_deleted": "已删除列",
+  "column_add_error": "无法添加列",
+  "column_update_error": "无法更新列",
+  "column_move_error": "无法移动列",
+  "column_delete_error": "无法删除列",
+  "column_missing": "列已不存在",
+  "board_create_error": "无法创建看板",
+  "board_rename_error": "无法重命名看板",
+  "board_switch_error": "无法切换看板",
+  "board_delete_error": "无法删除看板",
+  "board_exported": "已导出看板",
+  "board_export_error": "无法导出数据",
+  "board_import_error": "无法导入看板",
+  "backup_created": "已备份所有数据",
+  "backup_create_error": "无法备份所有数据",
+  "backup_restored": "已恢复所有数据",
+  "backup_import_read_error": "无法读取导入文件",
+  "backup_imported": "已导入数据",
+  "backup_import_error": "无法导入数据",
+  "backup_recovery": "应用数据恢复",
+  "backup_recovery_description": "Cardbe 已在启动时恢复本地数据，详细信息可在应用日志中查看。",
+  "backup_pre_import_path": "导入前的备份：{path}",
+  "settings_notify_save_error": "无法保存通知设置",
+  "settings_notify_permission_error": "未获取通知权限",
+  "common_undone": "已撤销上次操作",
+  "common_undo_error": "无法撤销上次操作",
+  "common_undo": "撤销",
+  "share_synced": "已同步分享的看板",
+  "share_owner_sync_no_editors": "目前没有已批准且可编辑的设备可供同步。",
+  "share_owner_sync_failed_devices": "未同步的设备：{devices}。可在“管理分享”中查看各设备最近一次的同步结果。",
+  "share_device_sync_ok": "上次同步成功：{time}",
+  "share_device_sync_unreachable": "{time} 无法连接到此设备，可能已离线或没有打开 Cardbe。",
+  "share_device_sync_access_revoked": "{time} 同步被拒绝：此设备已不再接受这个邀请。",
+  "share_device_sync_failed": "{time} 同步失败。",
+  "share_owner_sync_partial": [
+    {
+      "declarations": [
+        "input synced",
+        "input failed",
+        "local syncedFormatted = synced: number",
+        "local failedFormatted = failed: number"
+      ],
+      "selectors": [],
+      "match": {
+        "*": "已与 {syncedFormatted} 个设备同步；{failedFormatted} 个设备无法同步。请保持双方的 Cardbe 打开后再试一次。"
+      }
+    }
+  ],
+  "board_search_empty": "找不到匹配“{query}”的卡片。",
+  "board_imported_named": "已导入为“{name}”",
+  "task_checklist_progress": [
+    {
+      "declarations": [
+        "input completed",
+        "input total",
+        "local completedFormatted = completed: number",
+        "local totalFormatted = total: number"
+      ],
+      "match": {
+        "completed=*": "已完成 {completedFormatted} / {totalFormatted} 项"
+      }
+    }
+  ],
+  "task_checklist_progress_accessible": [
+    {
+      "declarations": [
+        "input total",
+        "input completed",
+        "local completedFormatted = completed: number",
+        "local totalFormatted = total: number"
+      ],
+      "match": {
+        "completed=*": "已完成 {totalFormatted} 项中的 {completedFormatted} 项"
+      }
+    }
+  ],
+  "task_checklist_show_completed": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "selectors": [],
+      "match": {
+        "*": "显示已完成的 {countFormatted} 项"
+      }
+    }
+  ],
+  "task_checklist_hide_completed": "隐藏已完成项",
+  "task_checklist_more_items": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "selectors": [],
+      "match": {
+        "*": "还有 {countFormatted} 项"
+      }
+    }
+  ],
+  "task_item_mark_complete": "将“{name}”标记为已完成",
+  "task_item_mark_incomplete": "将“{name}”标记为未完成",
+  "editor_task_item_checkbox": "待办项",
+  "task_color_use": "使用 {name}（{color}）",
+  "task_label_owner_help": "使用 {example} 设置负责人。",
+  "task_label_type_help": "使用 {example} 设置任务类别。",
+  "task_label_status_help": "使用 {example} 设置状态。",
+  "task_label_effort_help": "使用 {example} 设置工作量。",
+  "task_label_owner_value": "负责人：{value}",
+  "task_label_category_value": "类别：{value}",
+  "task_label_status_value": "状态：{value}",
+  "task_label_effort_value": "工作量：{value}",
+  "column_rename_hint": "重命名列“{name}”",
+  "task_reference_hint": "输入 [[ 可搜索并引用其他卡片。",
+  "task_repeat_day_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "每 {countFormatted} 天"
+      }
+    }
+  ],
+  "task_repeat_week_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "每 {countFormatted} 周"
+      }
+    }
+  ],
+  "task_repeat_month_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "每 {countFormatted} 个月"
+      }
+    }
+  ],
+  "task_checklist_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 个检查项"
+      }
+    }
+  ],
+  "common_resize_panel": "调整面板大小",
+  "common_resize_panel_hint": "拖动可调整大小，双击可重置。",
+  "task_view_details": "查看详细内容",
+  "task_float_on_desktop": "以浮动窗口显示",
+  "floating_task_hint": "拖动可移动，双击打开，右键单击显示更多选项，Ctrl + 滚轮缩放",
+  "floating_task_open_in_cardbe": "在 Cardbe 中打开",
+  "floating_task_close": "关闭浮动任务",
+  "floating_task_missing_description": "这个任务已删除、归档，或移到其他看板。",
+  "task_edit_action": "编辑任务",
+  "task_duplicated_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已复制 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "task_duplicate_selected": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "复制选择的 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "task_duplicate_action": "复制任务",
+  "task_share": "分享任务",
+  "task_archive_action": "归档任务",
+  "task_due_date": "到期",
+  "common_retry": "重试",
+  "share_settings_read_failed": "无法读取分享设置，原有数据已保留。请重试以重新加载。",
+  "share_settings_write_failed": "无法保存分享设置，已保留先前的设置。请重试以重新加载，再重新操作。",
+  "board_labels_load_error": "无法加载标签",
+  "board_columns_refresh_error": "无法刷新列",
+  "task_archives_load_error": "无法加载归档任务",
+  "task_explorer_load_error": "无法加载所有任务",
+  "settings_notify_permission_disabled": "未获取通知权限，已停用通知",
+  "board_loading": "正在加载数据",
+  "board_loading_description": "请稍候…",
+  "board_searching_cards": "正在搜索卡片…",
+  "board_search_unavailable": "搜索无法使用。",
+  "board_search_retry": "重试搜索",
+  "board_load_error": "加载时发生错误",
+  "common_error": "错误",
+  "explorer_all_boards": "所有看板",
+  "explorer_no_boards": "尚未选择看板",
+  "explorer_board_fallback": "1 个看板",
+  "explorer_selected": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已选择 {countFormatted} 个看板"
+      }
+    }
+  ],
+  "explorer_active": "进行中",
+  "explorer_overdue": "已逾期",
+  "explorer_recurring": "重复任务",
+  "explorer_archived": "已归档",
+  "explorer_all_statuses": "所有状态",
+  "explorer_all_columns": "所有列",
+  "explorer_archived_at": "归档时间",
+  "explorer_no_column": "未指定列",
+  "explorer_no_tasks": "尚无任务",
+  "explorer_empty_active": "目前没有进行中的任务",
+  "explorer_empty_overdue": "目前没有逾期任务",
+  "explorer_empty_recurring": "尚未创建重复任务",
+  "explorer_empty_archived": "尚未归档任何任务",
+  "explorer_description": "搜索与管理各看板的任务。",
+  "explorer_loaded": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已加载 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "explorer_scope": "看板范围",
+  "explorer_sort_by": "排序依据",
+  "explorer_sort_tasks": "排序任务",
+  "explorer_search_all": "搜索所有看板",
+  "explorer_search_selected": "搜索选择的看板",
+  "explorer_status": "任务状态",
+  "explorer_has_due": "有到期日",
+  "explorer_due_today": "今日到期",
+  "explorer_last7": "最近 7 天",
+  "explorer_last30": "最近 30 天",
+  "explorer_year": "今年",
+  "explorer_clear_all": "清除所有筛选",
+  "explorer_clear_all_hint": "清除列、到期日与归档时间筛选",
+  "explorer_any_priority": "不限优先级",
+  "explorer_any_due": "不限到期日",
+  "explorer_custom_range": "自定义范围",
+  "explorer_due_from": "到期日自",
+  "explorer_due_through": "到期日至",
+  "explorer_range_invalid": "结束日期不能早于开始日期。",
+  "explorer_due_help": "包含起止日期，仅显示已设置到期日的任务。留空开始或结束日期即可不限制该日期。",
+  "explorer_archive_help": "包含起止日期。留空开始或结束日期即可不限制该日期。",
+  "explorer_archive_time": "归档时间",
+  "explorer_any_time": "不限时间",
+  "explorer_end": "结束日期",
+  "explorer_load_error": "无法加载任务",
+  "explorer_retry_hint": "请重新加载列表。",
+  "explorer_select_board_hint": "请至少选择一个看板以查看任务。",
+  "explorer_search_hint": "试试其他关键词，或清除筛选条件。",
+  "explorer_empty_scope": "“{name}”目前没有符合此状态的任务。",
+  "explorer_clear_search_filters": "清除搜索与筛选",
+  "explorer_clear_search_hint": "清除搜索文本与所有已应用的筛选",
+  "explorer_loading": "正在加载任务…",
+  "explorer_loading_more": "正在加载更多…",
+  "explorer_retry_more": "重试加载更多任务",
+  "explorer_archived_date": "归档于 {date}",
+  "explorer_view_named": "查看“{name}”",
+  "explorer_actions_named": "“{name}”的操作",
+  "date_select": "选择日期",
+  "date_clear": "清除{name}",
+  "calendar_select_month": "选择月份",
+  "calendar_previous_year": "上一年",
+  "calendar_next_year": "下一年",
+  "calendar_months_year": "{year} 年的月份",
+  "calendar_view": "日历视图",
+  "calendar_month": "月",
+  "calendar_week": "周",
+  "calendar_display": "显示",
+  "calendar_items": "日历条目",
+  "calendar_show_recurring": "显示重复任务预览",
+  "calendar_show_archived": "显示已归档任务",
+  "calendar_expand_all": "展开所有任务",
+  "calendar_expand_all_short": "全部展开",
+  "calendar_add_hint": "双击空白处以添加任务",
+  "calendar_previous_month": "上个月",
+  "calendar_next_month": "下个月",
+  "calendar_previous_week": "上一周",
+  "calendar_next_week": "下一周",
+  "calendar_add_due": "添加 {date} 到期的任务",
+  "archive_restore": "取消归档",
+  "archive_choose": "选择列…",
+  "archive_search": "搜索列…",
+  "archive_required": "请选择列。",
+  "archive_description": "选择要将“{name}”恢复到哪一列。",
+  "task_untitled": "未命名任务",
+  "explorer_column": "列",
+  "explorer_due_label": "到期日",
+  "explorer_relevance": "相关度",
+  "explorer_shared": "已分享",
+  "all_tasks_title": "全部任务",
+  "explorer_open_full_page": "全页浏览",
+  "explorer_open_full_page_hint": "到“全部任务”页浏览，可使用更多筛选与分组",
+  "explorer_no_matching": "找不到符合条件的任务",
+  "explorer_clear_search": "清除任务搜索",
+  "explorer_view": "查看任务",
+  "explorer_unarchive": "取消归档任务",
+  "explorer_edit": "编辑任务",
+  "explorer_archive": "归档任务",
+  "calendar_unarchive": "取消归档任务",
+  "calendar_add": "添加任务",
+  "calendar_export": "导出",
+  "calendar_label": "任务到期日日历",
+  "calendar_legend": "日历条目图例",
+  "calendar_recurring_preview": "重复任务预览",
+  "calendar_multi_day": "跨天任务",
+  "calendar_starts": "开始",
+  "calendar_invalid_range": "开始晚于到期",
+  "calendar_date_range": "{start} – {end}",
+  "calendar_span_label": "{title}，{range}",
+  "calendar_resize_start": "拖动以更改开始日期",
+  "calendar_resize_end": "拖动以更改到期日期",
+  "calendar_open_week": "查看 {date} 这一周",
+  "calendar_continues_before": "从前几天延续",
+  "calendar_continues_after": "延续到后几天",
+  "calendar_more_tasks": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "还有 {countFormatted} 个"
+      }
+    }
+  ],
+  "home_title": "首页",
+  "home_greeting_morning": "早上好",
+  "home_greeting_afternoon": "下午好",
+  "home_greeting_evening": "晚上好",
+  "home_cards_more": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted}+ 张卡片"
+      }
+    }
+  ],
+  "home_more_columns": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "还有 {countFormatted} 列"
+      }
+    }
+  ],
+  "home_more_groups": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "还有 {countFormatted} 组"
+      }
+    }
+  ],
+  "home_board_cards": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 张卡片"
+      }
+    }
+  ],
+  "today_all_done": "今天的待办事项都处理好了。",
+  "today_upcoming": "即将到期",
+  "today_unscheduled": "未排期",
+  "today_attention": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "有 {countFormatted} 个任务需要处理。"
+      }
+    }
+  ],
+  "note_title": "笔记",
+  "note_description": "随手记下想法与提醒，内容会自动保存。",
+  "note_new": "新建笔记",
+  "note_search": "搜索笔记",
+  "note_loading": "正在加载笔记…",
+  "note_retry": "重试加载笔记",
+  "note_untitled": "未命名笔记",
+  "note_empty": "尚未输入内容",
+  "note_no_matching": "找不到符合条件的笔记",
+  "note_none": "尚无笔记",
+  "note_edit": "编辑笔记",
+  "note_preview": "预览笔记",
+  "note_unpin": "取消置顶笔记",
+  "note_pin": "置顶笔记",
+  "note_delete": "删除笔记",
+  "note_actions": "更多笔记操作",
+  "note_name": "笔记标题",
+  "note_no_preview": "尚无内容可预览。",
+  "note_write": "输入 Markdown…",
+  "note_content": "笔记内容",
+  "note_choose": "选择笔记或新建一条笔记。",
+  "ui_start_date": "开始日期",
+  "ui_referenced_card": "引用的卡片",
+  "ui_open_this_link_to_view_the_card": "打开链接以查看卡片。",
+  "ui_no_found": "找不到匹配的结果",
+  "ui_no_tasks": "尚未创建任务",
+  "ui_local_database": "本地数据库",
+  "ui_couldn_t_open_your_data": "无法打开数据",
+  "ui_error_details": "错误详细信息",
+  "ui_this_error_is_also_recorded_in_the_cardbe_app_log": "此错误也已记录在 Cardbe 的应用日志中。",
+  "ui_export_calendar": "导出日历",
+  "ui_start_month": "开始月份",
+  "ui_end_month": "结束月份",
+  "ui_format": "格式",
+  "ui_theme": "外观",
+  "ui_light": "浅色",
+  "ui_dark": "深色",
+  "ui_png_layout": "PNG 布局",
+  "ui_single_image": "单张图片",
+  "ui_separate_images": "分开导出",
+  "ui_saves_one_png_per_month_in_a_folder_you_choose": "每个月份各导出一张 PNG，保存到你选择的文件夹。",
+  "ui_pdf_page_size": "PDF 纸张大小",
+  "ui_pagination": "分页方式",
+  "ui_weeks": "周",
+  "export_show_title": "显示标题",
+  "ui_show_entry_count_and_date": "显示条目数与日期",
+  "ui_calculating_output_size": "正在计算输出大小…",
+  "ui_vector_pdf_scalable_text_and_graphics": "矢量 PDF · 文字与图形可自由缩放",
+  "ui_export_preview": "导出预览",
+  "ui_updating_preview": "正在更新预览",
+  "ui_entries_to_include": "要导出的条目",
+  "ui_search_tasks_columns_descriptions_or_labels": "搜索任务、列、描述或标签",
+  "ui_search_calendar_entries": "搜索日历条目",
+  "ui_select_all": "全选",
+  "ui_clear_all": "全部清除",
+  "ui_no_matching_calendar_entries": "找不到符合条件的日历条目",
+  "ui_import_board_as_new": "导入为新看板？",
+  "ui_columns": "列",
+  "ui_active_tasks": "进行中的任务",
+  "ui_templates": "模板",
+  "ui_search_column": "搜索列…",
+  "ui_task_templates": "任务模板",
+  "ui_no_task_templates": "尚未创建任务模板",
+  "ui_edit_template": "编辑模板",
+  "ui_delete_template": "删除模板",
+  "ui_use_template": "应用模板",
+  "ui_save_task_template": "保存任务模板",
+  "ui_copy_this_text_and_send_it_to_another_cardbe_user": "复制以下文本，传给其他 Cardbe 用户。",
+  "ui_task_share_text": "任务分享文本",
+  "ui_copy_text": "复制文本",
+  "ui_paste_task_sharing_text_from_another_cardbe_user": "粘贴其他 Cardbe 用户提供的任务分享文本。",
+  "ui_task_sharing_text": "任务分享文本",
+  "ui_continue": "继续",
+  "ui_reorder_checklist_item": "调整检查清单项的顺序",
+  "ui_drag_to_reorder": "拖动以调整顺序",
+  "ui_review_device_approval_requests": "审核设备访问申请",
+  "ui_device_requests": "设备申请",
+  "ui_request_access_to_shared_boards_again": "重新申请共享看板的访问权限",
+  "ui_access_removed": "访问权限已撤销",
+  "ui_task_management_for_focused_work": "专注工作，轻松管理任务。",
+  "ui_desktop_task_management_kept_simple": "简单好用的桌面任务管理工具。",
+  "ui_version": "版本",
+  "ui_build": "构建版本",
+  "ui_check_for_updates": "检查更新",
+  "ui_current_version": "当前版本",
+  "ui_github_repository": "GitHub 项目",
+  "ui_licenses": "许可信息",
+  "ui_diagnostics": "诊断信息",
+  "ui_review_safe_app_details_and_prepare_information_for_support": "查看应用信息，准备反馈问题所需的信息。",
+  "ui_redacted_export": "导出时隐藏敏感信息",
+  "ui_loading_diagnostic_information": "正在加载诊断信息…",
+  "ui_app_details": "应用信息",
+  "ui_platform": "平台",
+  "ui_logs": "应用日志",
+  "ui_log_location": "日志文件位置",
+  "ui_open_log_folder": "打开日志文件夹",
+  "ui_support_tools": "问题反馈工具",
+  "ui_copy_debug_information": "复制调试信息",
+  "ui_three_line_issue_summary": "三行问题摘要",
+  "ui_export_debug_information": "导出调试信息",
+  "ui_redacted_logs_and_metadata": "已隐藏敏感信息的日志与元数据",
+  "ui_close_quick_add": "关闭快速添加",
+  "ui_task": "任务",
+  "ui_add_to_board": "添加到看板",
+  "ui_add_to_column": "添加到列",
+  "ui_task_column": "任务列",
+  "ui_no_columns_yet": "尚未创建列",
+  "ui_create_a_column_in_cardbe_before_adding_a_task": "请先在 Cardbe 创建列，再添加任务。",
+  "ui_modifier_enter_to_add_esc_to_close": "{modifier}+Enter 添加 · Esc 关闭",
+  "ui_loading_shared_board": "正在加载共享看板…",
+  "ui_share_unavailable": "无法打开共享看板",
+  "ui_try_again": "重试",
+  "ui_live_read_only_lan_share": "局域网实时分享 · 只读",
+  "ui_search_shared_board": "搜索共享看板",
+  "ui_refresh_shared_board": "刷新共享看板",
+  "ui_shared_board_view": "共享看板视图",
+  "ui_viewing": "正在查看",
+  "ui_published_web_views": "已发布的网页",
+  "ui_published_views": "已发布的网页",
+  "ui_assign_to_this_board": "指定给此看板",
+  "ui_review_and_enable_it_after_assigning": "指定后，请确认设置并启用。",
+  "ui_edit_settings": "编辑设置",
+  "ui_copy_address": "复制网址",
+  "ui_delete_view": "删除网页",
+  "ui_no_published_views_yet": "尚未发布任何网页。",
+  "ui_source_board": "来源看板",
+  "ui_web_address": "网址",
+  "ui_copy_web_address": "复制网址",
+  "ui_last_published": "上次发布时间",
+  "ui_shared_content_settings": "分享内容设置",
+  "ui_share_settings": "分享设置",
+  "ui_these_settings_control_what_visitors_can_see": "设置访客可以看到的内容。",
+  "ui_expiration": "有效期限",
+  "ui_shared_content": "分享内容",
+  "ui_automatic_labels": "自动包含的标签",
+  "ui_none": "无",
+  "ui_board_to_share": "要分享的看板",
+  "ui_the_new_link_will_publish_content_from_this_board": "新链接会发布此看板的内容。",
+  "ui_sharing_from": "分享来源",
+  "ui_published_view_title": "网页标题",
+  "ui_team_roadmap": "团队计划",
+  "ui_create_a_new_address_or_restore_one_you_shared_before": "创建新网址，或恢复之前分享过的网址。",
+  "ui_new_address": "创建新网址",
+  "ui_best_for_a_new_audience": "适合分享给新的受众",
+  "ui_reuse_previous_address": "沿用原本的网址",
+  "ui_reconnect_an_old_shared_url": "重新启用先前的分享网址",
+  "ui_previous_address_or_share_id": "原本的网址或分享 ID",
+  "ui_paste_the_link_you_shared_before": "粘贴之前分享的链接",
+  "ui_set_web_address_expiration": "设置网址有效期限",
+  "ui_the_web_address_remains_active_until_you_disable_it": "网址会持续有效，直到你停用为止。",
+  "ui_automatically_include_labels": "按标签自动包含卡片",
+  "ui_add_label": "添加标签",
+  "ui_content_to_include": "要分享的内容",
+  "ui_search_columns_tasks_descriptions_or_labels": "搜索列、任务、描述或标签",
+  "ui_search_shareable_tasks": "搜索可分享的任务",
+  "ui_no_matching_columns_or_tasks": "找不到符合条件的列或任务",
+  "ui_delete_this_published_view": "确定要删除此网页？",
+  "ui_keep_view": "保留网页",
+  "ui_collaborate_in_cardbe_with_read_only_or_editing_access": "在 Cardbe 共享看板，可设置只读或编辑权限。",
+  "ui_manage_boards_you_share_and_boards_shared_with_you": "管理你分享的看板，以及别人与你共享的看板。",
+  "ui_back": "返回",
+  "ui_waiting_for_approval": "等待批准",
+  "ui_your_device_id_compare_this_with_the_owner": "你的设备 ID · 请与看板所有者核对",
+  "ui_copy_device_id": "复制设备 ID",
+  "share_device_id_verified": "我已与申请访问的人核对完整的设备 ID。",
+  "ui_cancel_waiting": "取消等待",
+  "ui_share_a_board": "分享看板",
+  "ui_choose_a_board_and_give_people_viewing_or_editing_access": "选择看板，并设置其他人的查看或编辑权限。",
+  "ui_join_a_shared_board": "加入共享看板",
+  "ui_paste_an_invitation_link_to_join": "粘贴邀请链接以加入看板。",
+  "ui_manage_sharing": "管理分享",
+  "ui_permission": "权限",
+  "ui_copy_invitation_link": "复制邀请链接",
+  "ui_approve_each_device_in_manage_sharing_before_it_can_join": "每个设备都必须先在“管理分享”中批准，才能加入。",
+  "ui_create_another_invitation_to_manage_access_separately": "创建另一个邀请，分别管理不同人员的访问权限。",
+  "ui_invitation_link": "邀请链接",
+  "ui_paste_the_link_from_the_board_owner": "粘贴看板所有者提供的链接。",
+  "ui_sharing_management_views": "分享管理视图",
+  "ui_no_boards_have_been_shared_with_you": "目前没有与你共享的看板。",
+  "ui_open_board": "打开看板",
+  "ui_use_owner_version": "采用所有者版本（我的另存为新看板）",
+  "ui_keep_my_version": "保留我的版本（覆盖所有者的）",
+  "ui_waiting_for_approval_view_device_id": "等待批准 · 查看设备 ID",
+  "ui_access_was_removed_your_local_board_is_still_here": "访问权限已撤销，本地看板仍会保留。",
+  "ui_request_access_again": "重新申请访问权限",
+  "ui_no_invitations_yet": "尚未创建邀请。",
+  "ui_link_active": "链接有效",
+  "ui_copy_link": "复制链接",
+  "ui_devices": "设备",
+  "ui_review": "审核",
+  "ui_revoke": "撤销",
+  "ui_board_invitation_qr_code": "看板邀请 二维码",
+  "ui_delete_invitation": "删除邀请",
+  "ui_review_device_request": "审核设备申请",
+  "ui_device_id": "设备 ID",
+  "ui_copy_id": "复制 ID",
+  "ui_reject": "拒绝",
+  "ui_approve_device": "批准设备",
+  "ui_revoke_device_access": "确定要撤销此设备的访问权限？",
+  "ui_revoke_access": "撤销访问权限",
+  "startup_database_description": "Cardbe 无法读取本地数据库，请先排除此问题，才能加载工作区。",
+  "share_web_description": "将看板发布为只读网页。",
+  "share_labels_description": "只要卡片有其中任一标签，就会自动包含在分享中；之后新建的卡片也适用。",
+  "share_delete_description": "网址将永久失效。若之后还要使用，请改用“停用”。",
+  "export_description": "选择导出内容、外观、分辨率与页面布局。",
+  "export_canvas_memory": "MB 内存",
+  "export_sample": "示例：",
+  "share_device_wait_description": "请等待看板所有者批准此设备，批准状态会自动更新。",
+  "share_device_invite_description": "对方加入前需经你批准。",
+  "share_conflict_description": "请选择要使用的版本。",
+  "share_invite_delete_description": "其他人将无法再通过此邀请同步，对方的本地副本会在下次连接时清除。已导出的文件与备份无法收回。",
+  "help_export_description": "导出前，系统会先隐藏日志文件中的敏感信息。",
+  "export_entry_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 个条目"
+      }
+    }
+  ],
+  "export_entries_date": [
+    {
+      "declarations": [
+        "input count",
+        "input date",
+        "local countFormatted = count: number"
+      ],
+      "match": {
+        "count=*": "{countFormatted} 个条目 · {date}"
+      }
+    }
+  ],
+  "export_entries_selected": [
+    {
+      "declarations": [
+        "input selected",
+        "input total",
+        "local totalFormatted = total: number",
+        "local selectedFormatted = selected: number"
+      ],
+      "match": {
+        "total=*": "已选择 {selectedFormatted}/{totalFormatted} 个条目"
+      }
+    }
+  ],
+  "share_task_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 个任务"
+      }
+    }
+  ],
+  "share_content_count": [
+    {
+      "declarations": [
+        "input columns",
+        "input tasks",
+        "local columnsFormatted = columns: number",
+        "local tasksFormatted = tasks: number"
+      ],
+      "match": {
+        "columns=*": "{columnsFormatted} 列 · {tasksFormatted} 个任务"
+      }
+    }
+  ],
+  "share_selected_count": [
+    {
+      "declarations": [
+        "input columns",
+        "input tasks",
+        "local columnsFormatted = columns: number",
+        "local tasksFormatted = tasks: number"
+      ],
+      "match": {
+        "columns=*": "已选择 {columnsFormatted} 列 · {tasksFormatted} 个任务"
+      }
+    }
+  ],
+  "share_published_date": "发布于 {date}",
+  "share_viewing_count": [
+    {
+      "declarations": [
+        "input visible",
+        "input total",
+        "local totalFormatted = total: number",
+        "local visibleFormatted = visible: number"
+      ],
+      "match": {
+        "total=*": "显示 {visibleFormatted}/{totalFormatted} 个任务"
+      }
+    }
+  ],
+  "share_refresh_checked": "立即刷新（上次检查：{time}）",
+  "import_board_description": "将创建名为“{name}”的新看板，现有看板不会受到影响。",
+  "import_task_column_description": "粘贴任务分享文本，即可导入到“{name}”。",
+  "share_review_description": "批准前，请通过可信任的渠道与对方核对设备 ID。",
+  "share_revoke_description": "此设备将无法再同步“{name}”，其本地副本会在下次连接时清除。已导出的文件与备份无法收回。",
+  "share_owned_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "我分享的看板（{countFormatted}）"
+      }
+    }
+  ],
+  "share_received_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "与我共享的看板（{countFormatted}）"
+      }
+    }
+  ],
+  "share_service_error": "无法启动分享服务：{error}",
+  "share_waiting_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "有 {countFormatted} 个设备等待批准"
+      }
+    }
+  ],
+  "share_pending_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 个待审核"
+      }
+    }
+  ],
+  "calendar_due_summary": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 个任务已设置到期日"
+      }
+    }
+  ],
+  "calendar_period_summary": [
+    {
+      "declarations": [
+        "input period",
+        "input count",
+        "local countFormatted = count: number"
+      ],
+      "match": {
+        "count=*": "本{period}有 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "calendar_recurring_summary": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 个重复任务预览"
+      }
+    }
+  ],
+  "ui_select": "请选择…",
+  "ui_search": "搜索…",
+  "ui_unknown_board": "未命名看板",
+  "ui_default": "默认",
+  "ui_imported_board": "导入的看板",
+  "ui_importing": "导入中…",
+  "ui_import_as_new_board": "导入为新看板",
+  "ui_save_template": "保存模板",
+  "ui_select_the_column_for_the_new_card": "选择要将新卡片添加到哪一列。",
+  "ui_select_the_column_where_this_task_should_be_imported": "选择要将任务导入到哪一列。",
+  "ui_fit_content": "符合内容大小",
+  "ui_months": "按月份",
+  "ui_one_page": "单页",
+  "ui_rendering": "生成中…",
+  "ui_preparing": "准备中…",
+  "ui_export_pngs": "导出 PNG 图片",
+  "calendar_export_png_large": "图片很大，导出会比较久、占用较多内存，有些程序可能打不开。若要缩小，可以降低 DPI、隐藏月初或月底的空白周，或改用 PDF。",
+  "calendar_export_combined_png_large": "图片很大，导出会比较久、占用较多内存，有些程序可能打不开。若要缩小，可以降低 DPI、隐藏月初或月底的空白周、分开导出 PNG，或改用 PDF。",
+  "ui_disabled": "已停用",
+  "ui_no_expiration": "不设期限",
+  "ui_disable_view": "停用网页",
+  "ui_enable_view": "启用网页",
+  "ui_new_published_view": "发布新网页",
+  "ui_creating_published_view": "创建发布网页",
+  "ui_edit_published_view": "编辑发布网页",
+  "ui_anyone_on_this_local_network_with_the_link_can_view_the_selected_content": "同一局域网中的任何人，只要获取链接，就能查看你选择的内容。",
+  "ui_this_address_and_its_settings_are_saved_but_nobody_can_open_it": "网址与设置已保留，目前无法通过此网址查看内容。",
+  "ui_disabling": "停用中…",
+  "ui_disable": "停用",
+  "ui_enabling": "启用中…",
+  "ui_enable": "启用",
+  "ui_save_changes": "保存更改",
+  "ui_publishing": "发布中…",
+  "ui_reuse_address": "沿用网址",
+  "ui_publish_web_view": "发布网页",
+  "ui_deleting": "删除中…",
+  "ui_board_sharing": "看板分享",
+  "ui_manage_board_sharing": "管理看板分享",
+  "ui_choose_a_board": "选择看板",
+  "ui_creating": "创建中…",
+  "ui_create_new_invitation": "创建新邀请",
+  "ui_create_invitation": "创建邀请",
+  "ui_connecting": "连接中…",
+  "ui_request_access": "申请访问权限",
+  "ui_syncing_with_owner": "正在与所有者同步…",
+  "ui_sync_conflict_both_versions_are_saved": "同步发生冲突，两个版本都已保留",
+  "ui_local_changes_are_waiting_to_sync": "本地更改等待同步",
+  "ui_sync_needs_attention": "同步需要处理",
+  "ui_background_sync_enabled": "已启用背景同步",
+  "ui_no_sync_yet_this_session": "此次尚未同步",
+  "ui_created_before_this_version": "创建于旧版 Cardbe",
+  "ui_hide_qr": "隐藏 二维码",
+  "ui_show_qr": "显示 二维码",
+  "ui_approval_requested": "已提出申请",
+  "ui_approved_device": "已批准的设备",
+  "ui_this_board": "此看板",
+  "ui_loading": "加载中…",
+  "ui_what_needs_doing": "有什么待办事项？",
+  "ui_note_title_optional": "笔记标题（选填）",
+  "ui_task_title": "任务标题",
+  "ui_details_optional": "详细内容（选填）",
+  "ui_capture_your_thought": "记下你的想法…",
+  "ui_saving": "保存中…",
+  "ui_new_note": "新建笔记",
+  "ui_this_share_no_longer_exists": "此分享已不存在。",
+  "ui_refresh_now": "立即刷新",
+  "ui_share_unavailable_cardbe": "无法打开共享看板 - Cardbe",
+  "ui_invitation_copied": "已复制邀请",
+  "ui_invitation_created": "已创建邀请",
+  "ui_device_approved": "已批准设备",
+  "ui_request_rejected": "已拒绝申请",
+  "ui_device_access_revoked": "已撤销设备访问权限",
+  "ui_access_restored": "已恢复访问权限",
+  "ui_access_request_sent": "已发送访问申请",
+  "ui_device_id_copied": "已复制设备 ID",
+  "ui_invitation_saved_but_sharing_is_offline": "已保存邀请，当前分享服务离线",
+  "ui_invitation_updated": "已更新邀请",
+  "ui_invitation_deleted": "已删除邀请",
+  "ui_published_view_updated": "已更新发布网页",
+  "ui_previous_web_address_reused": "已恢复原来的分享网址",
+  "ui_web_view_published": "已发布网页",
+  "ui_web_address_copied": "已复制网址",
+  "ui_published_view_disabled_you_can_enable_it_again_later": "已停用发布网页，之后可再次启用。",
+  "ui_published_view_enabled": "已启用发布网页",
+  "ui_published_view_deleted": "已删除发布网页",
+  "ui_note_deleted": "已删除笔记",
+  "ui_debug_information_copied": "已复制调试信息",
+  "ui_debug_information_exported": "已导出调试信息",
+  "ui_task_sharing_text_copied": "已复制任务分享文本",
+  "ui_only_boards_you_own_can_be_published": "只能发布自己拥有的看板",
+  "ui_access_was_declined_or_revoked": "访问申请被拒绝或访问权限已撤销",
+  "ui_sharing_took_too_long_please_try_again": "分享连接超时，请重试。",
+  "ui_shared_content_is_no_longer_available": "分享内容已无法使用",
+  "ui_sharing_was_stopped_for_a_link_whose_board_no_longer_exists": "来源看板已不存在，已停止该链接的分享。",
+  "ui_could_not_disable_outdated_share_content_close_cardbe_to_stop_sharing": "无法停用过期的分享内容，请关闭 Cardbe 以停止分享。",
+  "ui_download_the_new_version_from_github_releases": "请前往 GitHub Releases 下载新版。",
+  "ui_view_release": "查看新版",
+  "ui_later": "稍后",
+  "ui_create_a_column_before_importing_a_task": "请先创建列，再导入任务",
+  "ui_invalid_task_sharing_text": "任务分享文本的格式不正确",
+  "ui_couldn_t_copy_text_select_it_and_copy_manually": "无法复制文本，请选择后手动复制。",
+  "ui_referenced_card_no_longer_exists": "引用的卡片已不存在",
+  "ui_updating_published_views": "正在更新发布网页",
+  "ui_couldn_t_load_notes": "无法加载笔记",
+  "ui_couldn_t_create_note": "无法新建笔记",
+  "ui_couldn_t_save_note": "无法保存笔记",
+  "ui_couldn_t_delete_note": "无法删除笔记",
+  "ui_couldn_t_create_invitation": "无法创建邀请",
+  "ui_couldn_t_copy_invitation": "无法复制邀请",
+  "ui_couldn_t_load_invitations": "无法加载邀请",
+  "ui_couldn_t_update_device": "无法更新设备",
+  "ui_couldn_t_copy_device_id": "无法复制设备 ID",
+  "ui_couldn_t_update_invitation": "无法更新邀请",
+  "ui_couldn_t_delete_invitation": "无法删除邀请",
+  "ui_couldn_t_load_invitation": "无法加载邀请",
+  "ui_couldn_t_load_this_board_s_share_settings": "无法加载此看板的分享设置",
+  "ui_couldn_t_publish_the_web_view": "无法发布网页",
+  "ui_couldn_t_copy_the_link": "无法复制链接",
+  "ui_couldn_t_disable_the_published_view": "无法停用发布网页",
+  "ui_couldn_t_enable_the_published_view": "无法启用发布网页",
+  "ui_couldn_t_delete_the_published_view": "无法删除发布网页",
+  "ui_couldn_t_export_the_calendar": "无法导出日历",
+  "ui_couldn_t_load_diagnostic_information": "无法加载诊断信息。",
+  "ui_couldn_t_open_the_link": "无法打开链接",
+  "ui_couldn_t_open_the_log_folder": "无法打开日志文件夹",
+  "ui_couldn_t_copy_debug_information": "无法复制调试信息",
+  "ui_couldn_t_export_debug_information": "无法导出调试信息",
+  "ui_couldn_t_update_the_shared_board": "无法更新共享看板",
+  "ui_couldn_t_revoke_this_board_s_share_links": "无法撤销此看板的分享链接",
+  "ui_couldn_t_prepare_task_sharing_text": "无法生成任务分享文本",
+  "ui_couldn_t_open_github_releases": "无法打开 GitHub Releases",
+  "ui_couldn_t_check_for_updates": "无法检查更新",
+  "share_legacy_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "有 {countFormatted} 个旧版发布网页尚未指定来源看板。"
+      }
+    }
+  ],
+  "share_matching_tasks": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "找到 {countFormatted} 个符合条件的任务"
+      }
+    }
+  ],
+  "share_available_tasks": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "可选择 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "task_picker_column_filter": "按列筛选",
+  "task_picker_filtered_columns": [
+    {
+      "declarations": [
+        "input count",
+        "local countPlural = count: plural",
+        "local countFormatted = count: number"
+      ],
+      "selectors": ["countPlural"],
+      "match": {
+        "countPlural=*": "{countFormatted} 列"
+      }
+    }
+  ],
+  "export_matching_entries": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "找到 {countFormatted} 个符合条件的条目"
+      }
+    }
+  ],
+  "export_available_entries": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "可选择 {countFormatted} 个条目"
+      }
+    }
+  ],
+  "export_preparing_images": [
+    {
+      "declarations": ["input total", "local totalFormatted = total: number"],
+      "match": {
+        "total=*": "正在准备 {totalFormatted} 张图片…"
+      }
+    }
+  ],
+  "export_saving_images": [
+    {
+      "declarations": [
+        "input completed",
+        "input total",
+        "local completedFormatted = completed: number",
+        "local totalFormatted = total: number"
+      ],
+      "match": {
+        "completed=*": "正在保存第 {completedFormatted}/{totalFormatted} 张图片…"
+      }
+    }
+  ],
+  "export_png_success": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已导出 {countFormatted} 张日历 PNG"
+      }
+    }
+  ],
+  "export_success": "已导出 {format} 日历",
+  "export_choose_folder": "选择日历图片的保存文件夹",
+  "note_delete_confirm": "确定要删除“{name}”吗？",
+  "share_expires_date": "有效期限：{date}",
+  "share_last_synced": "上次同步：{time}",
+  "calendar_go_today": "跳转到今天",
+  "calendar_month_summary": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "本月有 {countFormatted} 个条目"
+      }
+    }
+  ],
+  "calendar_week_summary": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "本周有 {countFormatted} 个条目"
+      }
+    }
+  ],
+  "export_month_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "共 {countFormatted} 个月"
+      }
+    }
+  ],
+  "export_page_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "共 {countFormatted} 页"
+      }
+    }
+  ],
+  "export_image_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "共 {countFormatted} 张图片"
+      }
+    }
+  ],
+  "export_action": "导出 {format}",
+  "export_a4_landscape": "A4 横向",
+  "export_a3_landscape": "A3 横向",
+  "export_canvas_error": "无法使用图片绘制功能",
+  "export_png_data_error": "PNG 数据格式不正确",
+  "export_png_chunk_error": "PNG 块数据不正确",
+  "export_png_structure_error": "PNG 文件结构不正确",
+  "export_pdf_color_error": "PDF 颜色功能尚未初始化",
+  "export_pdf_page_error": "PDF 至少需要一页",
+  "export_font_empty": "系统未提供可用的字体",
+  "export_font_error": "无法加载 PDF 导出所需的系统字体",
+  "export_select_month": "请至少选择一个月份",
+  "export_large_confirm": "仍要导出",
+  "export_large_title": "文件很大，仍要导出吗？",
+  "export_too_large_error": "图片超过系统能生成的大小，请降低 DPI、减少月份，或改用 PDF。",
+  "export_filename_error": "所选文件夹中没有可用的文件名",
+  "export_pdf_document": "PDF 文档",
+  "export_png_image": "PNG 图片",
+  "time_hours": "时",
+  "time_minutes": "分",
+  "time_seconds": "秒",
+  "time_period": "时段",
+  "time_am": "上午",
+  "time_pm": "下午",
+  "color_saturation_brightness": "饱和度与亮度",
+  "tag_add": "添加标签…",
+  "chip_remove": "移除",
+  "color_slate": "灰蓝色",
+  "color_red": "红色",
+  "color_orange": "橙色",
+  "color_amber": "琥珀色",
+  "color_green": "绿色",
+  "color_cyan": "青色",
+  "color_blue": "蓝色",
+  "color_violet": "紫色",
+  "color_pink": "粉红色",
+  "share_sync_failed": "网页发布失败：{error}",
+  "share_sync_summary": [
+    {
+      "declarations": [
+        "input count",
+        "input time",
+        "local countFormatted = count: number"
+      ],
+      "match": {
+        "count=*": "已发布 {countFormatted} 个网页 · 上次发布：{time}"
+      }
+    }
+  ],
+  "share_stopped_named": "无法更新“{name}”的内容，已停止分享。",
+  "template_preview_named": "预览模板“{name}”",
+  "template_delete_confirm": "确定要删除模板“{name}”吗？",
+  "share_revoke_retry": "无法撤销分享链接，请重试。",
+  "share_revoke_delete": "无法撤销分享链接，请重试后再删除看板。",
+  "share_revoke_restore": "无法撤销分享链接，请重试后再恢复所有数据。",
+  "share_restore_stopped": "无法撤销分享链接，已停止恢复",
+  "quick_load_error": "无法加载数据，请重试。",
+  "quick_task_error": "无法添加任务，请重试。",
+  "quick_note_error": "无法添加笔记，请重试。",
+  "update_check_error": "无法检查应用更新：{error}",
+  "update_open_error": "无法打开 GitHub 版本页面：{error}",
+  "share_local_ready": "本地版本已准备好同步",
+  "share_owner_restored": "已采用所有者的版本，本地版本已另存",
+  "share_conflict_error": "请先处理已保存的同步冲突，再重新同步。",
+  "update_current": "{name} 已是最新版本",
+  "update_available": "{name} {version} 新版已推出",
+  "statistics_description": "当前看板的任务生命周期、列流转与归档活动。",
+  "statistics_loading": "正在加载统计数据…",
+  "statistics_load_error": "无法加载统计数据。",
+  "statistics_total_archived": "累计归档任务",
+  "statistics_all_time": "所有时间",
+  "statistics_archived_year": "年度归档任务",
+  "statistics_active_days": "有归档任务的天数",
+  "statistics_in_year": "{year} 年",
+  "statistics_longest_streak": "最长连续归档天数",
+  "statistics_streak_year": "{year} 年的连续归档天数",
+  "statistics_activity": "归档活动",
+  "statistics_intensity": "归档数量：0、1、2、3、4 个以上任务",
+  "statistics_less": "较少",
+  "statistics_more": "较多",
+  "statistics_yearly": "年度概览",
+  "statistics_lifecycle": "任务生命周期",
+  "statistics_lifecycle_description": "这个看板上的任务从创建到完成的情况。归档或移到完成列的任务算作完成。",
+  "statistics_done_column_named": "任务移到“{name}”或归档时算作完成。",
+  "statistics_done_column_none": "任务归档时算作完成。可以在列菜单中将某一列设为完成列。",
+  "statistics_range": "时间范围",
+  "statistics_range_days": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "近 {countFormatted} 天"
+      }
+    }
+  ],
+  "statistics_no_label": "无标签",
+  "statistics_completed": "完成",
+  "statistics_created": "创建",
+  "statistics_no_data": "尚无数据",
+  "statistics_previous_period": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "前一段期间：{countFormatted} 个"
+      }
+    }
+  ],
+  "statistics_lead_time_median": "完成所需时间中位数",
+  "statistics_lead_time_p85": "85% 在 {duration}内完成",
+  "statistics_lead_time_hint": "从创建到完成",
+  "statistics_on_time_rate": "准时完成率",
+  "statistics_on_time_detail": [
+    {
+      "declarations": [
+        "input count",
+        "input on_time",
+        "local countFormatted = count: number",
+        "local onTimeFormatted = on_time: number"
+      ],
+      "match": {
+        "count=*": "有截止时间的 {countFormatted} 个任务中，{onTimeFormatted} 个准时完成"
+      }
+    }
+  ],
+  "statistics_overdue_now": "当前逾期",
+  "statistics_overdue_detail": "尚未完成且已超过截止时间",
+  "statistics_unknown_created": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "有 {countFormatted} 个已完成任务缺少创建时间，未计入时间统计。"
+      }
+    }
+  ],
+  "statistics_weekly_flow": "每周创建与完成",
+  "statistics_flow_growing": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "图中这几周，创建比完成多 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "statistics_flow_shrinking": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "图中这几周，完成比创建多 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "statistics_flow_balanced": "图中这几周，创建与完成的任务一样多",
+  "statistics_week_summary": "{date} 当周：创建 {created}、完成 {completed}",
+  "statistics_lead_time_distribution": "完成所需时间",
+  "statistics_bucket_under_1_day": "不到 1 天",
+  "statistics_bucket_1_3_days": "1–3 天",
+  "statistics_bucket_3_7_days": "3–7 天",
+  "statistics_bucket_1_2_weeks": "1–2 周",
+  "statistics_bucket_2_weeks_1_month": "2 周至 1 个月",
+  "statistics_bucket_over_1_month": "超过 1 个月",
+  "statistics_completed_empty": "这段期间没有完成的任务。",
+  "statistics_aging": "搁置最久的任务",
+  "statistics_aging_description": "按创建至今的时间排序的未完成任务",
+  "statistics_aging_age": "已搁置 {duration}",
+  "statistics_aging_overdue": "逾期 {duration}",
+  "statistics_aging_empty": "目前没有未完成的任务。",
+  "statistics_by_label": "按标签",
+  "statistics_label": "标签",
+  "statistics_median_time": "时间中位数",
+  "statistics_by_label_description": "所选期间完成的任务，以及当前逾期的未完成任务。有多个标签的任务会在每个标签各算一次。",
+  "statistics_column_flow": "列流转",
+  "statistics_column_flow_description": "每天各列的任务数，以及从图表第一天起累计归档的任务",
+  "statistics_recorded_since": "这台设备自 {date} 起记录任务移动。",
+  "statistics_flow_empty": "在这台设备添加、移动或归档任务后，才会开始有数据。",
+  "statistics_archived": "累计归档",
+  "statistics_other_columns": "其他列",
+  "statistics_column_times": "各列停留时间",
+  "statistics_column_times_description": "按所选期间内离开列的记录计算。退回是移到前面列的次数，按当前的列顺序判断。",
+  "statistics_flow_keyboard_hint": "用左右方向键查看每天的数字。",
+  "statistics_column": "列",
+  "statistics_current": "当前",
+  "statistics_p85": "85% 内",
+  "statistics_backflow": "退回",
+  "statistics_bottleneck": "瓶颈",
+  "statistics_done_column": "完成列",
+  "statistics_reopen_rate": "重新打开率",
+  "statistics_reopen_detail": [
+    {
+      "declarations": [
+        "input count",
+        "input reopened",
+        "local countFormatted = count: number",
+        "local reopenedFormatted = reopened: number"
+      ],
+      "match": {
+        "count=*": "完成 {countFormatted} 次，重新打开 {reopenedFormatted} 次"
+      }
+    }
+  ],
+  "export_document_title": "日历导出",
+  "export_month_label": "第 {month} 个月",
+  "task_move_board": "移至其他看板",
+  "task_add_to_flow": "添加到白板",
+  "task_add_to_flow_done": "已添加到“{name}”。",
+  "task_add_to_flow_exists": "这张卡片已在“{name}”上。",
+  "task_add_to_flow_done_count": [
+    {
+      "declarations": [
+        "input name",
+        "input count",
+        "local countFormatted = count: number"
+      ],
+      "match": {
+        "count=*": "已将 {countFormatted} 个任务添加到“{name}”。"
+      }
+    }
+  ],
+  "task_add_to_flow_exists_all": "选择的任务都已在“{name}”上。",
+  "task_move_board_title": "将任务移至其他看板",
+  "task_move_board_description": "将“{name}”移至其他可编辑的看板。移动后会清除当前看板的撤销记录，且无法撤销此操作。",
+  "task_move_board_empty": "没有其他可编辑的看板。",
+  "task_move_columns_loading": "正在加载列…",
+  "task_move_column_empty": "请先在目标看板创建列，再移动任务。",
+  "task_move_columns_error": "无法加载列。",
+  "task_moving": "正在移动…",
+  "task_move_action": "移动任务",
+  "task_moved_board": "已将任务移至其他看板",
+  "task_template_saved": "已保存模板",
+  "task_template_updated": "已更新模板",
+  "task_template_deleted": "已删除模板",
+  "share_open_publish": "打开网页发布。{detail}",
+  "backup_file_type": "Cardbe 完整备份",
+  "backup_invalid": "这不是有效的 Cardbe 完整备份",
+  "backup_restore_confirm": "确定要从这份备份恢复所有数据吗？这会替换所有看板与笔记。现有的局域网分享链接将永久失效，且不会恢复。",
+  "backup_restore_revoked_error": "恢复失败。现有的局域网分享链接已撤销，但看板数据尚未被替换。",
+  "backup_restore_error": "无法恢复所有数据",
+  "app_loading": "Cardbe 正在加载",
+  "tray_toggle_floating_tasks": "显示/隐藏浮动窗口",
+  "settings_shortcuts_title": "全局快捷键",
+  "settings_shortcuts_description": "在任何程序中都能使用。单击快捷键即可修改，按 Esc 取消。",
+  "settings_shortcuts_paused": "全局快捷键已关闭，打开后才能在其他程序中使用。",
+  "settings_shortcut_recording": "请按下组合键…",
+  "settings_shortcut_none": "已停用",
+  "settings_shortcut_options_for": "“{action}”快捷键选项",
+  "settings_shortcut_reset": "恢复默认",
+  "settings_shortcut_disable": "停用",
+  "settings_shortcut_modifier_required": "请用 Ctrl 或 Alt 搭配英文字母、数字或 F1–F24。",
+  "settings_shortcut_assigned_to": "{shortcut} 已分配给“{action}”。",
+  "settings_shortcut_take_over": "改为指派到这里",
+  "settings_shortcut_inactive": "这个快捷键已被其他程序占用，请换一组。",
+  "tray_enable_shortcuts": "启用全局快捷键",
+  "tray_show": "显示 Cardbe",
+  "tray_quit": "结束 Cardbe",
+  "notification_expired_title": "任务已逾期 — {board}",
+  "notification_expired_body": "任务“{task}”已超过截止时间",
+  "notification_reminder_title": "任务即将到期 — {board}",
+  "notification_reminder_body": "任务“{task}”快到截止时间了",
+  "notification_more_title": "还有其他任务到期",
+  "notification_more_body": "打开 Cardbe 查看其他即将到期或已逾期的任务",
+  "notification_settings": "通知设置",
+  "notification_due_enabled": "任务到期时通知",
+  "notification_reminder_label": "提前提醒",
+  "notification_reminder_off": "仅在到期时",
+  "notification_reminder_minutes": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 分钟前"
+      }
+    }
+  ],
+  "notification_reminder_hours": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 小时前"
+      }
+    }
+  ],
+  "notification_reminder_days": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 天前"
+      }
+    }
+  ],
+  "task_id_invalid": "任务标识符无效：{value}",
+  "column_id_invalid": "列标识符无效：{value}",
+  "share_join_error": "无法加入分享看板",
+  "link_open_error": "无法打开链接",
+  "common_search": "搜索",
+  "common_unknown_error": "发生未知错误。",
+  "command_title": "命令面板",
+  "command_description": "搜索要执行的命令",
+  "share_name_required": "请输入分享看板的名称",
+  "share_name_limit": "看板名称不能超过 {count} 个字符",
+  "share_column_required": "请至少选择一个要分享的列",
+  "share_column_limit": "每份分享最多可包含 {count} 列",
+  "share_task_limit": "每份分享最多可包含 {count} 个任务",
+  "share_link_invalid": "请输入有效的 Cardbe 分享链接或分享标识符",
+  "task_transfer_incomplete": "任务分享文本不完整",
+  "task_transfer_version": "不支持此任务分享版本",
+  "task_transfer_labels_invalid": "任务标签数量无效",
+  "task_transfer_checklist_invalid": "任务检查清单项数量无效",
+  "task_transfer_recurrence_invalid": "任务重复设置无效",
+  "task_transfer_unexpected": "任务分享文本含有非预期的数据",
+  "task_transfer_large": "任务分享文本过大",
+  "task_transfer_invalid": "任务分享文本无效",
+  "task_transfer_unsupported": "这不是支持的 Cardbe 任务分享文本",
+  "task_transfer_damaged": "任务分享文本无效或已损坏",
+  "import_object_required": "导入文件必须包含 JSON 对象",
+  "import_collections_required": "导入文件必须包含列与归档数组",
+  "share_switch_error": "切换看板前无法更新分享：{error}",
+  "statistics_year_summary": [
+    {
+      "declarations": [
+        "input count",
+        "input year",
+        "local countFormatted = count: number"
+      ],
+      "match": {
+        "count=*": "{year} 年归档了 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "statistics_day_summary": [
+    {
+      "declarations": [
+        "input count",
+        "input date",
+        "local countFormatted = count: number"
+      ],
+      "match": {
+        "count=*": "{date}：归档了 {countFormatted} 个任务"
+      }
+    }
+  ],
+  "share_request_access_again": "再次申请访问",
+  "share_connection_settings": "连接设置",
+  "share_back_to_sharing": "返回看板分享",
+  "share_access_unavailable": "目前无法访问。",
+  "share_first_board": "分享第一个看板",
+  "share_first_board_description": "创建邀请并传给信任的人，再于此批准对方的设备。",
+  "share_access_revoked": "访问权限已撤销",
+  "share_enabled": "启用分享",
+  "share_settings_help": "关闭后，使用此邀请的设备都会停止同步。",
+  "note_open_page": "在笔记页面打开",
+  "note_resize_list": "调整笔记列表宽度",
+  "note_show_list": "显示笔记列表",
+  "note_hide_list": "隐藏笔记列表",
+  "editor_expand": "展开",
+  "editor_collapse": "折叠",
+  "share_creation_date_unavailable": "无法获取创建日期",
+  "share_connection_details_unavailable": "目前无法获取连接信息，将于下次检查时更新。",
+  "share_network_direct": "仅直接连接",
+  "share_network_relay": "仅中继连接",
+  "share_network_choose": "选择连接模式",
+  "share_network_save_error": "无法保存连接设置",
+  "share_network_load_error": "无法加载连接设置",
+  "share_network_port_error": "监听端口无效：请输入 0 到 65535 之间的整数。",
+  "share_load_retry": "无法加载分享，请再试一次。",
+  "share_direct_ip": "直接 IP 连接",
+  "share_direct_addresses": "直接连接 IP 地址",
+  "share_relay_servers": "中继服务器",
+  "share_custom_transport": "自定义传输方式",
+  "share_loading_settings": "正在加载设置…",
+  "share_network_method": "连接方式",
+  "share_network_mode": "连接模式",
+  "share_network_automatic": "自动（建议）",
+  "share_network_manual": "使用邀请与手动地址",
+  "share_network_find": "自动发现（建议）",
+  "share_network_advanced": "高级地址与服务",
+  "share_network_customized": "已自定义",
+  "share_network_addresses": "设备地址",
+  "share_network_port": "UDP 监听端口",
+  "share_network_fixed_addresses": "此设备的固定地址",
+  "share_network_relay_urls": "中继服务网址",
+  "share_network_discovery_urls": "发现服务网址",
+  "share_network_applying_changes": "正在应用更改…",
+  "share_network_unapplied": "更改尚未应用，应用时可能短暂中断连接。",
+  "share_network_retry_activate": "设置已保存，请重试以启用。",
+  "share_network_applied": "设置已应用，看板正在重新连接。",
+  "share_network_no_changes": "没有尚未应用的更改",
+  "share_network_defaults": "恢复默认值",
+  "share_network_applying": "正在应用…",
+  "share_network_retry": "重试",
+  "share_network_apply": "应用",
+  "share_network_retrying": "正在重试…",
+  "share_connection_last": "上次使用的连接",
+  "share_network_automatic_help": "优先直接连接，必要时改走加密中继。",
+  "share_network_direct_help": "不经中继，可能被防火墙阻止。",
+  "share_network_relay_help": "一律通过加密中继连接。",
+  "share_network_disabled_help": "请选择连接模式以允许连接。",
+  "share_network_discovery_help": "停用后，设备地址改变时可能需要新的邀请才能重新连接。",
+  "share_network_port_help": "0 为自动选择；需要端口转发时再设置固定端口。",
+  "share_network_fixed_help": "每行一个 IP:端口，留空为自动。",
+  "share_network_enable_direct": "需启用直接连接。",
+  "share_network_relay_help_urls": "每行一个网址，留空使用默认服务。",
+  "share_network_enable_relay": "需启用中继连接。",
+  "share_network_discovery_help_urls": "每行一个网址，留空使用默认服务。",
+  "share_network_enable_discovery": "需启用自动发现。",
+  "share_network_enable_transport": "请启用直接或中继连接，让设备能够传输数据。",
+  "share_network_discard": "放弃更改",
+  "share_disabled_invitation_help": "此邀请已停用。批准结果会保存，但需启用分享后此设备才能同步。",
+  "share_no_pending": "目前没有待批准的设备。",
+  "share_created_date": "创建于 {date}",
+  "share_access_removed_help": "本地副本仍保留。请重新申请访问，或请所有者启用邀请。",
+  "share_invitation_settings": "邀请设置 · {permission}",
+  "share_permission_for": "{name} 的访问权限",
+  "share_pending_filter": "有待批准的设备申请（{count}）",
+  "share_owner_sync": "每个看板都会与其所有者同步。",
+  "share_manage_auto_help": "新设备需经你批准才能访问。",
+  "share_connection_observed": "检测时间：{time}",
+  "share_connection_paths": "技术信息（{count} 条网络路径）",
+  "share_connection_path_unknown": "尚未获取连接路径。",
+  "share_connection_none": "这次打开后尚未连接。",
+  "share_loading_invitations": "正在加载邀请…",
+  "share_boards_need_access": "{count} 个共享看板需要访问权限",
+  "task_expand_description": "展开描述编辑器",
+  "editor_expanded_description": "已展开的文本编辑器",
+  "task_collapse_description": "折叠描述编辑器",
+  "task_dialog_mode": "卡片模式",
+  "task_mode_view": "查看",
+  "task_description_expand": "展开描述",
+  "task_description_collapse": "折叠描述",
+  "markdown_show_all": "显示全部",
+  "markdown_show_less": "折叠",
+  "markdown_expand_code": "显示完整代码",
+  "markdown_collapse_code": "折叠代码",
+  "markdown_outline": "大纲",
+  "markdown_expand_section": "展开段落：{title}",
+  "markdown_collapse_section": "折叠段落：{title}",
+  "markdown_edit_hint": "双击段落即可直接编辑",
+  "markdown_copy_code": "复制代码",
+  "markdown_code_copied": "已复制",
+  "markdown_copy_code_error": "无法复制代码",
+  "markdown_zoom_in": "放大",
+  "markdown_zoom_out": "缩小",
+  "markdown_zoom_reset": "重置缩放",
+  "markdown_view_full": "全屏查看",
+  "editor_live_preview": "实时预览",
+  "editor_split_preview": "并排预览",
+  "editor_preview_empty": "尚无可预览的内容。",
+  "editor_named_preview": "{name}预览",
+  "editor_markdown_content": "Markdown 内容",
+  "editor_placeholder": "开始输入…",
+  "task_description_length": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 字"
+      }
+    }
+  ],
+  "editor_stats": [
+    {
+      "declarations": [
+        "input characters",
+        "input lines",
+        "local charactersFormatted = characters: number",
+        "local linesFormatted = lines: number"
+      ],
+      "match": {
+        "characters=*, lines=*": "{charactersFormatted} 字 · {linesFormatted} 行"
+      }
+    }
+  ],
+  "diagnostics_zip_archive": "ZIP 压缩包",
+  "share_access_request_error": "无法申请访问权限",
+  "share_service_unavailable": "分享服务目前无法使用，请稍后再试。",
+  "update_network_error": "无法连接到 GitHub，请检查网络连接后再试。",
+  "update_release_data_error": "GitHub 返回的版本信息无效。",
+  "error_note_not_found": "这条笔记已不存在。",
+  "error_note_content_required": "请输入笔记标题或内容。",
+  "error_template_not_found": "这个模板已不存在。",
+  "error_template_name_required": "请输入模板名称。",
+  "error_task_title_required": "请输入任务标题。",
+  "error_invalid_argument": "请求内容无效，请再试一次。",
+  "error_invalid_import": "这个文件不是有效的 Cardbe 数据。",
+  "error_unsupported_backup_version": "不支持这个备份版本。",
+  "error_board_name_invalid": "请输入看板名称。",
+  "error_invite_not_found": "这个邀请已不存在。",
+  "error_invite_disabled": "请先启用这个邀请再复制。",
+  "error_invite_invalid": "这个邀请无效或不受支持。",
+  "error_invite_already_joined": "你已加入这个邀请。",
+  "error_device_request_not_found": "这个设备的访问申请已不存在。",
+  "error_sync_conflict_not_found": "目前没有待处理的同步冲突。",
+  "error_lan_unavailable": "请连接到专用局域网后再分享看板。",
+  "error_share_link_disabled": "这个分享链接已停用，请创建新链接。",
+  "error_share_snapshot_invalid": "无法分享这份看板数据，请检查看板名称与列。",
+  "error_share_limit_exceeded": "看板超过分享限制，请减少列、任务或内容。",
+  "error_share_expiration_invalid": "请选择有效且尚未到期的日期。",
+  "error_calendar_font_not_found": "找不到兼容的系统字体。请安装 Noto Sans CJK，以便将中文等文字导出为 PDF。",
+  "error_external_url_invalid": "只能打开 HTTP 或 HTTPS 链接。",
+  "error_shortcut_unavailable": "这个快捷键已被其他程序使用，请换一组。",
+  "error_shortcut_already_assigned": "这个快捷键已分配给 Cardbe 的其他功能。",
+  "error_internal": "发生错误，请再试一次。",
+  "error_task_not_found": "这项任务已不存在。",
+  "error_board_not_found": "这个看板已不存在。",
+  "error_board_link_unavailable": "所有者更新 Cardbe 并完成同步后，才能复制这个看板的链接。",
+  "error_column_not_found": "该列已不存在。",
+  "error_board_name_required": "请输入看板名称。",
+  "error_last_board_required": "至少需要保留一个看板。",
+  "error_stale_board_request": "看板或数据已更改，请再试一次。",
+  "error_permission_denied": "你没有权限进行这项更改。",
+  "error_nothing_to_undo": "没有可撤销的更改。",
+  "error_plugin_permission_denied": "插件没有执行这项操作的权限。",
+  "error_plugin_network_blocked_address": "插件的连接目标指向本地回环、链路本地或保留地址，Cardbe 一律阻止这类连接。",
+  "error_plugin_network_redirect": "服务器响应了重定向，插件无法跟随。请确认设置的网址就是最终网址。",
+  "plugin_failure_invalid_component": "插件的组件无效或不兼容。",
+  "plugin_failure_network": "插件的网络请求失败。",
+  "plugin_failure_resource_limit": "插件超过资源使用上限。",
+  "plugin_failure_resource_memory": "插件需要的内存超过这个实例的上限。可以在实例设置中调高内存上限。",
+  "plugin_failure_resource_http_requests": "插件单次运行的网络请求数超过这个实例的上限。可以在实例设置中调高。",
+  "plugin_failure_resource_http_request_size": "插件发送的网络请求太大。",
+  "plugin_failure_resource_http_response_size": "插件收到的网络响应太大。",
+  "plugin_failure_resource_output": "插件单次运行返回的更改太多。",
+  "plugin_failure_resource_config": "这个实例的设置内容太大。",
+  "plugin_failure_resource_component": "插件的组件文件太大。",
+  "plugin_failure_timeout": "插件运行超时。可以在实例设置中调高运行时间上限。",
+  "plugin_failure_wasm_trap": "插件因 WebAssembly 运行时错误而中止。",
+  "plugin_failure_invalid_guest_error": "插件返回未声明或无效的错误代码。",
+  "plugin_failure_invalid_credential": "已保存的凭据格式无效，请重新输入这个实例的凭据。",
+  "plugin_error_details": "{message} 错误代码：{code}。",
+  "error_plugin_execution_failed": "插件无法完成这项操作，请再试一次。",
+  "ui_access_restored_conflict": "已恢复访问权限。请先解决冲突再同步。",
+  "share_network_fixed_port_error": "使用固定 IP 地址前，请先设置固定监听端口。",
+  "share_network_direct_addresses_error": "请输入有效的 IP 地址与端口，例如 192.168.1.20:12345 或 [2001:db8::1]:12345。",
+  "share_network_relay_urls_error": "请输入有效的中继网址，例如 https://relay.example.com。",
+  "share_network_discovery_urls_error": "请输入有效的发现服务网址，例如 https://discovery.example.com。",
+  "editor_formatting": "文本格式",
+  "editor_undo": "撤销",
+  "editor_redo": "重做",
+  "editor_heading_1": "标题一",
+  "editor_heading_2": "标题二",
+  "editor_heading_3": "标题三",
+  "editor_bold": "粗体",
+  "editor_italic": "斜体",
+  "editor_strike": "删除线",
+  "editor_inline_code": "行内代码",
+  "editor_inline_code_help": "行内代码：将句子中的文本设为代码格式",
+  "editor_remove_link": "移除链接",
+  "editor_add_link": "添加链接",
+  "editor_bullet_list": "无序列表",
+  "editor_numbered_list": "有序列表",
+  "editor_task_list": "待办列表",
+  "editor_blockquote": "引用块",
+  "editor_code_block": "代码块",
+  "editor_image_loading": "正在加载图片…",
+  "editor_image_unavailable": "无法加载图片",
+  "editor_image": "图片",
+  "editor_math_inline": "行内公式",
+  "editor_math_block": "公式块",
+  "editor_math_edit": "编辑公式",
+  "editor_math_edit_label": "编辑公式：{formula}",
+  "editor_math_source": "LaTeX 公式",
+  "editor_math_help": "输入 LaTeX，不需加上美元符号。预览会随输入实时更新。",
+  "editor_slash_math_inline_description": "插入行内 LaTeX 公式",
+  "editor_slash_math_block_description": "插入 LaTeX 公式块",
+  "editor_mermaid": "Mermaid 图表",
+  "editor_slash_mermaid_description": "编辑 Mermaid 源代码并预览图表",
+  "editor_mermaid_error": "无法显示此图表，以下保留源代码。",
+  "editor_mermaid_stale": "图表语法有误，当前显示上一次的结果。",
+  "editor_horizontal_rule": "分隔线",
+  "editor_table": "表格",
+  "editor_insert_table": "插入表格",
+  "editor_table_add_row_above": "在上方插入行",
+  "editor_table_add_row_below": "在下方插入行",
+  "editor_table_add_column_left": "在左侧插入列",
+  "editor_table_add_column_right": "在右侧插入列",
+  "editor_table_delete_row": "删除行",
+  "editor_table_delete_column": "删除列",
+  "editor_table_delete": "删除表格",
+  "editor_table_align": "列对齐",
+  "editor_table_align_default": "默认",
+  "editor_table_align_left": "靠左",
+  "editor_table_align_center": "居中",
+  "editor_table_align_right": "靠右",
+  "editor_link_description": "输入所选文本的链接网址。",
+  "editor_link_url": "链接网址",
+  "editor_link_required": "请输入链接网址。",
+  "editor_link_invalid": "不允许使用此网址，请输入安全的链接网址。",
+  "editor_controls": "编辑器控制项",
+  "editor_settings": "编辑器设置",
+  "editor_mode": "编辑模式",
+  "editor_rich_text": "格式化文本",
+  "editor_plain_text": "纯文本",
+  "editor_plain_text_view": "纯文本视图",
+  "editor_plain_code": "纯文本代码",
+  "editor_edit": "编辑",
+  "editor_preview": "预览",
+  "editor_code_language": "编程语言",
+  "editor_search_language": "搜索编程语言…",
+  "editor_search_code_language": "搜索编程语言",
+  "editor_reference_card": "引用卡片",
+  "editor_no_cards": "找不到卡片。",
+  "editor_paragraph": "文本",
+  "editor_slash_commands": "块命令",
+  "editor_slash_paragraph_description": "正文",
+  "editor_slash_heading_1_description": "大标题",
+  "editor_slash_heading_2_description": "中标题",
+  "editor_slash_heading_3_description": "小标题",
+  "editor_slash_bullet_list_description": "创建无序列表",
+  "editor_slash_numbered_list_description": "创建有序列表",
+  "editor_slash_task_list_description": "创建待办列表",
+  "editor_slash_blockquote_description": "引用他人的话",
+  "editor_slash_code_block_description": "编写代码块",
+  "editor_slash_horizontal_rule_description": "用分隔线区分内容",
+  "editor_slash_table_description": "用行和列整理内容",
+  "share_access_terminated": "此共享看板的访问权限已永久撤销。",
+  "share_replacement_board_name": "我的看板",
+  "share_invitation_deleted_error": "此共享看板的邀请已删除。",
+  "share_removed_notice_title": "共享看板已移除",
+  "share_removed_notice_invitation": "所有者已删除“{name}”的邀请，此设备上的副本与尚未同步的修改已清除。",
+  "share_removed_notice_revoked": "所有者已撤销你对“{name}”的访问权限，此设备上的副本与尚未同步的修改已清除。",
+  "share_removed_notice_switched": "已切换至“{name}”。",
+  "share_removed_notice_acknowledge": "我知道了",
+  "unsaved_changes_title": "要放弃尚未保存的更改吗？",
+  "unsaved_changes_description": "你的更改尚未保存，现在离开将会失去这些修改。",
+  "unsaved_changes_keep_editing": "继续编辑",
+  "unsaved_changes_discard": "放弃并离开",
+  "theme_title": "外观",
+  "theme_load_error": "无法加载外观设置",
+  "share_restore_error": "无法恢复看板分享",
+  "theme_description": "选择主题。“跟随系统”只会按操作系统的外观设置，自动切换经典浅色与深色。",
+  "theme_system": "跟随系统",
+  "theme_morandi_sage": "鼠尾草",
+  "theme_morandi_rose": "玫瑰",
+  "theme_morandi_blue": "雾蓝",
+  "theme_morandi_sand": "沙色",
+  "theme_morandi_dark_sage": "深色鼠尾草",
+  "theme_morandi_dark_blue": "深色雾蓝",
+  "theme_morandi_dark_mauve": "深色藕紫",
+  "theme_morandi_dark_cocoa": "深色可可",
+  "link_preview_unavailable": "无法获取网页预览",
+  "link_preview_loading": "正在加载链接预览",
+  "plugin_title": "插件",
+  "plugin_description": "安装插件并管理各自的同步设置。",
+  "plugin_manifest": "插件清单文件",
+  "plugin_install": "安装或更新插件包",
+  "plugin_refresh": "刷新",
+  "plugin_safe_mode": "安全模式",
+  "plugin_safe_mode_help": "暂停所有插件运行。",
+  "plugin_empty": "尚未安装插件。",
+  "plugin_add_instance": "添加实例",
+  "plugin_enabled": "启用",
+  "plugin_run": "立即运行",
+  "plugin_cancel_run": "取消运行",
+  "plugin_logs": "运行记录与日志",
+  "plugin_last_run": "上次运行：{time}",
+  "plugin_never": "尚无记录",
+  "plugin_schedule_summary": "每 {seconds} 秒运行一次 · 下次运行：{time}",
+  "plugin_manual_only": "仅手动运行",
+  "plugin_target_board": "目标看板",
+  "plugin_choose_board_first": "请先选择目标看板",
+  "plugin_columns_empty_help": "请先在目标看板创建列，再回来选择。",
+  "plugin_select": "请选择",
+  "plugin_interval": "运行间隔（秒）",
+  "plugin_interval_help": "设为 0 表示仅手动运行；定时运行需至少间隔 {seconds} 秒。",
+  "plugin_limits": "运行资源上限",
+  "plugin_limits_help": "只有在这个插件单次运行不够用时才需要调高。数值越大，单次运行可能占用越多时间、网络请求或内存。",
+  "plugin_limit_timeout": "运行时间上限（秒）",
+  "plugin_limit_timeout_help": "可设置 {min} 至 {max} 秒，默认 {default} 秒。",
+  "plugin_limit_http_requests": "单次运行的网络请求数",
+  "plugin_limit_http_requests_help": "可设置 {min} 至 {max} 个，默认 {default} 个。",
+  "plugin_limit_board_queries": "单次运行读取看板的次数",
+  "plugin_limit_board_queries_help": "可设置 {min} 至 {max} 次，默认 {default} 次。",
+  "plugin_limit_memory": "内存上限",
+  "plugin_limit_memory_option": "{size} MB",
+  "plugin_limit_memory_help": "默认 {size} MB。多个插件同时运行时，会各自占用内存。",
+  "plugin_limits_reset": "恢复默认值",
+  "plugin_permissions": "权限",
+  "plugin_approved_domains": "已允许的主机",
+  "plugin_no_approved_domains": "尚未允许任何主机",
+  "plugin_credentials_help": "凭据只会发送到下列路径：",
+  "plugin_credential_scope_header": "{domain}{path}：通过 {header} 发送“{credential}”。",
+  "plugin_credential_scope": "{domain}{path}：使用“{credential}”作为 Bearer token。",
+  "plugin_credential_scope_public": "{domain}{path}：不带凭据。",
+  "plugin_update_credentials": "凭据规则已更改，需重新输入各实例的凭据。",
+  "plugin_permissions_help": "勾选允许连接的主机，取消勾选即撤销。",
+  "plugin_pending_permissions": "插件待授权（{count}）",
+  "plugin_domain_request_title": "允许此插件连接吗？",
+  "plugin_domain_request_description": "“{name}”想连接到 {domain}。",
+  "plugin_domain_request_help": "只允许此主机与端口，可随时在插件设置撤销。",
+  "plugin_domain_request_private_network": "一并允许内部网络地址",
+  "plugin_domain_request_private_network_help": "仅限公司内网或 VPN 上信任的自建服务。",
+  "plugin_private_network_request_title": "允许连接到内部网络吗？",
+  "plugin_private_network_request_description": "“{name}”要连接的 {domain} 指向内部网络地址。",
+  "plugin_private_network_request_help": "只在你信任 {domain} 时允许，例如公司内网或 VPN 上的自建服务。",
+  "plugin_allow_private_network": "允许 {domain} 使用内部网络地址",
+  "plugin_private_network_domain": "{domain}（内部网络）",
+  "plugin_domain_allow": "允许并记住",
+  "plugin_domain_deny": "拒绝并暂停",
+  "plugin_review_domain": "检查连接授权",
+  "plugin_awaiting_permission": "等待连接授权",
+  "plugin_remove_host": "移除主机 {domain}",
+  "plugin_allow_api_domain": "允许连接到 {domain}",
+  "plugin_api_permissions_empty": "尚未允许任何主机，插件首次连接时会询问。",
+  "plugin_grant_board": "允许此实例读取及修改所选看板的任务。",
+  "plugin_secret_saved": "已保存，留空即保留原值。",
+  "plugin_secret_help": "机密数据会分开保存，保存后不会再次显示。",
+  "plugin_field_invalid": "请检查此字段的值。",
+  "plugin_name_required": "请填写实例名称。",
+  "plugin_consent_required": "请勾选允许读取及修改所选看板的任务，再保存。",
+  "plugin_remove_help": "确定要移除此插件包或实例吗？已导入的任务会保留，并解除与插件来源的关联。",
+  "plugin_no_runs": "尚无运行记录。",
+  "plugin_running": "运行中",
+  "plugin_success": "运行成功",
+  "plugin_failed": "运行失败",
+  "plugin_cancelled": "已取消",
+  "plugin_interrupted": "已中断",
+  "plugin_manual_trigger": "手动运行",
+  "plugin_schedule_trigger": "定时运行",
+  "plugin_run_counts": "新增：{created} · 更新：{updated}",
+  "plugin_duration": "运行时间：{seconds} 秒",
+  "plugin_log_count": "{code}：{count}",
+  "plugin_log_text": "[{level}] {message}",
+  "plugin_log_level_debug": "调试",
+  "plugin_log_level_info": "信息",
+  "plugin_log_level_warn": "警告",
+  "plugin_log_level_error": "错误",
+  "plugin_run_list": "运行记录",
+  "plugin_run_id": "运行 ID：{id}",
+  "plugin_no_logs": "这次运行没有留下日志。",
+  "plugin_log_filter": "按等级筛选日志",
+  "plugin_logs_filtered_empty": "没有符合所选等级的日志。",
+  "plugin_install_source": "插件包来源",
+  "plugin_installed_packages": "已安装的插件",
+  "plugin_installing": "正在处理插件包…",
+  "plugin_install_success": "已安装 {name}，可在下方添加设置。",
+  "plugin_install_failed": "无法安装或更新插件包",
+  "plugin_source_local": "本地文件",
+  "plugin_source_url": "URL",
+  "plugin_local_help": "或点击文件。使用 manifest 时，component.wasm 需在同一文件夹。",
+  "plugin_drop_file": "将 ZIP 或 manifest 拖入此处",
+  "plugin_choose_file": "选择文件…",
+  "plugin_package_file": "插件包（ZIP 或清单文件）",
+  "plugin_package_url": "插件 ZIP 下载链接",
+  "plugin_install_url": "从链接打开插件包",
+  "plugin_package_help": "HTTPS 的 ZIP 链接（例如 GitHub Release 附件），需包含 manifest.json 与 component.wasm。",
+  "plugin_update": "更新",
+  "plugin_update_title": "更新 {name}",
+  "plugin_update_help": "设置、凭据、定时计划、记录与已导入的任务都会保留。",
+  "plugin_update_versions": "版本 {current} → {next}",
+  "plugin_update_added_domains": "新增的 API 域名",
+  "plugin_update_custom_domains": "新版支持自定义 API 域名，连接前仍需你允许。",
+  "plugin_update_changed_settings": "新增、更改或移除的设置",
+  "plugin_update_review_help": "所有实例会先暂停，检查并保存设置后再启用；新主机仍需另外允许。",
+  "plugin_update_instance_review": "更新后已暂停。请先检查并保存设置，再启用此实例。",
+  "plugin_update_success": "插件已更新。若有暂停的实例，请先检查设置再启用。",
+  "plugin_update_working": "正在验证或应用更新…",
+  "plugin_update_not_newer": "请选择比已安装版本更新的插件包。",
+  "plugin_update_busy": "此插件正在运行，请等待完成或取消运行后再重试更新。",
+  "plugin_update_stale": "插件版本或更新预览已更改，请关闭此窗口并重新打开后再试。",
+  "plugin_package_invalid": "这个插件包无效。",
+  "plugin_package_archive_too_large": "插件包超过 80 MiB 的大小上限。",
+  "plugin_package_archive_unreadable": "无法读取 ZIP 文件，请确认文件完整且是有效的 ZIP 压缩包。",
+  "plugin_package_archive_too_many_entries": "ZIP 文件内的条目超过 256 个。",
+  "plugin_package_unsafe_path": "插件包内有重复、链接或不安全的文件路径。",
+  "plugin_package_manifest_missing": "插件包中找不到 manifest.json。",
+  "plugin_package_manifest_duplicate": "ZIP 文件内有多个 manifest.json，请只保留一个。",
+  "plugin_package_component_missing": "manifest.json 同一层找不到 component.wasm。",
+  "plugin_package_manifest_too_large": "manifest.json 超过 64 KiB 的大小上限。",
+  "plugin_package_component_too_large": "component.wasm 超过 64 MiB 的大小上限。",
+  "plugin_package_manifest_malformed": "manifest.json 不是有效的 JSON，或缺少必要字段（id、name、version、api_version、storage_schema_version）。",
+  "plugin_package_invalid_id": "manifest.json 的插件 ID 无效，只能使用小写英文字母、数字、连字符或下划线。",
+  "plugin_package_invalid_version": "插件版本必须是 x.y.z 格式的正式版本，例如 1.0.0。",
+  "plugin_package_unsupported_api": "这个插件包使用的插件 API 版本，当前的 Cardbe 不支持。",
+  "plugin_package_unsupported_api_version": "这个插件包使用插件 API {version}，当前的 Cardbe 不支持。请改用支持的 API 版本重新构建插件。",
+  "plugin_package_unsupported_storage_schema": "这个插件包使用的存储结构版本不受支持。",
+  "plugin_package_unsupported_manifest_version": "这个插件包的 manifest_version 不受支持。",
+  "plugin_package_invalid_domains": "manifest.json 的 domains 无效，最多 16 个不重复的小写主机名，不要加 https://，可在后面加上“:端口”。",
+  "plugin_package_invalid_codes": "manifest.json 的错误代码或日志代码无效，各自最多 64 个，且需为大写代码。",
+  "plugin_package_legacy_credentials": "未设置 http_credentials 的插件包最多只能有一个机密字段，且必须刚好声明一个域名。",
+  "plugin_package_invalid_settings": "manifest.json 中有设置字段的定义无效。",
+  "plugin_package_invalid_setting": "manifest.json 中“{setting}”设置字段的定义无效，请检查类型、选项、范围与默认值。",
+  "plugin_package_invalid_credential_rules": "manifest.json 的 http_credentials 规则无效。",
+  "plugin_package_invalid_component": "component.wasm 不是兼容的 WebAssembly 组件，或使用了 Cardbe 不提供的功能。",
+  "plugin_package_download_url_invalid": "下载网址必须使用 HTTPS（端口 443），且指向公开地址。",
+  "plugin_package_download_failed": "无法下载插件包，请确认网址与网络连接后再试一次。",
+  "plugin_package_limit": "已安装的插件包已达 50 个上限，请先移除其他插件包。",
+  "plugin_field_help": "{label}的字段说明",
+  "plugin_changeset_grant": "允许此插件实例读取与修改所选看板的任务及列。",
+  "template_copy_board_title": "复制模板到其他看板",
+  "template_copy_board_description": "将“{name}”复制到其他看板。原始模板会保留，复制后可各自编辑。",
+  "template_copy_action": "复制",
+  "template_copying": "复制中…",
+  "template_copied_board": "已将模板复制到看板",
+  "share_iroh_enable": "启用 P2P 分享",
+  "share_iroh_disabled": "P2P 分享已关闭，请至连接设置启用。",
+  "share_iroh_disabled_title": "P2P 分享尚未启用",
+  "share_iroh_enable_prompt": "启用后即可分享看板或加入别人的看板，之后可随时在连接设置中更改。",
+  "share_update_connection": "更新连接",
+  "share_update_connection_help": "粘贴所有者重新复制的邀请链接，保存后再同步。",
+  "share_connection_updated": "连接信息已更新，请按“同步”重新连接。",
+  "workspace_flow": "白板",
+  "flow_add_tasks": "添加任务",
+  "flow_disconnect": "移除连线",
+  "flow_arrows": "箭头",
+  "flow_arrow_to": "箭头指向“{name}”",
+  "flow_edge_label": "“{source}”和“{target}”之间的连线",
+  "flow_edge_label_arrow": "从“{source}”指向“{target}”的箭头",
+  "flow_edge_label_both": "“{source}”和“{target}”之间的双向箭头",
+  "flow_remove_node": "从白板移除",
+  "flow_empty": "白板上还没有内容",
+  "flow_empty_description": "添加任务、笔记或文本框，开始整理想法。",
+  "flow_help": "拖动对象可移动位置，拖动空白处可框选\n从任务边缘的圆点拉到另一个任务，就能创建连线\n滚动鼠标滚轮或按住中键拖动，可移动白板",
+  "flow_saving": "保存中…",
+  "flow_add_description": "搜索并勾选要放到白板上的任务。",
+  "error_relationship_self": "任务不能与自身连线。",
+  "error_relationship_duplicate": "这两个任务之间已经有连线了。",
+  "error_relationship_not_found": "这条连线已不存在。",
+  "flow_local": "白板内容只会保存在这台设备，不会同步。",
+  "flow_node_keyboard": "按 Enter 选择，按 Delete 从白板移除，用方向键移动位置。",
+  "flow_node_readonly_keyboard": "按 Enter 选择。",
+  "flow_edge_keyboard": "按 Enter 选择连线，按 Delete 移除连线。",
+  "flow_node_moved": "已移到 X {x}、Y {y}。",
+  "flow_controls": "白板控制项",
+  "flow_zoom_in": "放大",
+  "flow_zoom_out": "缩小",
+  "flow_fit_view": "显示全部内容",
+  "flow_interactivity": "锁定或解锁白板",
+  "flow_minimap": "白板缩略图",
+  "flow_handle": "连接点",
+  "flow_add_selected": "添加 {count} 个任务",
+  "flow_add_selected_notes": "添加 {count} 条笔记",
+  "flow_add_to_canvas": "添加",
+  "flow_canvas_help": "操作说明",
+  "flow_note_unavailable": "暂时无法显示笔记预览。",
+  "flow_annotation": "文本框",
+  "flow_add_annotation": "添加文本框",
+  "flow_edit_annotation": "编辑文本",
+  "flow_annotation_empty": "空白文本框",
+  "flow_remove_annotation": "从白板移除",
+  "flow_card_size": "卡片大小",
+  "flow_card_zoom_in": "放大",
+  "flow_card_zoom_out": "缩小",
+  "flow_card_size_reset": "恢复默认大小",
+  "flow_card_scale_handle": "拖动以调整卡片大小",
+  "flow_add_note": "添加笔记",
+  "flow_note_reference": "笔记",
+  "flow_open_note": "打开笔记",
+  "flow_note_description": "选择要放到白板上的笔记。从白板移除不会删除笔记本身。",
+  "flow_no_available_notes": "没有可添加的笔记",
+  "flow_tabs": "白板标签页",
+  "flow_tab_default": "白板",
+  "flow_tab_new_name": "白板 {number}",
+  "flow_tab_add": "新建标签页",
+  "flow_tab_options": "“{name}”的选项",
+  "flow_tab_name": "标签页名称",
+  "flow_tab_rename": "重命名",
+  "flow_tab_delete": "删除标签页",
+  "flow_tab_delete_title": "要删除“{name}”吗？",
+  "flow_tab_delete_description": "只会删除这个标签页上的布局和文本框，任务、笔记和连线都会保留。",
+  "error_flow_tab_not_found": "这个标签页已不存在。",
+  "error_last_flow_tab_required": "至少要保留一个标签页。",
+  "share_board_summary": [
+    {
+      "declarations": [
+        "input invites",
+        "input devices",
+        "local invitesFormatted = invites: number",
+        "local devicesFormatted = devices: number"
+      ],
+      "match": {
+        "invites=*, devices=*": "{invitesFormatted} 个邀请 · {devicesFormatted} 台已批准的设备"
+      }
+    }
+  ],
+  "share_invitation_board": "分享的看板：{name}",
+  "share_shared_board_label": "分享的看板",
+  "share_viewer_invitation": "只读邀请",
+  "share_editor_invitation": "可编辑邀请",
+  "share_more_actions": "更多",
+  "share_qr_generating": "正在生成 二维码…",
+  "share_qr_failed": "邀请已创建，仍可复制链接，但 二维码 生成失败：{error}",
+  "share_qr_retry": "重新生成 二维码",
+  "share_invitation_id": "邀请标识符",
+  "share_back_to_board": "返回看板详情",
+  "share_disabled_invitation_approval_help": "此邀请已停用，启用后设备才能同步。",
+  "share_back_to_overview": "返回看板列表",
+  "share_connection_path_pending": "尚未获取连接路径。",
+  "share_connection_not_observed": "本次会话尚无连接记录。连接或同步后即可查看详情。",
+  "layout_resize_hint": "拖动可调整宽度，双击恢复默认",
+  "layout_resize_column": "调整列宽度",
+  "layout_resize_task_details": "调整任务信息宽度",
+  "layout_resize_task_editor": "调整任务编辑宽度",
+  "layout_resize_task_description": "调整描述编辑宽度",
+  "resource_usage_cpu": "CPU",
+  "resource_usage_memory": "内存",
+  "resource_usage_label": "Cardbe 资源使用量：CPU {cpu}，内存 {memory}",
+  "resource_usage_title": "资源使用量",
+  "resource_usage_unavailable": "目前无法获取资源使用量。",
+  "resource_usage_cpu_total": "CPU 使用率",
+  "resource_usage_memory_total": "内存用量",
+  "resource_usage_history": "最近一分钟的{name}，最高 {peak}",
+  "resource_usage_process_group": "进程",
+  "resource_usage_main_process": "主进程",
+  "resource_usage_child_processes": "子进程（合计）",
+  "resource_usage_process_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "共统计 {countFormatted} 个进程"
+      }
+    }
+  ],
+  "resource_usage_process_count_unavailable": "无法获取进程数量",
+  "error_resource_usage_unavailable": "无法获取资源使用量。",
+  "mcp_title": "MCP 服务器",
+  "mcp_description": "让这台电脑上的 AI 工具通过 Model Context Protocol 读取和更新看板。只有下方添加的应用可以连接。",
+  "mcp_enable": "启用 MCP 服务器",
+  "mcp_status_running": "运行中",
+  "mcp_status_stopped": "已停止",
+  "mcp_status_failed": "意外停止",
+  "mcp_start": "启动",
+  "mcp_endpoint": "服务器网址",
+  "mcp_copy_endpoint": "复制服务器网址",
+  "mcp_port": "端口",
+  "mcp_port_apply": "应用",
+  "mcp_port_hint": "请使用 1024 到 65535 之间的端口。",
+  "mcp_auto_start": "打开 Cardbe 时自动启动",
+  "mcp_clients_title": "应用",
+  "mcp_clients_empty": "尚未添加应用。添加后会生成专属的访问令牌。",
+  "mcp_client_add": "添加应用",
+  "mcp_client_name_placeholder": "例如 Claude Code",
+  "mcp_client_boards": "可访问的看板",
+  "mcp_client_write": "允许添加列，以及添加、编辑、移动、归档及恢复任务",
+  "mcp_client_access": "{access} · {boards}",
+  "mcp_client_access_read": "只读",
+  "mcp_client_access_write": "可修改",
+  "mcp_client_board_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 个看板"
+      }
+    }
+  ],
+  "mcp_client_options_for": "“{name}”的选项",
+  "mcp_client_remove": "移除应用",
+  "mcp_client_remove_confirm": "要移除“{name}”吗？移除后就无法再连接。",
+  "mcp_token_regenerate": "重新生成令牌",
+  "mcp_token_regenerate_confirm": "“{name}”当前的令牌会立即失效，请在该应用中改用新的令牌。",
+  "mcp_token_saved_hint": "之后可以从应用菜单再次打开这些设置。",
+  "mcp_token_once_hint": "请现在复制这些设置。这台电脑无法使用安全存储，之后无法再显示令牌。",
+  "mcp_token_unavailable": "无法显示这个令牌。请重新生成新的令牌。",
+  "mcp_advanced": "高级",
+  "mcp_client_edit": "编辑应用",
+  "mcp_client_edit_description": "选择这个应用可以访问哪些看板，以及是否能进行修改。",
+  "mcp_client_connect": "连接设置",
+  "mcp_connect_title": "连接“{name}”",
+  "mcp_connect_description": "将下列设置添加到应用中，请像密码一样妥善保管。",
+  "mcp_header": "请求头",
+  "mcp_configuration": "设置",
+  "mcp_copy_value": "复制{name}",
+  "mcp_copied": "已复制",
+  "mcp_copy_failed": "无法复制",
+  "error_mcp_port_unavailable": "这个端口已被使用或不允许使用，请改用其他端口。",
+  "error_mcp_client_not_found": "这个应用已被移除。",
+  "settings_tab_general": "常规",
+  "settings_tab_shortcuts": "快捷键",
+  "settings_tab_mcp": "MCP",
+  "settings_tab_theme": "主题",
+  "settings_tab_notifications": "通知",
+  "settings_tab_sharing": "分享与网络",
+  "settings_section": "设置分类",
+  "settings_task_details_default": "默认显示任务详情",
+  "settings_task_details_default_help": "会应用到所有看板，之后仍可用工具栏按钮单独切换。",
+  "settings_updates": "更新",
+  "settings_current_version": "当前版本：{version}",
+  "settings_notify_columns": "列通知",
+  "settings_notify_columns_help": "选择“{board}”中哪些列要发送到期通知。",
+  "settings_notify_columns_no_board": "打开看板后，即可设置各列是否发送通知。",
+  "settings_notify_columns_empty": "这个看板尚未创建列。",
+  "menu_preferences": "偏好设置…",
+  "menu_plugins": "插件…",
+  "notification_more_settings": "更多设置…",
+  "mcp_client_all_boards": "所有看板（包含之后添加的）",
+  "mcp_client_all_boards_label": "所有看板",
+  "mcp_activity_title": "最近的调用",
+  "mcp_activity_description": "Cardbe 启动后最近 200 次工具调用，不会记录参数和结果。",
+  "mcp_activity_empty": "尚无调用记录",
+  "mcp_activity_clear": "清除",
+  "mcp_activity_succeeded": "成功",
+  "mcp_activity_failed": "失败",
+  "mcp_activity_removed_client": "已移除的应用",
+  "mcp_activity_unknown_board": "未知的看板",
+  "mcp_activity_duration": [
+    {
+      "declarations": [
+        "input ms",
+        "local msPlural = ms: plural",
+        "local msFormatted = ms: number"
+      ],
+      "selectors": ["msPlural"],
+      "match": {
+        "msPlural=*": "{msFormatted} 毫秒"
+      }
+    }
+  ],
+  "focus_section": "焦点",
+  "focus_list_empty": "尚未创建焦点",
+  "focus_new": "新建焦点",
+  "focus_edit_title": "编辑焦点",
+  "focus_dialog_description": "列出所有看板中，符合下面每个条件的卡片。",
+  "focus_delete_confirm": "要删除“{name}”吗？",
+  "focus_delete_description": "只会删除这个焦点的条件，卡片不受影响。",
+  "focus_name": "名称",
+  "focus_name_required": "请输入名称。",
+  "focus_query": "关键词",
+  "focus_query_placeholder": "标题、描述、标签或检查清单",
+  "focus_any": "不限",
+  "focus_boards": "看板",
+  "focus_boards_all": "所有看板",
+  "focus_columns": "列",
+  "focus_columns_all": "所有列",
+  "focus_columns_help": "已归档的卡片不属于任何列，不会列出。",
+  "focus_completion": "状态",
+  "focus_completion_open": "未完成",
+  "focus_completion_done": "已完成",
+  "focus_completion_archived": "已归档",
+  "focus_due": "到期",
+  "focus_due_all": "不限",
+  "focus_due_overdue": "已逾期",
+  "focus_due_today": "今天到期",
+  "focus_due_by_today": "逾期或今天到期",
+  "focus_due_next_7_days": "7 天内到期",
+  "focus_due_none": "没有到期日",
+  "focus_waiting": "等待",
+  "focus_waiting_waiting": "正在等其他卡片",
+  "focus_waiting_not_waiting": "没有在等",
+  "focus_waiting_waited_on": "有卡片在等它",
+  "focus_recurring": "重复",
+  "focus_recurring_only": "只看重复任务",
+  "focus_recurring_exclude": "排除重复任务",
+  "focus_labels_placeholder": "包含任一标签",
+  "focus_sort": "排序",
+  "focus_sort_priority": "优先级",
+  "focus_sort_due": "到期日",
+  "focus_sort_created": "最新创建",
+  "focus_sort_title": "标题",
+  "focus_group": "分组",
+  "focus_group_none": "不分组",
+  "focus_group_board": "看板",
+  "focus_group_priority": "优先级",
+  "focus_group_due": "到期日",
+  "focus_loading": "正在加载卡片…",
+  "focus_load_error": "无法加载卡片。",
+  "focus_load_more": "加载更多",
+  "focus_empty": "没有匹配的卡片",
+  "focus_empty_description": "调整条件就能看到更多卡片。",
+  "focus_location": "{board} · {column}",
+  "focus_task_actions": "“{name}”的操作",
+  "focus_open_board": "前往看板",
+  "board_drawer_title": "看板与焦点",
+  "board_drawer_search": "搜索看板或焦点",
+  "sidebar_show": "显示侧边栏",
+  "sidebar_hide": "隐藏侧边栏",
+  "sidebar_resize": "调整侧边栏宽度",
+  "quick_switch_open": "快速跳转…",
+  "quick_switch_title": "快速跳转",
+  "quick_switch_description": "跳转到首页、笔记、焦点或看板",
+  "quick_switch_empty": "找不到匹配的看板或焦点",
+  "quick_switch_current": "当前位置",
+  "focus_float_on_desktop": "以浮动窗口显示",
+  "focus_float_close": "关闭浮动焦点",
+  "focus_float_hint": "拖动可移动，双击在 Cardbe 中打开，右键单击显示更多选项",
+  "focus_float_show_all": "在 Cardbe 中查看全部",
+  "error_focus_not_found": "这个焦点已不存在。",
+  "menu_redo": "重做",
+  "menu_find": "搜索",
+  "common_redone": "已重做刚才撤销的操作",
+  "error_nothing_to_redo": "没有可重做的更改。",
+  "share_device_requests_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "{countFormatted} 个设备批准请求"
+      }
+    }
+  ],
+  "workspace_view_shortcut": "{view}（{shortcut}）",
+  "explorer_save_as_focus": "另存为焦点",
+  "explorer_save_as_focus_hint": "以当前的条件创建焦点",
+  "focus_from_explorer_partial": "自定义日期范围、归档时间、按列排序等条件无法保存到焦点，已略过。",
+  "focus_actions": "“{name}”的操作",
+  "board_actions": "“{name}”的操作",
+  "board_move_up": "上移",
+  "board_move_down": "下移",
+  "note_pinned": "已置顶",
+  "home_show_all": "显示全部",
+  "home_show_less": "折叠",
+  "home_view_all": "查看全部",
+  "focus_limit_reached": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "最多只能创建 {countFormatted} 个焦点。"
+      }
+    }
+  ],
+  "desktop_widget_add": "添加到桌面…",
+  "desktop_widget_manage": "小组件设置…",
+  "desktop_widget_manager_title": "小组件",
+  "desktop_widget_manager_description": "集中添加与管理桌面小组件和浮动窗口。这些设置只保留在这台设备，内容会随来源更新。",
+  "desktop_widget_add_new": "添加小组件",
+  "desktop_widget_show": "显示",
+  "desktop_widget_hide": "隐藏",
+  "desktop_widget_add_description": "选择要显示的内容，再决定放在桌面或浮动窗口。",
+  "desktop_widget_task_type": "任务",
+  "desktop_widget_focus_type": "焦点 列表",
+  "desktop_widget_remove_named": "将“{name}”从桌面移除",
+  "desktop_widget_none": "尚未添加小组件。按“添加小组件”开始。",
+  "desktop_widget_no_focus": "请先从侧边栏创建焦点，再到这里添加为小组件。",
+  "desktop_widget_no_tasks": "这个看板没有匹配的任务。",
+  "desktop_widget_search_tasks": "查找这个看板的任务",
+  "desktop_widget_already_added": "已添加",
+  "desktop_widget_source_unavailable": "来源暂时无法读取",
+  "task_more_actions": "更多操作",
+  "desktop_widget_added": "已添加桌面小组件，切换至桌面即可查看。",
+  "desktop_widget_options": "小组件选项",
+  "desktop_widget_remove": "从桌面移除",
+  "widget_placement_desktop": "桌面",
+  "widget_placement_floating": "浮动窗口",
+  "widget_add_desktop_named": "将“{name}”添加到桌面",
+  "widget_add_floating_named": "以浮动窗口显示“{name}”",
+  "widget_remove_floating_named": "关闭“{name}”的浮动窗口",
+  "floating_window_collapse": "折叠窗口",
+  "floating_window_restore": "展开窗口",
+  "focus_float_count": "任务数：{count}",
+  "focus_float_count_partial": "任务数：{count}（已加载的任务）",
+  "daily_plan_title": "今天要做",
+  "daily_plan_help": "挑选今天想做的事，没有到期日也能加入。列表保留在这台设备，直到你移除；归档、删除或移至其他看板的任务会隐藏。",
+  "daily_plan_empty": "还没安排今天要做的事，先挑几项任务吧。",
+  "daily_plan_choose": "挑选任务",
+  "daily_plan_search": "搜索所有看板的任务",
+  "daily_plan_add": "添加到今天要做",
+  "daily_plan_add_done": "已添加到今天要做。",
+  "daily_plan_add_done_count": [
+    {
+      "declarations": ["input count", "local countFormatted = count: number"],
+      "match": {
+        "count=*": "已将 {countFormatted} 个任务添加到今天要做。"
+      }
+    }
+  ],
+  "daily_plan_add_exists": "这项任务已在今天要做的列表中。",
+  "daily_plan_add_exists_all": "选择的任务都已在今天要做的列表中。",
+  "daily_plan_limit": "今日列表最多可添加 {count} 项任务。",
+  "daily_plan_clear_done": "移除已完成项",
+  "daily_plan_failed": "无法加载今日列表。",
+  "daily_plan_retry": "重试",
+  "daily_plan_subtitle": "安排今天的顺序，未完成的项会继续保留。",
+  "daily_plan_progress": "已完成 {done} / {total}",
+  "daily_plan_picker_help": "从所有看板挑选任务，单击就能添加或移除，更改会自动保存。",
+  "daily_plan_selected": "已安排：{count}",
+  "daily_plan_added": "已添加",
+  "daily_plan_finish": "完成规划",
+  "daily_plan_saving": "保存中",
+  "daily_plan_empty_title": "今天，先从哪件事开始？",
+  "daily_plan_clear_filters": "清除筛选",
+  "daily_plan_float_close": "关闭今日规划浮动窗口",
+  "daily_plan_float_empty": "请到首页添加今天要做的任务。",
+  "deep_link_invalid": "链接无效或不支持此格式。",
+  "deep_link_copy_board": "复制看板链接",
+  "deep_link_copy_task": "复制任务链接",
+  "deep_link_copied": "已复制链接",
+  "deep_link_copy_failed": "无法复制链接",
+  "template_manager_description": "选择模板即可预览，并直接用它添加卡片。",
+  "template_new": "新建模板",
+  "template_create": "创建模板",
+  "template_empty_description": "可以从空白开始创建，或在卡片菜单中选择“保存为模板”。",
+  "template_actions_named": "模板“{name}”的操作",
+  "template_add_to": "添加到列",
+  "template_no_columns": "请先创建列，才能使用模板。",
+  "template_kept_fields": "模板会保留标题、描述、标签、优先级、颜色与检查清单。",
+  "template_reset_fields": "日期、重复、置顶、等待中的卡片与检查清单完成状态不会保存到模板。",
+  "common_unknown": "未知"
+}

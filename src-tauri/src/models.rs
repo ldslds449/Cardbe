@@ -534,6 +534,8 @@ pub enum LanguagePreference {
     English,
     #[serde(rename = "zh-TW")]
     TraditionalChinese,
+    #[serde(rename = "zh-CN")]
+    SimplifiedChinese,
 }
 
 #[derive(Deserialize, Serialize, Clone, Debug, PartialEq, Eq)]
@@ -1021,7 +1023,7 @@ mod language_tests {
 
     #[test]
     fn language_preferences_roundtrip_and_reject_unsupported_values() {
-        for value in ["system", "en", "zh-TW"] {
+        for value in ["system", "en", "zh-TW", "zh-CN"] {
             let json = format!("\"{value}\"");
             let preference: LanguagePreference = serde_json::from_str(&json).unwrap();
             assert_eq!(serde_json::to_string(&preference).unwrap(), json);

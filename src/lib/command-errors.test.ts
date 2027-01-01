@@ -71,7 +71,7 @@ describe("command error boundary", () => {
         detail: "private database path and token",
       };
       expect(parseCommandError(error), code).not.toBeNull();
-      for (const locale of ["en", "zh-TW"] as const) {
+      for (const locale of ["en", "zh-TW", "zh-CN"] as const) {
         applyLanguagePreference(locale);
         const message = translateCommandError(error);
         expect(message, code).not.toContain(error.detail);
@@ -144,7 +144,7 @@ describe("command error boundary", () => {
       variant.replace(/(?<!^)[A-Z]/g, (letter) => `_${letter}`).toUpperCase(),
     );
     expect(rust).toEqual(reasons);
-    for (const locale of ["en", "zh-TW"] as const) {
+    for (const locale of ["en", "zh-TW", "zh-CN"] as const) {
       applyLanguagePreference(locale);
       const messages = new Set(
         reasons.map((reason) =>
@@ -374,7 +374,7 @@ describe("command error boundary", () => {
         reason,
       };
       expect(parseCommandError(error)).toEqual(error);
-      for (const locale of ["en", "zh-TW"] as const) {
+      for (const locale of ["en", "zh-TW", "zh-CN"] as const) {
         applyLanguagePreference(locale);
         expect(translateCommandError(error)).not.toBe(
           m.error_plugin_execution_failed(),
@@ -404,7 +404,7 @@ describe("command error boundary", () => {
       plugin_id: "fixture",
       reason: "RESOURCE_LIMIT",
     } as const;
-    for (const locale of ["en", "zh-TW"] as const) {
+    for (const locale of ["en", "zh-TW", "zh-CN"] as const) {
       applyLanguagePreference(locale);
       const messages = new Set<string>();
       for (const resource of resources) {

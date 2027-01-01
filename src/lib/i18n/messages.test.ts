@@ -15,6 +15,7 @@ import { updateCheckErrorMessage } from "../../routes/utils/update";
 import { formatDate, formatDateTime, formatNumber } from "./format";
 import en from "../../../messages/en.json";
 import zh from "../../../messages/zh-TW.json";
+import zhCN from "../../../messages/zh-CN.json";
 
 describe("core messages", () => {
   it("renders floating window controls and counts in both languages", () => {
@@ -234,6 +235,30 @@ describe("core messages", () => {
       ),
     ).toBe(false);
   });
+  it("keeps the Simplified Chinese catalog aligned and idiomatic", () => {
+    expect(Object.keys(zhCN).sort()).toEqual(Object.keys(en).sort());
+    // Parameters and plural declarations must survive translation unchanged.
+    const shape = (value: unknown) => {
+      const text = JSON.stringify(value);
+      return [
+        text.match(/\{\w+\}/g)?.sort() ?? [],
+        text.match(/"(?:input|local) [^"]*"/g) ?? [],
+      ];
+    };
+    for (const key of Object.keys(zh) as (keyof typeof zh)[]) {
+      expect(shape(zhCN[key]), key).toEqual(shape(zh[key]));
+    }
+    const text = JSON.stringify(zhCN);
+    expect(text).not.toMatch(/\?{2,}|\uFFFD|[「」務設網這個刪檔]/);
+    const options = { locale: "zh-CN" } as const;
+    expect(m.task_count({ count: 1234 }, options)).toBe("1,234 个任务");
+    expect(m.calendar_go_today({}, options)).toBe("跳转到今天");
+    // Rows and columns swap meaning between the two Chinese variants.
+    expect(m.editor_table_delete_row({}, options)).toBe("删除行");
+    expect(m.editor_table_delete_column({}, options)).toBe("删除列");
+    expect(m.share_connection_settings({}, options)).toBe("连接设置");
+    expect(m.flow_disconnect({}, options)).toBe("移除连线");
+  });
   it("uses locale-specific plurals", () => {
     expect(m.task_count({ count: 1 }, { locale: "en" })).toBe("1 task");
     expect(m.task_count({ count: 3 }, { locale: "en" })).toBe("3 tasks");
@@ -275,7 +300,7 @@ describe("core messages", () => {
       timeZone: "UTC",
     };
     try {
-      for (const locale of ["en", "zh-TW"] as const) {
+      for (const locale of ["en", "zh-TW", "zh-CN"] as const) {
         applyLanguagePreference(locale);
         expect(formatDate(date, options)).toBe(
           new Intl.DateTimeFormat(locale, options).format(date),

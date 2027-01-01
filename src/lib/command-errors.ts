@@ -1,5 +1,5 @@
 import { m } from "#lib/paraglide/messages.js";
-import { formatNumber, getLocale } from "#lib/i18n/index.js";
+import { formatNumber, getLocale, type Locale } from "#lib/i18n/index.js";
 
 const coreMessages = {
   SHARE_UNAVAILABLE: () => m.ui_share_unavailable(),
@@ -148,9 +148,7 @@ export type CommandError =
 // functions must come from trusted host resources, never executable IPC data.
 export type PluginErrorTranslations = Record<
   string,
-  Partial<
-    Record<"en" | "zh-TW", Record<string, (params: PluginParams) => string>>
-  >
+  Partial<Record<Locale, Record<string, (params: PluginParams) => string>>>
 >;
 
 function record(value: unknown): value is Record<string, unknown> {

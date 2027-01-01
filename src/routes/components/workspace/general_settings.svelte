@@ -56,12 +56,15 @@
       ? "English"
       : language.preference === "zh-TW"
         ? "繁體中文"
-        : m.settings_language_system()}
+        : language.preference === "zh-CN"
+          ? "简体中文"
+          : m.settings_language_system()}
   </Select.Trigger>
   <Select.Content>
     <Select.Item value="system">{m.settings_language_system()}</Select.Item>
     <Select.Item value="en">English</Select.Item>
     <Select.Item value="zh-TW">繁體中文</Select.Item>
+    <Select.Item value="zh-CN">简体中文</Select.Item>
   </Select.Content>
 </Select.Root>
 <Separator />

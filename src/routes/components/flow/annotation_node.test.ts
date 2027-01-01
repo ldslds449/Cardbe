@@ -5,7 +5,7 @@ import { setLocale } from "#lib/paraglide/runtime.js";
 import AnnotationNode from "./annotation_node.svelte";
 import { build_annotations, type FlowAnnotation } from "./flow";
 
-it.each(["en", "zh-TW"] as const)(
+it.each(["en", "zh-TW", "zh-CN"] as const)(
   "renders annotations and note reference states in %s",
   (locale) => {
     setLocale(locale);

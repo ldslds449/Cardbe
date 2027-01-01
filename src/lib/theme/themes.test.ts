@@ -94,7 +94,7 @@ function mixedColor(foreground: string, surface: string, percentage: number) {
 describe("built-in themes", () => {
   it("registers ten themes with localized names and rejects arbitrary IDs", () => {
     expect(new Set(themes.map((theme) => theme.id)).size).toBe(10);
-    for (const locale of ["en", "zh-TW"] as const) {
+    for (const locale of ["en", "zh-TW", "zh-CN"] as const) {
       setLocale(locale, { reload: false });
       for (const theme of themes) {
         expect(theme.name()).toBeTruthy();

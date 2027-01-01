@@ -286,43 +286,46 @@ describe("table view state", () => {
   });
 });
 
-it.each(["en", "zh-TW"] as const)("renders the table in %s", (locale) => {
-  setLocale(locale);
-  try {
-    const view = new TableViewState();
-    view.cycle_sort("title");
-    const columns = [
-      create_column("a", "Todo", "", [
-        task("1", {
-          items: [
-            { id: "i1", text: "One", completed: true },
-            { id: "i2", text: "Two", completed: false },
-          ],
-        }),
-      ]),
-    ];
-    const { body } = render(TableView, { props: { view, columns } });
-    expect(body).toContain("Title 1");
-    expect(body).toContain('aria-sort="ascending"');
-    expect(body).toContain(m.table_summary({ count: 1 }));
-    expect(body).toContain(m.table_details({ name: "Title 1" }));
-    expect(body).toContain(
-      m.task_checklist_progress({ completed: 1, total: 2 }),
-    );
+it.each(["en", "zh-TW", "zh-CN"] as const)(
+  "renders the table in %s",
+  (locale) => {
+    setLocale(locale);
+    try {
+      const view = new TableViewState();
+      view.cycle_sort("title");
+      const columns = [
+        create_column("a", "Todo", "", [
+          task("1", {
+            items: [
+              { id: "i1", text: "One", completed: true },
+              { id: "i2", text: "Two", completed: false },
+            ],
+          }),
+        ]),
+      ];
+      const { body } = render(TableView, { props: { view, columns } });
+      expect(body).toContain("Title 1");
+      expect(body).toContain('aria-sort="ascending"');
+      expect(body).toContain(m.table_summary({ count: 1 }));
+      expect(body).toContain(m.table_details({ name: "Title 1" }));
+      expect(body).toContain(
+        m.task_checklist_progress({ completed: 1, total: 2 }),
+      );
 
-    const empty = render(TableView, { props: { view, columns: [] } }).body;
-    expect(empty).toContain(m.table_empty_title());
-    const unmatched = render(TableView, {
-      props: {
-        view,
-        columns,
-        search_text: "x",
-        search_task_ids: new Set<string>(),
-      },
-    }).body;
-    expect(unmatched).toContain(m.explorer_no_matching());
-    expect(unmatched).not.toContain(m.table_empty_title());
-  } finally {
-    setLocale("en");
-  }
-});
+      const empty = render(TableView, { props: { view, columns: [] } }).body;
+      expect(empty).toContain(m.table_empty_title());
+      const unmatched = render(TableView, {
+        props: {
+          view,
+          columns,
+          search_text: "x",
+          search_task_ids: new Set<string>(),
+        },
+      }).body;
+      expect(unmatched).toContain(m.explorer_no_matching());
+      expect(unmatched).not.toContain(m.table_empty_title());
+    } finally {
+      setLocale("en");
+    }
+  },
+);

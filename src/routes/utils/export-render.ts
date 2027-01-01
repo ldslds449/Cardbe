@@ -641,6 +641,7 @@ function regular_weight(font: FontkitFont): FontkitFont {
 
 async function create_pdf_outline_font(
   font_data: ArrayBuffer | Uint8Array,
+  simplified: boolean,
 ): Promise<PdfOutlineFont> {
   // The package's ESM build exports a default object, but its declarations only list named members.
   const { default: fontkit } =
@@ -651,10 +652,11 @@ async function create_pdf_outline_font(
   if (!("fonts" in loaded)) {
     return regular_weight(loaded) as unknown as PdfOutlineFont;
   }
+  const preferred_name = simplified
+    ? /(?:CJK|Sans|PingFang|Heiti|Songti)-?SC|YaHei|SimSun|Simplified/i
+    : /(?:TC|Traditional|JhengHei|PingFang)/i;
   const preferred = loaded.fonts.find((candidate) =>
-    /(?:TC|Traditional|JhengHei|PingFang)/i.test(
-      candidate.postscriptName ?? "",
-    ),
+    preferred_name.test(candidate.postscriptName ?? ""),
   );
   const selected = preferred ?? loaded.fonts[0];
   if (!selected) {
@@ -663,28 +665,36 @@ async function create_pdf_outline_font(
   return regular_weight(selected) as unknown as PdfOutlineFont;
 }
 
-let pdf_font: Promise<ArrayBuffer> | undefined;
+const pdf_fonts = new Map<boolean, Promise<ArrayBuffer>>();
 
-function load_pdf_font(): Promise<ArrayBuffer> {
-  pdf_font ??= invoke<ArrayBuffer>("get_calendar_pdf_font").catch((error) => {
-    pdf_font = undefined;
-    throw error;
-  });
-  return pdf_font;
+function load_pdf_font(simplified: boolean): Promise<ArrayBuffer> {
+  let font = pdf_fonts.get(simplified);
+  if (!font) {
+    font = invoke<ArrayBuffer>("get_calendar_pdf_font", { simplified }).catch(
+      (error) => {
+        pdf_fonts.delete(simplified);
+        throw error;
+      },
+    );
+    pdf_fonts.set(simplified, font);
+  }
+  return font;
 }
 
 /** The system font with CJK outlines, loaded only when the text needs it. */
 export async function load_pdf_outline_font(
   texts: Iterable<string>,
 ): Promise<PdfOutlineFont | undefined> {
+  const locale = getLocale();
+  const simplified = locale === "zh-CN";
   // Non-ASCII text needs font outlines; the ASCII range includes control characters.
   /* oxlint-disable no-control-regex */
   const needs_outlines =
-    getLocale() === "zh-TW" ||
+    locale !== "en" ||
     Array.from(texts).some((text) => /[^\x00-\x7f]/.test(text));
   /* oxlint-enable no-control-regex */
   return needs_outlines
-    ? create_pdf_outline_font(await load_pdf_font())
+    ? create_pdf_outline_font(await load_pdf_font(simplified), simplified)
     : undefined;
 }
 

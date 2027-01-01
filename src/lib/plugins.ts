@@ -3,13 +3,10 @@ import {
   translateCommandError,
   type CommandError,
 } from "#lib/command-errors.js";
-import { getLocale } from "#lib/i18n/index.js";
+import { getLocale, type Locale } from "#lib/i18n/index.js";
 import { m } from "#lib/paraglide/messages.js";
 import { formatNumber } from "#lib/i18n/index.js";
-export type PluginText =
-  | string
-  | Partial<Record<"en" | "zh-TW", string>>
-  | null;
+export type PluginText = string | Partial<Record<Locale, string>> | null;
 export function pluginText(value: PluginText): string {
   return typeof value === "string"
     ? value

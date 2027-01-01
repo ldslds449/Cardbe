@@ -6,7 +6,7 @@ import ChecklistDisplay from "./checklist_display.svelte";
 import ChecklistSummary from "./checklist_summary.svelte";
 import TaskActionMenu from "./test-fixtures/task_action_menu.svelte";
 
-it.each(["en", "zh-TW"] as const)(
+it.each(["en", "zh-TW", "zh-CN"] as const)(
   "renders shared checklist counts in %s",
   (locale) => {
     setLocale(locale);
@@ -30,7 +30,7 @@ it.each(["en", "zh-TW"] as const)(
   },
 );
 
-it.each(["en", "zh-TW"] as const)(
+it.each(["en", "zh-TW", "zh-CN"] as const)(
   "hides completed checklist items and previews cards in %s",
   (locale) => {
     setLocale(locale);
@@ -72,7 +72,7 @@ it.each(["en", "zh-TW"] as const)(
   },
 );
 
-it.each(["en", "zh-TW"] as const)(
+it.each(["en", "zh-TW", "zh-CN"] as const)(
   "offers checklist checkboxes only where items can be checked in %s",
   (locale) => {
     setLocale(locale);

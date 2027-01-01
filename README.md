@@ -93,7 +93,7 @@ Sharing is always off until you turn it on. Learn more in [Sharing and privacy](
 ### Make it yours
 
 - Choose from light, dark, and a range of soft Morandi color themes.
-- Use Cardbe in English or Traditional Chinese (繁體中文).
+- Use Cardbe in English, Traditional Chinese (繁體中文), or Simplified Chinese (简体中文).
 - Back up and restore your boards, and export your calendar.
 - Extend Cardbe with optional plugins, such as syncing tasks with other services. Plugins run in a sandbox and must ask for your permission before connecting to the internet.
 
