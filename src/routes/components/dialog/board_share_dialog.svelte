@@ -932,7 +932,7 @@
                   {share_datetime_formatter.format(new Date(share.updated_at))}
                   {share.expires_at
                     ? ` · ${m.share_expires_date({ date: share_date_formatter.format(new Date(share.expires_at)) })}`
-                    : " · No expiration"}
+                    : ` · ${m.ui_no_expiration()}`}
                 </p>
               </div>
             </section>
