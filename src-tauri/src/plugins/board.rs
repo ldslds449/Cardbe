@@ -146,6 +146,43 @@ impl Reader {
             .map_err(internal)?;
         Ok(time.parse().ok())
     }
+    /// Labels of active tasks with how many use each, in the app's order: most
+    /// recently used first, then alphabetically.
+    pub fn list_labels(&self) -> Result<Vec<(String, i64)>, DomainError> {
+        let recency: Option<String> = self
+            .db
+            .connection
+            .query_row(
+                "SELECT value FROM cardbe_board_metadata WHERE board_id=?1 AND key='label_recency'",
+                [self.board_id],
+                |r| r.get(0),
+            )
+            .optional()
+            .map_err(internal)?;
+        let recency: Vec<String> = recency
+            .map(|value| serde_json::from_str(&value).map_err(internal))
+            .transpose()?
+            .unwrap_or_default();
+        let mut stmt = self
+            .db
+            .connection
+            .prepare(
+                "SELECT l.value,COUNT(DISTINCT t.id) FROM cardbe_tasks t,json_each(t.payload,'$.labels') l WHERE t.board_id=?1 GROUP BY l.value ORDER BY l.value",
+            )
+            .map_err(internal)?;
+        let mut labels = stmt
+            .query_map([self.board_id], |r| Ok((r.get(0)?, r.get(1)?)))
+            .map_err(internal)?
+            .collect::<Result<Vec<(String, i64)>, _>>()
+            .map_err(internal)?;
+        let ranks: std::collections::HashMap<&str, usize> = recency
+            .iter()
+            .enumerate()
+            .map(|(rank, label)| (label.as_str(), rank))
+            .collect();
+        labels.sort_by_key(|(label, _)| ranks.get(label.as_str()).copied().unwrap_or(usize::MAX));
+        Ok(labels)
+    }
     pub fn get_task(&self, id: i64, archived: bool) -> Result<TaskInfo, DomainError> {
         let task = if archived {
             self.db.load_archive_task(self.board_id, id)

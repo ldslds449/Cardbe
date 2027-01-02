@@ -193,6 +193,19 @@ pub struct ColumnList {
     pub columns: Vec<Column>,
 }
 
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct Label {
+    pub name: String,
+    /// Active tasks with this label.
+    pub task_count: i64,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct LabelList {
+    /// Most recently used first.
+    pub labels: Vec<Label>,
+}
+
 #[derive(Clone, Copy, Debug, Deserialize, Serialize, JsonSchema, PartialEq, Eq)]
 #[serde(rename_all = "snake_case")]
 pub enum RecurrenceFrequency {
@@ -412,6 +425,29 @@ pub struct TaskPage {
     /// Offset of the next page; absent on the last page.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub next_offset: Option<u32>,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct PlannedTask {
+    pub board_name: String,
+    pub column_name: String,
+    /// Whether the task is in its board's done column.
+    pub done: bool,
+    pub task: Task,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct DailyPlan {
+    /// In the user's planned order.
+    pub tasks: Vec<PlannedTask>,
+    /// Planned tasks on boards that the client was not granted.
+    pub hidden_task_count: usize,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct DailyPlanAddResult {
+    /// Tasks added; those already planned are skipped.
+    pub added: usize,
 }
 
 #[derive(Debug, Serialize, JsonSchema)]

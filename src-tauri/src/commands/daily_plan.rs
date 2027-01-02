@@ -26,6 +26,22 @@ pub struct PlanItem {
     pub task: TaskSummary,
 }
 
+/// A planned task resolved to its current content.
+pub(crate) struct Planned {
+    pub board_id: i64,
+    pub board_name: String,
+    pub column_id: i64,
+    pub column_name: String,
+    pub done: bool,
+    pub task: Task,
+}
+
+pub(crate) fn announce(app: &tauri::AppHandle) {
+    if let Err(error) = app.emit("cardbe:daily-plan-changed", ()) {
+        log::warn!(target: "daily_plan", "Could not announce daily plan: {error}");
+    }
+}
+
 fn internal(error: impl std::fmt::Display) -> DomainError {
     DomainError::Internal(error.to_string())
 }
@@ -69,30 +85,45 @@ pub fn get_daily_plan(state: State<'_, SharedAppData>) -> Result<Vec<PlanItem>, 
 }
 
 fn read_items(connection: &Connection) -> Result<Vec<PlanItem>, DomainError> {
+    Ok(read_planned(connection)?
+        .into_iter()
+        .map(|planned| PlanItem {
+            board_id: planned.board_id,
+            board_name: planned.board_name,
+            column_name: planned.column_name,
+            done: planned.done,
+            task: TaskSummary::from(&planned.task),
+        })
+        .collect())
+}
+
+pub(crate) fn read_planned(connection: &Connection) -> Result<Vec<Planned>, DomainError> {
     let mut query = connection.prepare(
-        "SELECT b.name,c.name,(c.id=(SELECT d.id FROM cardbe_columns d WHERE d.board_id=t.board_id AND d.done=1 ORDER BY d.position,d.id LIMIT 1)),t.payload FROM cardbe_tasks t JOIN cardbe_boards b ON b.id=t.board_id JOIN cardbe_columns c ON c.board_id=t.board_id AND c.id=t.column_id WHERE t.board_id=?1 AND t.id=?2",
+        "SELECT b.name,c.name,(c.id=(SELECT d.id FROM cardbe_columns d WHERE d.board_id=t.board_id AND d.done=1 ORDER BY d.position,d.id LIMIT 1)),t.payload,c.id FROM cardbe_tasks t JOIN cardbe_boards b ON b.id=t.board_id JOIN cardbe_columns c ON c.board_id=t.board_id AND c.id=t.column_id WHERE t.board_id=?1 AND t.id=?2",
     ).map_err(internal)?;
     let mut items = Vec::new();
     for reference in load(connection)? {
-        let row: Option<(String, String, bool, String)> = query
+        let row: Option<(String, String, bool, String, i64)> = query
             .query_row([reference.board_id, reference.task_id], |row| {
                 Ok((
                     row.get(0)?,
                     row.get(1)?,
                     row.get::<_, Option<bool>>(2)?.unwrap_or(false),
                     row.get(3)?,
+                    row.get(4)?,
                 ))
             })
             .optional()
             .map_err(internal)?;
         // Deleted, archived and transferred tasks no longer belong to this plan.
-        if let Some((board_name, column_name, done, payload)) = row {
-            items.push(PlanItem {
+        if let Some((board_name, column_name, done, payload, column_id)) = row {
+            items.push(Planned {
                 board_id: reference.board_id,
                 board_name,
+                column_id,
                 column_name,
                 done,
-                task: TaskSummary::from(&serde_json::from_str::<Task>(&payload).map_err(internal)?),
+                task: serde_json::from_str(&payload).map_err(internal)?,
             });
         }
     }
@@ -109,15 +140,17 @@ pub fn set_daily_plan(
         let guard = lock_app(&state)?;
         save(&guard.database.connection, &tasks).map_err(CommandError::from)?;
     }
-    if let Err(error) = app.emit("cardbe:daily-plan-changed", ()) {
-        log::warn!(target: "daily_plan", "Could not announce daily plan: {error}");
-    }
+    announce(&app);
     Ok(())
 }
 
 /// Appends tasks of one board after the current plan, skipping planned ones,
 /// and returns how many were added.
-fn append(connection: &Connection, board_id: i64, task_ids: &[i64]) -> Result<usize, DomainError> {
+pub(crate) fn append(
+    connection: &Connection,
+    board_id: i64,
+    task_ids: &[i64],
+) -> Result<usize, DomainError> {
     let mut tasks = load(connection)?;
     let before = tasks.len();
     let mut exists = connection
@@ -154,9 +187,7 @@ pub fn add_to_daily_plan(
         append(&guard.database.connection, board_id, &task_ids).map_err(CommandError::from)?
     };
     if added > 0 {
-        if let Err(error) = app.emit("cardbe:daily-plan-changed", ()) {
-            log::warn!(target: "daily_plan", "Could not announce daily plan: {error}");
-        }
+        announce(&app);
     }
     Ok(added)
 }

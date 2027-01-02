@@ -99,6 +99,23 @@ pub(crate) fn update_task(
     mutation::update_task(data, task_id, task)
 }
 
+/// Sets rather than toggles, so a stale caller cannot flip an item the other way.
+pub(crate) fn set_item_completed(
+    data: &mut StoredData,
+    task_id: i64,
+    item_id: &str,
+    completed: bool,
+) -> Result<(), DomainError> {
+    let (column, index) = mutation::task_position(data, task_id)?;
+    data.columns[column].tasks[index]
+        .items
+        .iter_mut()
+        .find(|item| item.id == item_id)
+        .ok_or(DomainError::InvalidArgument)?
+        .completed = completed;
+    Ok(())
+}
+
 /// Like a drag in the app, a move into a column with sort rules is allowed:
 /// the position sets the manual order kept beneath the display sort.
 pub(crate) fn move_task(

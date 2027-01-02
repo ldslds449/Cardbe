@@ -74,6 +74,7 @@ pub trait OperationHost: Send + Sync {
     fn app_data(&self) -> Result<&SharedAppData, DomainError>;
     fn creations(&self) -> Result<&idempotency::Creations, DomainError>;
     fn board_changed(&self, board_id: i64);
+    fn daily_plan_changed(&self);
 }
 
 impl OperationHost for tauri::AppHandle {
@@ -92,6 +93,9 @@ impl OperationHost for tauri::AppHandle {
             "cardbe:data-changed",
             serde_json::json!({"kind":"task","boardId":board_id}),
         );
+    }
+    fn daily_plan_changed(&self) {
+        crate::commands::daily_plan::announce(self);
     }
 }
 
@@ -174,22 +178,26 @@ fn execute<O: Operation>(
     serde_json::to_value(output).map_err(|error| DomainError::Internal(error.to_string()).into())
 }
 
-pub static OPERATIONS: [OperationSpec; 15] = [
+pub static OPERATIONS: [OperationSpec; 19] = [
     spec::<handlers::ListBoards>(),
     spec::<handlers::ListColumns>(),
     spec::<handlers::CreateColumn>(),
     spec::<handlers::UpdateColumn>(),
     spec::<handlers::MoveColumn>(),
+    spec::<handlers::ListLabels>(),
     spec::<handlers::ListTasks>(),
     spec::<handlers::SearchTasks>(),
     spec::<handlers::GetTask>(),
     spec::<handlers::CreateTask>(),
     spec::<handlers::UpdateTask>(),
+    spec::<handlers::CheckTaskItem>(),
     spec::<handlers::MoveTask>(),
     spec::<handlers::ArchiveTask>(),
     spec::<handlers::RestoreTask>(),
     spec::<handlers::CompleteTask>(),
     spec::<handlers::ReopenTask>(),
+    spec::<handlers::GetDailyPlan>(),
+    spec::<handlers::AddToDailyPlan>(),
 ];
 
 /// Operations the caller's grants allow, so others are never advertised.

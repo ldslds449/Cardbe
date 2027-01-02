@@ -7,6 +7,7 @@ use std::sync::Mutex;
 pub(crate) struct TestHost {
     pub app: SharedAppData,
     pub changed: Mutex<Vec<i64>>,
+    pub plan_changes: Mutex<usize>,
     pub board_id: i64,
     pub other_board_id: i64,
     pub created: idempotency::Creations,
@@ -35,6 +36,9 @@ impl OperationHost for TestHost {
     }
     fn board_changed(&self, board_id: i64) {
         self.changed.lock().unwrap().push(board_id);
+    }
+    fn daily_plan_changed(&self) {
+        *self.plan_changes.lock().unwrap() += 1;
     }
 }
 
@@ -109,6 +113,7 @@ impl TestHost {
         Self {
             app: Mutex::new(app),
             changed: Mutex::new(Vec::new()),
+            plan_changes: Mutex::new(0),
             board_id,
             other_board_id,
             created: Default::default(),
@@ -423,6 +428,188 @@ fn writes_record_task_events_as_local_changes() {
             (Restored, None, Some(1)),
         ]
     );
+}
+
+#[test]
+fn checking_an_item_leaves_the_rest_of_the_checklist_unchanged() {
+    let host = TestHost::new();
+    let writer = context("writer", &[host.board_id], true);
+    let created = call(
+        &host,
+        &writer,
+        "task.create",
+        json!({"board_id": host.board_id, "column_id": 1, "title": "Release",
+               "items": [{"text": "測試"}, {"text": "Publish", "completed": true}]}),
+    )
+    .unwrap();
+    let task_id = created["task"]["id"].as_i64().unwrap();
+    let item_id = created["task"]["items"][0]["id"].clone();
+    host.app
+        .lock()
+        .unwrap()
+        .undo_history
+        .push_back(StoredData::default().into());
+    let check = |item_id: &serde_json::Value, completed: bool| {
+        call(
+            &host,
+            &writer,
+            "task.check_item",
+            json!({"board_id": host.board_id, "task_id": task_id,
+                   "item_id": item_id, "completed": completed}),
+        )
+    };
+    let checked = check(&item_id, true).unwrap();
+    let mut expected = created["task"].clone();
+    expected["items"][0]["completed"] = json!(true);
+    assert_eq!(checked["task"], expected);
+    assert!(host.app.lock().unwrap().undo_history.is_empty());
+    // Setting the same state again saves nothing.
+    assert_eq!(check(&item_id, true).unwrap()["task"], expected);
+    assert_eq!(host.changed.lock().unwrap().len(), 2);
+    assert_eq!(check(&item_id, false).unwrap()["task"], created["task"]);
+
+    assert!(matches!(
+        check(&json!("missing"), true),
+        Err(OperationError::InvalidInput)
+    ));
+    assert_eq!(
+        domain(
+            call(
+                &host,
+                &writer,
+                "task.check_item",
+                json!({"board_id": host.board_id, "task_id": 999,
+                       "item_id": item_id, "completed": true}),
+            )
+            .unwrap_err()
+        )["code"],
+        "TASK_NOT_FOUND"
+    );
+}
+
+#[test]
+fn labels_list_active_use_by_recency_and_respect_grants() {
+    let host = TestHost::new();
+    let writer = context("writer", &[host.board_id], true);
+    let list = || {
+        call(
+            &host,
+            &writer,
+            "label.list",
+            json!({"board_id": host.board_id}),
+        )
+        .unwrap()
+    };
+    assert_eq!(list(), json!({"labels": []}));
+    let mut ids = Vec::new();
+    for labels in [json!(["bug"]), json!(["工作 😀"]), json!(["bug", "alpha"])] {
+        let created = call(
+            &host,
+            &writer,
+            "task.create",
+            json!({"board_id": host.board_id, "column_id": 1, "title": "T", "labels": labels}),
+        )
+        .unwrap();
+        ids.push(created["task"]["id"].as_i64().unwrap());
+    }
+    assert_eq!(
+        list(),
+        json!({"labels": [
+            {"name": "alpha", "task_count": 1},
+            {"name": "bug", "task_count": 2},
+            {"name": "工作 😀", "task_count": 1},
+        ]})
+    );
+    // Labels left only on archived tasks are not offered, as in the app.
+    call(
+        &host,
+        &writer,
+        "task.archive",
+        json!({"board_id": host.board_id, "task_id": ids[1]}),
+    )
+    .unwrap();
+    assert_eq!(list()["labels"].as_array().unwrap().len(), 2);
+    assert!(matches!(
+        call(
+            &host,
+            &writer,
+            "label.list",
+            json!({"board_id": host.other_board_id})
+        ),
+        Err(OperationError::PermissionDenied)
+    ));
+}
+
+#[test]
+fn daily_plan_hides_other_boards_and_appends_in_order() {
+    let host = TestHost::new();
+    let writer = context("writer", &[host.board_id], true);
+    let both = context("both", &[host.board_id, host.other_board_id], true);
+    let add = |context: &OperationContext, board_id: i64, task_ids: &[i64]| {
+        call(
+            &host,
+            context,
+            "daily_plan.add",
+            json!({"board_id": board_id, "task_ids": task_ids}),
+        )
+    };
+    let other = call(
+        &host,
+        &both,
+        "task.create",
+        json!({"board_id": host.other_board_id, "column_id": 1, "title": "Private"}),
+    )
+    .unwrap()["task"]["id"]
+        .as_i64()
+        .unwrap();
+    assert_eq!(
+        add(&both, host.other_board_id, &[other]).unwrap()["added"],
+        1
+    );
+    assert_eq!(
+        add(&writer, host.board_id, &[11, 10, 11]).unwrap()["added"],
+        2
+    );
+    assert_eq!(add(&writer, host.board_id, &[10]).unwrap()["added"], 0);
+    assert_eq!(*host.plan_changes.lock().unwrap(), 2);
+
+    let plan = call(&host, &writer, "daily_plan.get", json!({})).unwrap();
+    assert_eq!(plan["hidden_task_count"], 1);
+    assert!(!plan.to_string().contains("Private"));
+    let tasks = plan["tasks"].as_array().unwrap();
+    assert_eq!(tasks.len(), 2);
+    assert_eq!(tasks[0]["task"]["id"], 11);
+    assert_eq!(tasks[1]["task"]["id"], 10);
+    assert_eq!(tasks[1]["column_name"], "待辦 😀");
+    assert_eq!(tasks[1]["task"]["column_id"], 1);
+    assert_eq!(tasks[1]["done"], false);
+    let all = call(&host, &both, "daily_plan.get", json!({})).unwrap();
+    assert_eq!(all["tasks"][0]["task"]["title"], "Private");
+    assert_eq!(all["hidden_task_count"], 0);
+
+    assert!(matches!(
+        add(&writer, host.other_board_id, &[other]),
+        Err(OperationError::PermissionDenied)
+    ));
+    // One missing task rejects the whole call.
+    let fresh = call(
+        &host,
+        &writer,
+        "task.create",
+        json!({"board_id": host.board_id, "column_id": 1, "title": "Fresh"}),
+    )
+    .unwrap()["task"]["id"]
+        .as_i64()
+        .unwrap();
+    assert_eq!(
+        domain(add(&writer, host.board_id, &[fresh, 999]).unwrap_err())["code"],
+        "TASK_NOT_FOUND"
+    );
+    assert_eq!(
+        call(&host, &writer, "daily_plan.get", json!({})).unwrap(),
+        plan
+    );
+    assert_eq!(*host.plan_changes.lock().unwrap(), 2);
 }
 
 #[test]
@@ -832,7 +1019,7 @@ fn invalid_arguments_and_domain_failures_map_to_public_errors() {
 }
 
 #[test]
-fn read_only_shared_boards_reject_writes_from_any_caller() {
+fn read_only_shared_boards_reject_board_writes_but_can_be_planned() {
     let host = TestHost::new();
     host.app
         .lock()
@@ -850,6 +1037,22 @@ fn read_only_shared_boards_reject_writes_from_any_caller() {
         ),
         Err(OperationError::PermissionDenied)
     ));
+    // The daily plan is local and does not change the board.
+    let plan = json!({"board_id": host.board_id, "task_ids": [10]});
+    assert!(matches!(
+        call(
+            &host,
+            &context("reader", &[host.board_id], false),
+            "daily_plan.add",
+            plan.clone()
+        ),
+        Err(OperationError::UnknownOperation)
+    ));
+    assert_eq!(
+        call(&host, &writer, "daily_plan.add", plan).unwrap()["added"],
+        1
+    );
+    assert_eq!(*host.plan_changes.lock().unwrap(), 1);
     let boards = call(&host, &writer, "board.list", json!({})).unwrap();
     assert_eq!(boards["boards"][0]["role"], "viewer");
     assert_eq!(boards["boards"][0]["writable"], false);

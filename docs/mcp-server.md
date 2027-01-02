@@ -87,23 +87,27 @@ Do not commit configuration files that contain a token.
 
 ## Tools
 
-| Tool            | Access | Description                                                                      |
-| --------------- | ------ | -------------------------------------------------------------------------------- |
-| `board_list`    | Read   | Boards the app may access, with this device's role on each                       |
-| `column_list`   | Read   | A board's columns in display order                                               |
-| `column_create` | Write  | Add a custom-ordered column at the end or before another column                  |
-| `column_update` | Write  | Rename, recolor, or re-sort a column, or make it the done column                 |
-| `column_move`   | Write  | Move a column before another column or to the end                                |
-| `task_list`     | Read   | Search or page through tasks (`active`, `archived`, `all`, ...)                  |
-| `task_search`   | Read   | Search tasks across boards with completion, priority, label, ...                 |
-| `task_get`      | Read   | One task with its description and checklist                                      |
-| `task_create`   | Write  | Create a task at the end of a column                                             |
-| `task_update`   | Write  | Change fields of an active task; `null` clears optional fields                   |
-| `task_move`     | Write  | Move a task to a position in a column                                            |
-| `task_archive`  | Write  | Archive a task; a recurring task not yet done continues with the next occurrence |
-| `task_restore`  | Write  | Restore an archived task to a column                                             |
-| `task_complete` | Write  | Move a task to the done column, or archive it if there is none                   |
-| `task_reopen`   | Write  | Move a done or archived task back to another column                              |
+| Tool              | Access | Description                                                                       |
+| ----------------- | ------ | --------------------------------------------------------------------------------- |
+| `board_list`      | Read   | Boards the app may access, with this device's role on each                        |
+| `column_list`     | Read   | A board's columns in display order                                                |
+| `column_create`   | Write  | Add a custom-ordered column at the end or before another column                   |
+| `column_update`   | Write  | Rename, recolor, or re-sort a column, or make it the done column                  |
+| `column_move`     | Write  | Move a column before another column or to the end                                 |
+| `label_list`      | Read   | Labels of a board's active tasks with their task counts, most recently used first |
+| `task_list`       | Read   | Search or page through tasks (`active`, `archived`, `all`, ...)                   |
+| `task_search`     | Read   | Search tasks across boards with completion, priority, label, ...                  |
+| `task_get`        | Read   | One task with its description and checklist                                       |
+| `task_create`     | Write  | Create a task at the end of a column                                              |
+| `task_update`     | Write  | Change fields of an active task; `null` clears optional fields                    |
+| `task_check_item` | Write  | Check or uncheck one checklist item                                               |
+| `task_move`       | Write  | Move a task to a position in a column                                             |
+| `task_archive`    | Write  | Archive a task; a recurring task not yet done continues with the next occurrence  |
+| `task_restore`    | Write  | Restore an archived task to a column                                              |
+| `task_complete`   | Write  | Move a task to the done column, or archive it if there is none                    |
+| `task_reopen`     | Write  | Move a done or archived task back to another column                               |
+| `daily_plan_get`  | Read   | Tasks in the daily plan, in planned order                                         |
+| `daily_plan_add`  | Write  | Add tasks of one board to the end of the daily plan                               |
 
 Times are Unix epoch milliseconds. `board_list` also returns `hidden_board_count`, the number of boards the app was not granted, so a client can tell that boards exist without seeing their names. `task_list` and `task_search` pages hold up to `limit` tasks (1 to 100, default 50) and include `next_offset` while more tasks follow; it is absent on the last page. `task_search` covers every board the app may read, or the granted `board_ids` it names, and combines `query` with `completion` (`open`, `done`, `archived`; open and done by default), `overdue`, `priorities` (`none` for tasks without one), `labels` (any of them), `waiting` (`waiting`, `not_waiting`, `waited_on`), `recurring`, `has_due`, and a `due_from`/`due_before` range; `sort` is `due` (default), `priority`, `created`, `title`, `column` or `archived`. `task_create` and `column_create` accept an optional `idempotency_key` (1 to 128 bytes): retrying with the same key and arguments returns what the first call created (as it is now) instead of a duplicate, and the same key with other arguments is rejected. Keys belong to the app and tool that used them and are kept in memory for a day; they do not survive a restart. There is no delete tool: archive tasks instead, and `task_restore` brings them back. Write tools are not listed for read-only apps. Input and output JSON Schemas come from the Rust types and are returned by `tools/list`.
 
@@ -111,12 +115,16 @@ Columns report `sort_rules`, the display order (up to three distinct fields amon
 
 Tasks carry an optional `priority` (`low`, `medium`, `high`, `urgent`). Completion follows position: a board has at most one done column (`done` on columns), tasks in it are completed, and their read-only `completed_time` records when they entered it. Moving a task there with `task_move` completes it just like `task_complete`. `blocked_by` lists tasks of the same board that a task waits on; only those still open block it, and writes reject the task itself, unknown tasks, more than 50 tasks, and cycles.
 
+`task_check_item` sets one checklist item by its `id` and leaves the others alone, unlike `items` in `task_update`, which replaces the whole checklist; an unknown item is rejected with `INVALID_ARGUMENT`.
+
+The daily plan is a list on this device that spans boards and is not synchronized. `daily_plan_get` returns planned tasks from granted boards and counts the others in `hidden_task_count`; archived and deleted tasks are left out. `daily_plan_add` skips tasks already planned and adds nothing if any task is missing or the plan would exceed 100 tasks (`DAILY_PLAN_FULL`). It needs write permission but also accepts tasks of read-only shared boards, since it changes neither the board nor Undo.
+
 ## Security and permissions
 
 - The server binds only to `127.0.0.1`; there is no setting for other interfaces.
 - Every request needs a valid Bearer token. Cardbe stores only the token's SHA-256 digest in its database and compares digests in constant time. Tokens are never written to logs.
 - `Host` must be `127.0.0.1:<port>` or `localhost:<port>`, and a request with an `Origin` header must come from that same address. This blocks DNS rebinding and web pages in a browser.
-- The caller's identity comes from the token, never from request data. Each app sees and changes only its granted boards (with **All boards**, every board on this device, checked on each request); write tools additionally need the write permission, and read-only shared boards reject every write.
+- The caller's identity comes from the token, never from request data. Each app sees and changes only its granted boards (with **All boards**, every board on this device, checked on each request); write tools additionally need the write permission, and read-only shared boards reject every change to the board (their tasks can still be added to the local daily plan).
 - Tools expose only the operations listed above. There is no access to SQL, files, shell commands, settings, sharing, or plugins.
 - Changes made through MCP are saved and synchronized like other local edits, but they do not enter Undo. As with plugin changes, the open board's Undo history is cleared after an MCP change so Undo cannot overwrite it.
 - Errors return stable codes such as `{"code":"TASK_NOT_FOUND"}`. Internal details stay in the Cardbe log after redaction.

@@ -10,6 +10,7 @@ use super::{
 use crate::{
     board_mutations as mutation,
     commands::archive::{archive_task_in, unarchive_task_in},
+    commands::daily_plan,
     commands::task_explorer::MAX_LABEL_FILTERS,
     completion,
     errors::DomainError,
@@ -117,6 +118,30 @@ impl Operation for ListColumns {
             .map(|column| dto::Column::from_info(column, done_column))
             .collect();
         Ok(dto::ColumnList { columns })
+    }
+}
+
+pub struct ListLabels;
+impl Operation for ListLabels {
+    const NAME: &'static str = "label.list";
+    const DESCRIPTION: &'static str = "List the labels used by a board's active tasks, most recently used first. Check it before labeling a task, to reuse existing labels.";
+    const ACCESS: Access = Access::Read;
+    type Input = BoardInput;
+    type Output = dto::LabelList;
+    fn board(input: &BoardInput) -> Option<i64> {
+        Some(input.board_id)
+    }
+    fn run(
+        host: &dyn OperationHost,
+        _: &OperationContext,
+        input: BoardInput,
+    ) -> Result<dto::LabelList, DomainError> {
+        let labels = reader(host, input.board_id)?
+            .list_labels()?
+            .into_iter()
+            .map(|(name, task_count)| dto::Label { name, task_count })
+            .collect();
+        Ok(dto::LabelList { labels })
     }
 }
 
@@ -779,6 +804,42 @@ impl Operation for UpdateTask {
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+pub struct CheckTaskItemInput {
+    pub board_id: i64,
+    pub task_id: i64,
+    /// The `id` of one of the task's checklist `items`.
+    pub item_id: String,
+    /// `true` checks the item, `false` unchecks it.
+    pub completed: bool,
+}
+
+pub struct CheckTaskItem;
+impl Operation for CheckTaskItem {
+    const NAME: &'static str = "task.check_item";
+    const DESCRIPTION: &'static str = "Check or uncheck one checklist item of an active task, leaving the rest of the checklist unchanged. An item the task does not have is an invalid argument.";
+    const ACCESS: Access = Access::Write;
+    type Input = CheckTaskItemInput;
+    type Output = dto::TaskResult;
+    fn board(input: &CheckTaskItemInput) -> Option<i64> {
+        Some(input.board_id)
+    }
+    fn run(
+        host: &dyn OperationHost,
+        _: &OperationContext,
+        input: CheckTaskItemInput,
+    ) -> Result<dto::TaskResult, DomainError> {
+        commit_then(
+            host,
+            input.board_id,
+            |data| tasks::set_item_completed(data, input.task_id, &input.item_id, input.completed),
+            |data, ()| active_task(data, input.board_id, input.task_id),
+        )
+        .map(|task| dto::TaskResult { task })
+    }
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct MoveTaskInput {
     pub board_id: i64,
     pub task_id: i64,
@@ -956,5 +1017,84 @@ impl Operation for ReopenTask {
             |data, ()| active_task(data, input.board_id, input.task_id),
         )
         .map(|task| dto::TaskResult { task })
+    }
+}
+
+pub struct GetDailyPlan;
+impl Operation for GetDailyPlan {
+    const NAME: &'static str = "daily_plan.get";
+    const DESCRIPTION: &'static str = "List the tasks in the user's daily plan, in planned order, from the boards this client may access.";
+    const ACCESS: Access = Access::Read;
+    type Input = NoInput;
+    type Output = dto::DailyPlan;
+    fn board(_: &NoInput) -> Option<i64> {
+        None
+    }
+    fn run(
+        host: &dyn OperationHost,
+        context: &OperationContext,
+        _: NoInput,
+    ) -> Result<dto::DailyPlan, DomainError> {
+        let database =
+            Database::open_search_reader(database_path(host)?).map_err(DomainError::repository)?;
+        let all = daily_plan::read_planned(&database.connection)?;
+        let total = all.len();
+        let tasks = all
+            .into_iter()
+            .filter(|planned| context.grants.allows(planned.board_id, Access::Read))
+            .map(|planned| {
+                Ok(dto::PlannedTask {
+                    board_name: planned.board_name,
+                    column_name: planned.column_name,
+                    done: planned.done,
+                    task: dto::Task::new(
+                        planned.board_id,
+                        Some(planned.column_id),
+                        false,
+                        planned.task,
+                    )?,
+                })
+            })
+            .collect::<Result<Vec<_>, DomainError>>()?;
+        Ok(dto::DailyPlan {
+            hidden_task_count: total - tasks.len(),
+            tasks,
+        })
+    }
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct AddToDailyPlanInput {
+    pub board_id: i64,
+    /// Active tasks of the board, in the order to plan them.
+    pub task_ids: Vec<i64>,
+}
+
+pub struct AddToDailyPlan;
+impl Operation for AddToDailyPlan {
+    const NAME: &'static str = "daily_plan.add";
+    const DESCRIPTION: &'static str = "Add active tasks of one board to the end of the user's daily plan, which holds up to 100 tasks. Tasks already planned are skipped; if any task cannot be added, none are.";
+    const ACCESS: Access = Access::Write;
+    type Input = AddToDailyPlanInput;
+    type Output = dto::DailyPlanAddResult;
+    fn board(input: &AddToDailyPlanInput) -> Option<i64> {
+        Some(input.board_id)
+    }
+    fn run(
+        host: &dyn OperationHost,
+        _: &OperationContext,
+        input: AddToDailyPlanInput,
+    ) -> Result<dto::DailyPlanAddResult, DomainError> {
+        let added = {
+            let guard = lock_app(host.app_data()?)?;
+            // The plan is local to this device and leaves the board unchanged,
+            // so tasks of read-only shared boards can be planned, as in the app.
+            daily_plan::append(&guard.database.connection, input.board_id, &input.task_ids)?
+        };
+        if added > 0 {
+            host.daily_plan_changed();
+        }
+        Ok(dto::DailyPlanAddResult { added })
     }
 }
