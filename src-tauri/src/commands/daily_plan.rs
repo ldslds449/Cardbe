@@ -175,6 +175,50 @@ pub(crate) fn append(
     Ok(tasks.len() - before)
 }
 
+/// Replaces the planned tasks of boards that `visible` accepts and returns
+/// whether the plan changed. Tasks of other boards keep their places: the new
+/// tasks fill the visible places in order, and the rest follow at the end.
+pub(crate) fn replace_visible(
+    connection: &Connection,
+    visible: impl Fn(i64) -> bool,
+    tasks: Vec<PlannedTask>,
+) -> Result<bool, DomainError> {
+    let mut seen = std::collections::HashSet::new();
+    let mut exists = connection
+        .prepare("SELECT 1 FROM cardbe_tasks WHERE board_id=?1 AND id=?2")
+        .map_err(internal)?;
+    for task in &tasks {
+        if !seen.insert(task) {
+            return Err(DomainError::InvalidArgument);
+        }
+        if !exists
+            .exists([task.board_id, task.task_id])
+            .map_err(internal)?
+        {
+            return Err(DomainError::TaskNotFound);
+        }
+    }
+    let before = load(connection)?;
+    let mut next = tasks.into_iter();
+    let mut after = Vec::new();
+    for planned in &before {
+        if visible(planned.board_id) {
+            after.extend(next.next());
+        } else {
+            after.push(planned.clone());
+        }
+    }
+    after.extend(next);
+    if after.len() > MAX_TASKS {
+        return Err(DomainError::DailyPlanFull);
+    }
+    if after == before {
+        return Ok(false);
+    }
+    save(connection, &after)?;
+    Ok(true)
+}
+
 #[tauri::command]
 pub fn add_to_daily_plan(
     app: tauri::AppHandle,
@@ -326,5 +370,13 @@ mod tests {
         assert_eq!(load(&db).unwrap().len(), 3);
         assert_eq!(append(&db, 1, &(3..=99).collect::<Vec<_>>()).unwrap(), 97);
         assert_eq!(load(&db).unwrap().len(), MAX_TASKS);
+        // Hidden tasks count toward the limit when the visible ones are replaced.
+        let all = |last| (1..=last).map(|id| planned(1, id)).collect::<Vec<_>>();
+        assert!(matches!(
+            replace_visible(&db, |board| board == 1, all(100)),
+            Err(DomainError::DailyPlanFull)
+        ));
+        assert!(replace_visible(&db, |board| board == 1, all(99)).unwrap());
+        assert_eq!(load(&db).unwrap()[0], planned(2, 1));
     }
 }

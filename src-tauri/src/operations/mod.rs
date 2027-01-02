@@ -178,7 +178,7 @@ fn execute<O: Operation>(
     serde_json::to_value(output).map_err(|error| DomainError::Internal(error.to_string()).into())
 }
 
-pub static OPERATIONS: [OperationSpec; 19] = [
+pub static OPERATIONS: [OperationSpec; 20] = [
     spec::<handlers::ListBoards>(),
     spec::<handlers::ListColumns>(),
     spec::<handlers::CreateColumn>(),
@@ -198,6 +198,7 @@ pub static OPERATIONS: [OperationSpec; 19] = [
     spec::<handlers::ReopenTask>(),
     spec::<handlers::GetDailyPlan>(),
     spec::<handlers::AddToDailyPlan>(),
+    spec::<handlers::SetDailyPlan>(),
 ];
 
 /// Operations the caller's grants allow, so others are never advertised.

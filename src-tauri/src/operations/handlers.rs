@@ -5,7 +5,7 @@ use super::{
     columns,
     dto::{self, present},
     idempotency::{self, Recorded},
-    tasks, Access, Operation, OperationContext, OperationHost,
+    tasks, Access, Grants, Operation, OperationContext, OperationHost,
 };
 use crate::{
     board_mutations as mutation,
@@ -1020,6 +1020,33 @@ impl Operation for ReopenTask {
     }
 }
 
+/// The plan as the caller may see it.
+fn visible_plan(database: &Database, grants: &Grants) -> Result<dto::DailyPlan, DomainError> {
+    let all = daily_plan::read_planned(&database.connection)?;
+    let total = all.len();
+    let tasks = all
+        .into_iter()
+        .filter(|planned| grants.allows(planned.board_id, Access::Read))
+        .map(|planned| {
+            Ok(dto::PlannedTask {
+                board_name: planned.board_name,
+                column_name: planned.column_name,
+                done: planned.done,
+                task: dto::Task::new(
+                    planned.board_id,
+                    Some(planned.column_id),
+                    false,
+                    planned.task,
+                )?,
+            })
+        })
+        .collect::<Result<Vec<_>, DomainError>>()?;
+    Ok(dto::DailyPlan {
+        hidden_task_count: total - tasks.len(),
+        tasks,
+    })
+}
+
 pub struct GetDailyPlan;
 impl Operation for GetDailyPlan {
     const NAME: &'static str = "daily_plan.get";
@@ -1037,29 +1064,7 @@ impl Operation for GetDailyPlan {
     ) -> Result<dto::DailyPlan, DomainError> {
         let database =
             Database::open_search_reader(database_path(host)?).map_err(DomainError::repository)?;
-        let all = daily_plan::read_planned(&database.connection)?;
-        let total = all.len();
-        let tasks = all
-            .into_iter()
-            .filter(|planned| context.grants.allows(planned.board_id, Access::Read))
-            .map(|planned| {
-                Ok(dto::PlannedTask {
-                    board_name: planned.board_name,
-                    column_name: planned.column_name,
-                    done: planned.done,
-                    task: dto::Task::new(
-                        planned.board_id,
-                        Some(planned.column_id),
-                        false,
-                        planned.task,
-                    )?,
-                })
-            })
-            .collect::<Result<Vec<_>, DomainError>>()?;
-        Ok(dto::DailyPlan {
-            hidden_task_count: total - tasks.len(),
-            tasks,
-        })
+        visible_plan(&database, &context.grants)
     }
 }
 
@@ -1096,5 +1101,60 @@ impl Operation for AddToDailyPlan {
             host.daily_plan_changed();
         }
         Ok(dto::DailyPlanAddResult { added })
+    }
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SetDailyPlanInput {
+    /// Every task to keep or add, in the new order, without duplicates.
+    /// Planned tasks left out are removed from the plan, not from their board.
+    pub tasks: Vec<TaskInput>,
+}
+
+pub struct SetDailyPlan;
+impl Operation for SetDailyPlan {
+    const NAME: &'static str = "daily_plan.set";
+    const DESCRIPTION: &'static str = "Replace the user's daily plan with active tasks in the given order, to reorder it or remove tasks. Call daily_plan_get first and include every task to keep; use daily_plan_add to only add tasks. Planned tasks on boards this client may not access are kept.";
+    const ACCESS: Access = Access::Write;
+    type Input = SetDailyPlanInput;
+    type Output = dto::DailyPlan;
+    /// Tasks may span boards, so `run` checks each one.
+    fn board(_: &SetDailyPlanInput) -> Option<i64> {
+        None
+    }
+    fn run(
+        host: &dyn OperationHost,
+        context: &OperationContext,
+        input: SetDailyPlanInput,
+    ) -> Result<dto::DailyPlan, DomainError> {
+        if input
+            .tasks
+            .iter()
+            .any(|task| !context.grants.allows(task.board_id, Access::Write))
+        {
+            return Err(DomainError::PermissionDenied);
+        }
+        let tasks = input
+            .tasks
+            .into_iter()
+            .map(|task| daily_plan::PlannedTask {
+                board_id: task.board_id,
+                task_id: task.task_id,
+            })
+            .collect();
+        let (changed, plan) = {
+            let guard = lock_app(host.app_data()?)?;
+            let changed = daily_plan::replace_visible(
+                &guard.database.connection,
+                |board_id| context.grants.allows(board_id, Access::Read),
+                tasks,
+            )?;
+            (changed, visible_plan(&guard.database, &context.grants))
+        };
+        if changed {
+            host.daily_plan_changed();
+        }
+        plan
     }
 }

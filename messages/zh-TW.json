@@ -2429,7 +2429,7 @@
   "mcp_client_add": "加入應用程式",
   "mcp_client_name_placeholder": "例如 Claude Code",
   "mcp_client_boards": "可存取的看板",
-  "mcp_client_write": "允許新增欄位，以及新增、編輯、移動、封存及還原任務",
+  "mcp_client_write": "允許新增及編輯欄位，新增、編輯、移動、封存及還原任務，以及調整今天要做的清單",
   "mcp_client_access": "{access}・{boards}",
   "mcp_client_access_read": "唯讀",
   "mcp_client_access_write": "可修改",

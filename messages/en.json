@@ -2791,7 +2791,7 @@
   "mcp_client_add": "Add app",
   "mcp_client_name_placeholder": "e.g. Claude Code",
   "mcp_client_boards": "Boards it can access",
-  "mcp_client_write": "Allow adding columns and creating, editing, moving, archiving, and restoring tasks",
+  "mcp_client_write": "Allow adding and editing columns; creating, editing, moving, archiving, and restoring tasks; and changing today's plan",
   "mcp_client_access": "{access} · {boards}",
   "mcp_client_access_read": "Read only",
   "mcp_client_access_write": "Can make changes",

@@ -613,6 +613,95 @@ fn daily_plan_hides_other_boards_and_appends_in_order() {
 }
 
 #[test]
+fn setting_the_daily_plan_reorders_and_removes_but_keeps_hidden_tasks() {
+    let host = TestHost::new();
+    let (board, other) = (host.board_id, host.other_board_id);
+    let writer = context("writer", &[board], true);
+    let both = context("both", &[board, other], true);
+    let create = |board_id: i64| {
+        call(
+            &host,
+            &both,
+            "task.create",
+            json!({"board_id": board_id, "column_id": 1, "title": "T"}),
+        )
+        .unwrap()["task"]["id"]
+            .as_i64()
+            .unwrap()
+    };
+    let (hidden, fresh) = (create(other), create(board));
+    let set = |context: &OperationContext, tasks: &[(i64, i64)]| {
+        let tasks: Vec<_> = tasks
+            .iter()
+            .map(|(board_id, task_id)| json!({"board_id": board_id, "task_id": task_id}))
+            .collect();
+        call(&host, context, "daily_plan.set", json!({"tasks": tasks}))
+    };
+    let order = || {
+        call(&host, &both, "daily_plan.get", json!({})).unwrap()["tasks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|planned| {
+                (
+                    planned["task"]["board_id"].as_i64().unwrap(),
+                    planned["task"]["id"].as_i64().unwrap(),
+                )
+            })
+            .collect::<Vec<_>>()
+    };
+
+    // A caller with both boards arranges tasks across them.
+    let plan = [(board, 10), (other, hidden), (board, 11)];
+    set(&both, &plan).unwrap();
+    assert_eq!(order(), plan);
+
+    // Another caller reorders and adds around the task it cannot see.
+    let result = set(&writer, &[(board, 11), (board, fresh), (board, 10)]).unwrap();
+    assert_eq!(result["hidden_task_count"], 1);
+    assert_eq!(result["tasks"].as_array().unwrap().len(), 3);
+    assert_eq!(
+        order(),
+        [(board, 11), (other, hidden), (board, fresh), (board, 10)]
+    );
+    assert_eq!(*host.plan_changes.lock().unwrap(), 2);
+
+    // Rejected and unchanged calls save nothing and notify no one.
+    let before = order();
+    assert!(matches!(
+        set(&writer, &[(board, 10), (board, 10)]),
+        Err(OperationError::InvalidInput)
+    ));
+    assert!(matches!(
+        set(&writer, &[(board, 10), (other, hidden)]),
+        Err(OperationError::PermissionDenied)
+    ));
+    assert_eq!(
+        domain(set(&writer, &[(board, 10), (board, 999)]).unwrap_err())["code"],
+        "TASK_NOT_FOUND"
+    );
+    assert!(matches!(
+        set(&context("reader", &[board], false), &[]),
+        Err(OperationError::UnknownOperation)
+    ));
+    set(&writer, &[(board, 11), (board, fresh), (board, 10)]).unwrap();
+    assert_eq!(order(), before);
+    assert_eq!(*host.plan_changes.lock().unwrap(), 2);
+
+    // Clearing the visible plan keeps the hidden task and every board task.
+    let cleared = set(&writer, &[]).unwrap();
+    assert_eq!(cleared, json!({"tasks": [], "hidden_task_count": 1}));
+    assert_eq!(order(), [(other, hidden)]);
+    assert!(call(
+        &host,
+        &writer,
+        "task.get",
+        json!({"board_id": board, "task_id": 10})
+    )
+    .is_ok());
+}
+
+#[test]
 fn moves_respect_custom_order_and_search_finds_unicode_text() {
     let host = TestHost::new();
     let writer = context("writer", &[host.board_id], true);
@@ -1052,7 +1141,12 @@ fn read_only_shared_boards_reject_board_writes_but_can_be_planned() {
         call(&host, &writer, "daily_plan.add", plan).unwrap()["added"],
         1
     );
-    assert_eq!(*host.plan_changes.lock().unwrap(), 1);
+    let empty = call(&host, &writer, "daily_plan.set", json!({"tasks": []})).unwrap();
+    assert_eq!(empty["tasks"], json!([]));
+    let plan = json!({"tasks": [{"board_id": host.board_id, "task_id": 10}]});
+    let planned = call(&host, &writer, "daily_plan.set", plan).unwrap();
+    assert_eq!(planned["tasks"][0]["task"]["id"], 10);
+    assert_eq!(*host.plan_changes.lock().unwrap(), 3);
     let boards = call(&host, &writer, "board.list", json!({})).unwrap();
     assert_eq!(boards["boards"][0]["role"], "viewer");
     assert_eq!(boards["boards"][0]["writable"], false);
