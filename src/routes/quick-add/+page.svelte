@@ -134,6 +134,33 @@
     due_open = false;
   }
 
+  /**
+   * Wraps Tab at both ends of the page. Otherwise focus leaves the webview,
+   * which Windows reports as the window losing focus, and that hides it.
+   */
+  function keep_tab_in_window(event: KeyboardEvent) {
+    const focused = document.activeElement;
+    // Open lists, calendars, and dialogs sit outside the page and move focus
+    // themselves.
+    if (
+      event.defaultPrevented ||
+      !content_root ||
+      (focused !== document.body && !content_root.contains(focused))
+    ) {
+      return;
+    }
+    const stops = [
+      ...content_root.querySelectorAll<HTMLElement>("button, input, textarea"),
+    ].filter(
+      (element) => element.tabIndex >= 0 && !element.matches(":disabled"),
+    );
+    const edge = event.shiftKey ? stops[0] : stops.at(-1);
+    if (focused === edge || focused === document.body) {
+      event.preventDefault();
+      (event.shiftKey ? stops.at(-1) : stops[0])?.focus();
+    }
+  }
+
   const window_width = 480;
   let resize_frame: number | undefined;
   let resizing = false;
@@ -248,6 +275,10 @@
       }
     };
     const handle_keydown = (event: KeyboardEvent) => {
+      if (event.key === "Tab") {
+        keep_tab_in_window(event);
+        return;
+      }
       if (event.key === "Escape") {
         // Escape in an open list or calendar closes only that.
         if (
