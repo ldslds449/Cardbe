@@ -225,7 +225,7 @@ fn execute<O: Operation>(
     serde_json::to_value(output).map_err(|error| DomainError::Internal(error.to_string()).into())
 }
 
-pub static OPERATIONS: [OperationSpec; 25] = [
+pub static OPERATIONS: [OperationSpec; 27] = [
     spec::<handlers::ListBoards>(),
     spec::<handlers::CreateBoard>(),
     spec::<handlers::RenameBoard>(),
@@ -248,6 +248,8 @@ pub static OPERATIONS: [OperationSpec; 25] = [
     spec::<handlers::RestoreTask>(),
     spec::<handlers::CompleteTask>(),
     spec::<handlers::ReopenTask>(),
+    spec::<handlers::ListTaskReminders>(),
+    spec::<handlers::SetTaskReminders>(),
     spec::<handlers::GetDailyPlan>(),
     spec::<handlers::AddToDailyPlan>(),
     spec::<handlers::SetDailyPlan>(),

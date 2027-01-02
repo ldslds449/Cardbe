@@ -12,6 +12,7 @@ use crate::{
     commands::archive::{archive_task_in, unarchive_task_in},
     commands::boards::board_name,
     commands::daily_plan,
+    commands::notifications::REMINDER_MINUTES,
     commands::task_explorer::MAX_LABEL_FILTERS,
     completion,
     errors::DomainError,
@@ -19,6 +20,7 @@ use crate::{
     plugins::board::Reader,
     state::lock_app,
     storage::{Database, TaskExplorerQuery},
+    task_reminders,
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
@@ -1415,6 +1417,104 @@ impl Operation for ReopenTask {
             |data, ()| active_task(data, input.board_id, input.task_id),
         )
         .map(|task| dto::TaskResult { task })
+    }
+}
+
+pub struct ListTaskReminders;
+impl Operation for ListTaskReminders {
+    const NAME: &'static str = "task.reminder_list";
+    const DESCRIPTION: &'static str = "List a board's open tasks that have their own reminder, plus the general reminder used by all others. Reminders notify the user on this device before a task is due.";
+    const ACCESS: Access = Access::Read;
+    type Input = BoardInput;
+    type Output = dto::TaskReminders;
+    fn board(input: &BoardInput) -> Option<i64> {
+        Some(input.board_id)
+    }
+    fn run(
+        host: &dyn OperationHost,
+        _: &OperationContext,
+        input: BoardInput,
+    ) -> Result<dto::TaskReminders, DomainError> {
+        let (notifications_enabled, general_minutes) = {
+            let guard = lock_app(host.app_data()?)?;
+            let settings = &guard.stored.settings;
+            (settings.notify_enabled, settings.notify_reminder_minutes)
+        };
+        let reader = reader(host, input.board_id)?;
+        let reminders = task_reminders::list(&reader.db.connection, input.board_id)
+            .map_err(|error| DomainError::Internal(error.to_string()))?
+            .into_iter()
+            .map(|reminder| dto::TaskReminder {
+                task_id: reminder.task_id,
+                title: reminder.title,
+                due_time: reminder.due_time,
+                minutes: reminder.minutes,
+            })
+            .collect();
+        Ok(dto::TaskReminders {
+            notifications_enabled,
+            general_minutes,
+            reminders,
+        })
+    }
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct SetTaskRemindersInput {
+    pub board_id: i64,
+    /// 1 to 50 active tasks. They need a due time unless `minutes` is `null`.
+    pub task_ids: Vec<i64>,
+    /// Required. Minutes before the due time: 5, 15, 30, 60 or 1440 (a day);
+    /// 0 notifies only when due, and `null` returns to the general reminder.
+    #[serde(deserialize_with = "Option::deserialize")]
+    #[schemars(required, extend("type" = ["integer", "null"], "enum" = [0, 5, 15, 30, 60, 1440, null]))]
+    pub minutes: Option<u32>,
+}
+
+pub struct SetTaskReminders;
+impl Operation for SetTaskReminders {
+    const NAME: &'static str = "task.reminder_set";
+    const DESCRIPTION: &'static str = "Set how long before they are due the user is reminded of active tasks, on this device only. If any task is missing or has no due time none are changed, and the error's index is its zero-based position in task_ids.";
+    const ACCESS: Access = Access::Tasks;
+    type Input = SetTaskRemindersInput;
+    type Output = dto::TaskIds;
+    fn board(input: &SetTaskRemindersInput) -> Option<i64> {
+        Some(input.board_id)
+    }
+    fn run(
+        host: &dyn OperationHost,
+        _: &OperationContext,
+        input: SetTaskRemindersInput,
+    ) -> Result<dto::TaskIds, DomainError> {
+        valid_batch(&input.task_ids)?;
+        if input
+            .minutes
+            .is_some_and(|minutes| !REMINDER_MINUTES.contains(&minutes))
+        {
+            return Err(DomainError::InvalidArgument);
+        }
+        let internal = |error: rusqlite::Error| DomainError::Internal(error.to_string());
+        let guard = lock_app(host.app_data()?)?;
+        // Reminders are local to this device and leave the board unchanged, so
+        // tasks of read-only shared boards can have them, as in the app.
+        let tx = guard
+            .database
+            .connection
+            .unchecked_transaction()
+            .map_err(internal)?;
+        let task_ids = tasks::each(input.task_ids, |_, task_id| {
+            let has_due = task_reminders::has_due_time(&tx, input.board_id, task_id)
+                .map_err(internal)?
+                .ok_or(DomainError::TaskNotFound)?;
+            if input.minutes.is_some() && !has_due {
+                return Err(DomainError::InvalidArgument);
+            }
+            task_reminders::set(&tx, input.board_id, task_id, input.minutes).map_err(internal)?;
+            Ok(task_id)
+        })?;
+        tx.commit().map_err(internal)?;
+        Ok(dto::TaskIds { task_ids })
     }
 }
 

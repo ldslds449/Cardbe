@@ -2432,7 +2432,7 @@
   "mcp_client_permissions": "允許修改的內容",
   "mcp_client_permissions_hint": "全部不勾選時，應用程式只能讀取。",
   "mcp_permission_tasks": "任務",
-  "mcp_permission_tasks_hint": "新增、編輯、勾選檢查清單、完成、移動（包含移到其他看板）、封存及還原任務",
+  "mcp_permission_tasks_hint": "新增、編輯、勾選檢查清單、完成、移動（包含移到其他看板）、封存及還原任務，以及設定任務提醒",
   "mcp_permission_daily_plan_hint": "將任務加入今天要做的清單、調整順序或移除",
   "mcp_permission_columns": "欄位",
   "mcp_permission_columns_hint": "新增、編輯及移動欄位",

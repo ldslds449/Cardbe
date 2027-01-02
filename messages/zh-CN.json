@@ -2436,7 +2436,7 @@
   "mcp_client_permissions": "允许修改的内容",
   "mcp_client_permissions_hint": "全部不勾选时，应用只能读取。",
   "mcp_permission_tasks": "任务",
-  "mcp_permission_tasks_hint": "添加、编辑、勾选检查清单、完成、移动（包括移到其他看板）、归档及恢复任务",
+  "mcp_permission_tasks_hint": "添加、编辑、勾选检查清单、完成、移动（包括移到其他看板）、归档及恢复任务，以及设置任务提醒",
   "mcp_permission_daily_plan_hint": "将任务加入今天要做的清单、调整顺序或移除",
   "mcp_permission_columns": "列",
   "mcp_permission_columns_hint": "添加、编辑及移动列",

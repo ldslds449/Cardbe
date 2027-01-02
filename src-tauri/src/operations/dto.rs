@@ -463,6 +463,26 @@ pub struct DailyPlanAddResult {
 }
 
 #[derive(Debug, Serialize, JsonSchema)]
+pub struct TaskReminder {
+    pub task_id: i64,
+    pub title: String,
+    /// Without a due time the reminder has no effect.
+    pub due_time: Option<u64>,
+    /// Minutes before the due time; 0 notifies only when due.
+    pub minutes: u32,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct TaskReminders {
+    /// Whether the user receives any notifications about due tasks.
+    pub notifications_enabled: bool,
+    /// Minutes that apply to every task not listed in `reminders`.
+    pub general_minutes: u32,
+    /// Open tasks with their own reminder, earliest due first.
+    pub reminders: Vec<TaskReminder>,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
 pub struct ArchiveResult {
     pub task: Task,
     /// The next occurrence created for a recurring task.

@@ -29,12 +29,12 @@ To revoke access, use **Regenerate token** (the old token stops working on the n
 
 ### Permissions
 
-| Permission       | Allows                                                                                                         |
-| ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| **Tasks**        | Create, edit, check off checklist items, complete, reopen, move, transfer to other boards, archive and restore |
-| **Today's plan** | Add, reorder and remove tasks in the daily plan                                                                |
-| **Columns**      | Add, edit and move columns                                                                                     |
-| **Boards**       | Rename boards this device owns and, with access to **All boards**, add boards                                  |
+| Permission       | Allows                                                                                                                                           |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Tasks**        | Create, edit, check off checklist items, complete, reopen, move, transfer to other boards, archive and restore, and set reminders on this device |
+| **Today's plan** | Add, reorder and remove tasks in the daily plan                                                                                                  |
+| **Columns**      | Add, edit and move columns                                                                                                                       |
+| **Boards**       | Rename boards this device owns and, with access to **All boards**, add boards                                                                    |
 
 Permissions apply to every board the app may access. Tools without their permission are not listed and cannot be called. Many clients load the tool list only once, so start a new conversation or reconnect after changing permissions.
 
@@ -100,33 +100,35 @@ Do not commit configuration files that contain a token.
 
 ## Tools
 
-| Tool                | Permission   | Description                                                                       |
-| ------------------- | ------------ | --------------------------------------------------------------------------------- |
-| `board_list`        | Read         | Boards the app may access, with this device's role on each                        |
-| `board_create`      | Boards       | Create an empty board (only for apps with access to all boards)                   |
-| `board_rename`      | Boards       | Rename a board this device owns                                                   |
-| `column_list`       | Read         | A board's columns in display order                                                |
-| `column_create`     | Columns      | Add a custom-ordered column at the end or before another column                   |
-| `column_update`     | Columns      | Rename, recolor, or re-sort a column, or make it the done column                  |
-| `column_move`       | Columns      | Move a column before another column or to the end                                 |
-| `label_list`        | Read         | Labels of a board's active tasks with their task counts, most recently used first |
-| `task_list`         | Read         | Search or page through tasks (`active`, `archived`, `all`, ...)                   |
-| `task_search`       | Read         | Search tasks across boards with completion, priority, label, ...                  |
-| `task_get`          | Read         | One task with its description and checklist                                       |
-| `task_create`       | Tasks        | Create a task at the end of a column                                              |
-| `task_update`       | Tasks        | Change fields of an active task; `null` clears optional fields                    |
-| `task_batch_create` | Tasks        | Create up to 50 tasks on one board, which may wait on each other                  |
-| `task_batch_update` | Tasks        | Change fields of up to 50 active tasks of one board                               |
-| `task_check_item`   | Tasks        | Check or uncheck one checklist item                                               |
-| `task_move`         | Tasks        | Move a task to a position in a column                                             |
-| `task_transfer`     | Tasks        | Move a task to a column on another board, where it gets a new ID                  |
-| `task_archive`      | Tasks        | Archive a task; a recurring task not yet done continues with the next occurrence  |
-| `task_restore`      | Tasks        | Restore an archived task to a column                                              |
-| `task_complete`     | Tasks        | Move a task to the done column, or archive it if there is none                    |
-| `task_reopen`       | Tasks        | Move a done or archived task back to another column                               |
-| `daily_plan_get`    | Read         | Tasks in the daily plan, in planned order                                         |
-| `daily_plan_add`    | Today's plan | Add tasks of one board to the end of the daily plan                               |
-| `daily_plan_set`    | Today's plan | Reorder the daily plan or remove tasks from it by replacing it                    |
+| Tool                 | Permission   | Description                                                                       |
+| -------------------- | ------------ | --------------------------------------------------------------------------------- |
+| `board_list`         | Read         | Boards the app may access, with this device's role on each                        |
+| `board_create`       | Boards       | Create an empty board (only for apps with access to all boards)                   |
+| `board_rename`       | Boards       | Rename a board this device owns                                                   |
+| `column_list`        | Read         | A board's columns in display order                                                |
+| `column_create`      | Columns      | Add a custom-ordered column at the end or before another column                   |
+| `column_update`      | Columns      | Rename, recolor, or re-sort a column, or make it the done column                  |
+| `column_move`        | Columns      | Move a column before another column or to the end                                 |
+| `label_list`         | Read         | Labels of a board's active tasks with their task counts, most recently used first |
+| `task_list`          | Read         | Search or page through tasks (`active`, `archived`, `all`, ...)                   |
+| `task_search`        | Read         | Search tasks across boards with completion, priority, label, ...                  |
+| `task_get`           | Read         | One task with its description and checklist                                       |
+| `task_create`        | Tasks        | Create a task at the end of a column                                              |
+| `task_update`        | Tasks        | Change fields of an active task; `null` clears optional fields                    |
+| `task_batch_create`  | Tasks        | Create up to 50 tasks on one board, which may wait on each other                  |
+| `task_batch_update`  | Tasks        | Change fields of up to 50 active tasks of one board                               |
+| `task_check_item`    | Tasks        | Check or uncheck one checklist item                                               |
+| `task_move`          | Tasks        | Move a task to a position in a column                                             |
+| `task_transfer`      | Tasks        | Move a task to a column on another board, where it gets a new ID                  |
+| `task_archive`       | Tasks        | Archive a task; a recurring task not yet done continues with the next occurrence  |
+| `task_restore`       | Tasks        | Restore an archived task to a column                                              |
+| `task_complete`      | Tasks        | Move a task to the done column, or archive it if there is none                    |
+| `task_reopen`        | Tasks        | Move a done or archived task back to another column                               |
+| `task_reminder_list` | Read         | Open tasks of a board with their own reminder, and the general reminder           |
+| `task_reminder_set`  | Tasks        | Set or clear the reminder of up to 50 active tasks                                |
+| `daily_plan_get`     | Read         | Tasks in the daily plan, in planned order                                         |
+| `daily_plan_add`     | Today's plan | Add tasks of one board to the end of the daily plan                               |
+| `daily_plan_set`     | Today's plan | Reorder the daily plan or remove tasks from it by replacing it                    |
 
 Times are Unix epoch milliseconds. On each board, `writable` tells whether the app may change its tasks, columns or name given its permissions and this device's role. `board_list` also returns `hidden_board_count`, the number of boards the app was not granted, so a client can tell that boards exist without seeing their names. `task_list` and `task_search` pages hold up to `limit` tasks (1 to 100, default 50) and include `next_offset` while more tasks follow; it is absent on the last page. `task_search` covers every board the app may read, or the granted `board_ids` it names, and combines `query` with `completion` (`open`, `done`, `archived`; open and done by default), `overdue`, `priorities` (`none` for tasks without one), `labels` (any of them), `waiting` (`waiting`, `not_waiting`, `waited_on`), `recurring`, `has_due`, and a `due_from`/`due_before` range; `sort` is `due` (default), `priority`, `created`, `title`, `column` or `archived`. `task_create`, `task_batch_create`, `column_create` and `board_create` accept an optional `idempotency_key` (1 to 128 bytes): retrying with the same key and arguments returns what the first call created (as it is now) instead of a duplicate, and the same key with other arguments is rejected. Keys belong to the app and tool that used them and are kept in memory for a day; they do not survive a restart. There is no delete tool: archive tasks instead, and `task_restore` brings them back. Tools that make changes are listed only for apps with their permission. Input and output JSON Schemas come from the Rust types and are returned by `tools/list`.
 
@@ -141,6 +143,8 @@ Tasks carry an optional `priority` (`low`, `medium`, `high`, `urgent`). Completi
 `task_transfer` needs access to both boards, and neither may be a read-only shared board. The task keeps its content but gets a new ID, returned in the result, and its waiting relationships and daily plan entry do not follow it. Cardbe cannot undo the move; transfer the task back instead.
 
 `task_check_item` sets one checklist item by its `id` and leaves the others alone, unlike `items` in `task_update`, which replaces the whole checklist; an unknown item is rejected with `INVALID_ARGUMENT`.
+
+Reminders belong to this device: they are not synchronized, do not enter Undo, and also work for tasks of read-only shared boards. `task_reminder_list` returns the board's open tasks with their own reminder, `general_minutes` for all others, and `notifications_enabled`; while notifications are off in Settings, or for tasks in a column with muted notifications, no reminder appears. `task_reminder_set` gives all `task_ids` (1 to 50) the same `minutes` before the due time: `5`, `15`, `30`, `60` or `1440`, `0` to notify only when due, or `null` to return to the general reminder. `minutes` cannot be left out. Tasks need a due time unless the reminder is cleared; if one is rejected none are changed, and the error includes its `index`. General notification settings cannot be changed through MCP.
 
 The daily plan is a list on this device that spans boards and is not synchronized. `daily_plan_get` returns planned tasks from granted boards and counts the others in `hidden_task_count`; archived and deleted tasks are left out. `daily_plan_add` skips tasks already planned and adds nothing if any task is missing or the plan would exceed 100 tasks (`DAILY_PLAN_FULL`). `daily_plan_set` replaces the plan with `tasks` (`board_id` and `task_id` pairs, possibly from several boards) in the given order and returns the result: tasks left out are removed from the plan only, duplicates are rejected, and the same limit applies. Planned tasks on boards the app was not granted keep their places and cannot be removed. Both need the **Today's plan** permission, not **Tasks**, and also accept tasks of read-only shared boards, since they change neither the boards nor Undo.
 

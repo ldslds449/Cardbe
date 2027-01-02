@@ -2794,7 +2794,7 @@
   "mcp_client_permissions": "Allowed changes",
   "mcp_client_permissions_hint": "Without any of these, the app can only read.",
   "mcp_permission_tasks": "Tasks",
-  "mcp_permission_tasks_hint": "Create, edit, check off checklist items, complete, move (also to other boards), archive, and restore tasks",
+  "mcp_permission_tasks_hint": "Create, edit, check off checklist items, complete, move (also to other boards), archive, and restore tasks, and set their reminders",
   "mcp_permission_daily_plan_hint": "Add, reorder, and remove tasks in today's plan",
   "mcp_permission_columns": "Columns",
   "mcp_permission_columns_hint": "Add, edit, and move columns",

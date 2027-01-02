@@ -1223,6 +1223,7 @@ fn each_permission_offers_only_its_own_tools() {
         "task.list",
         "task.search",
         "task.get",
+        "task.reminder_list",
         "daily_plan.get",
     ];
     let cases: [(Permissions, &[&str]); 5] = [
@@ -1244,6 +1245,7 @@ fn each_permission_offers_only_its_own_tools() {
                 "task.restore",
                 "task.complete",
                 "task.reopen",
+                "task.reminder_set",
             ],
         ),
         (
@@ -1548,6 +1550,131 @@ fn read_only_shared_boards_reject_board_writes_but_can_be_planned() {
     assert_eq!(boards["boards"][0]["role"], "viewer");
     assert_eq!(boards["boards"][0]["writable"], false);
     assert!(host.changed.lock().unwrap().is_empty());
+}
+
+#[test]
+fn task_reminders_are_set_together_without_changing_the_board() {
+    let host = TestHost::new();
+    let writer = context("writer", &[host.board_id], true);
+    let set = |context: &OperationContext, arguments: serde_json::Value| {
+        let mut arguments = arguments;
+        arguments["board_id"] = json!(host.board_id);
+        call(&host, context, "task.reminder_set", arguments)
+    };
+    let list = || {
+        call(
+            &host,
+            &writer,
+            "task.reminder_list",
+            json!({"board_id": host.board_id}),
+        )
+        .unwrap()
+    };
+    let due = 4_000_000_000_000_u64;
+    let undated = call(
+        &host,
+        &writer,
+        "task.batch_create",
+        json!({"board_id": host.board_id, "tasks": [
+            {"column_id": 1, "title": "No due"}]}),
+    )
+    .unwrap()["task_ids"][0]
+        .clone();
+    call(
+        &host,
+        &writer,
+        "task.batch_update",
+        json!({"board_id": host.board_id, "tasks": [
+            {"task_id": 10, "due_time": due + 1}, {"task_id": 11, "due_time": due}]}),
+    )
+    .unwrap();
+    {
+        // Reminders also work on read-only shared boards, like in the app.
+        let mut guard = host.app.lock().unwrap();
+        guard.stored.settings.notify_enabled = true;
+        guard.stored.settings.notify_reminder_minutes = 15;
+        guard
+            .database
+            .set_shared_board(host.board_id, BoardRole::Viewer, SyncStatus::Synced, 1)
+            .unwrap();
+    }
+    host.changed.lock().unwrap().clear();
+    let before = stored_board(&host);
+    assert_eq!(
+        list(),
+        json!({"notifications_enabled": true, "general_minutes": 15, "reminders": []})
+    );
+
+    let saved = set(&writer, json!({"task_ids": [10, 11], "minutes": 60})).unwrap();
+    assert_eq!(saved["task_ids"], json!([10, 11]));
+    set(&writer, json!({"task_ids": [10], "minutes": 0})).unwrap();
+    let expected = json!([
+        {"task_id": 11, "title": "Legacy", "due_time": due, "minutes": 60},
+        {"task_id": 10, "title": "Write report", "due_time": due + 1, "minutes": 0},
+    ]);
+    assert_eq!(list()["reminders"], expected);
+
+    for (task_ids, code) in [
+        (json!([11, 999]), "TASK_NOT_FOUND"),
+        (json!([11, undated]), "INVALID_ARGUMENT"),
+    ] {
+        assert_eq!(
+            batch_error(set(&writer, json!({"task_ids": task_ids, "minutes": 5}))),
+            (1, json!(code))
+        );
+    }
+    for invalid in [
+        // Leaving `minutes` out must not clear a reminder.
+        json!({"task_ids": [11]}),
+        json!({"task_ids": [11], "minutes": 7}),
+        json!({"task_ids": [11], "minutes": -5}),
+        json!({"task_ids": [], "minutes": 5}),
+        json!({"task_ids": vec![11; 51], "minutes": 5}),
+    ] {
+        assert!(matches!(
+            set(&writer, invalid),
+            Err(OperationError::InvalidInput)
+        ));
+    }
+    let elsewhere = context("elsewhere", &[host.other_board_id], true);
+    assert!(matches!(
+        set(&elsewhere, json!({"task_ids": [11], "minutes": 5})),
+        Err(OperationError::PermissionDenied)
+    ));
+    assert!(matches!(
+        call(
+            &host,
+            &elsewhere,
+            "task.reminder_list",
+            json!({"board_id": host.board_id})
+        ),
+        Err(OperationError::PermissionDenied)
+    ));
+    assert_eq!(list()["reminders"], expected);
+
+    // `null` returns to the general reminder, even without a due time.
+    set(&writer, json!({"task_ids": [11, undated], "minutes": null})).unwrap();
+    assert_eq!(list()["reminders"], json!([expected[1]]));
+    assert_eq!(stored_board(&host), before);
+    assert!(host.changed.lock().unwrap().is_empty());
+
+    let spec = OPERATIONS
+        .iter()
+        .find(|operation| operation.name == "task.reminder_set")
+        .unwrap();
+    let schema = (spec.input_schema)();
+    assert!(schema["required"]
+        .as_array()
+        .unwrap()
+        .contains(&json!("minutes")));
+    // The schema offers exactly the accepted values, including `null`.
+    let mut accepted = json!(crate::commands::notifications::REMINDER_MINUTES);
+    accepted.as_array_mut().unwrap().push(json!(null));
+    assert_eq!(schema["properties"]["minutes"]["enum"], accepted);
+    assert_eq!(
+        schema["properties"]["minutes"]["type"],
+        json!(["integer", "null"])
+    );
 }
 
 #[test]

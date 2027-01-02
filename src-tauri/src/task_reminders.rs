@@ -28,6 +28,55 @@ pub fn get(connection: &Connection, board_id: i64, task_id: i64) -> rusqlite::Re
         .optional()
 }
 
+/// A task with its own reminder.
+pub struct TaskReminder {
+    pub task_id: i64,
+    pub title: String,
+    pub due_time: Option<u64>,
+    pub minutes: u32,
+}
+
+/// Open tasks of a board with their own reminder, earliest due first. Tasks
+/// in the done column send none.
+pub fn list(connection: &Connection, board_id: i64) -> rusqlite::Result<Vec<TaskReminder>> {
+    connection
+        .prepare(
+            "SELECT t.id,json_extract(t.payload,'$.title'),json_extract(t.payload,'$.due_time') AS due,r.minutes
+             FROM cardbe_task_reminders r
+             JOIN cardbe_tasks t ON t.board_id=r.board_id AND t.id=r.task_id
+             JOIN cardbe_columns c ON c.board_id=t.board_id AND c.id=t.column_id
+             WHERE r.board_id=?1 AND c.done=0
+             ORDER BY due IS NULL,due,t.id",
+        )?
+        .query_map([board_id], |row| {
+            Ok(TaskReminder {
+                task_id: row.get(0)?,
+                title: row.get(1)?,
+                due_time: row
+                    .get::<_, Option<i64>>(2)?
+                    .and_then(|due| u64::try_from(due).ok()),
+                minutes: row.get(3)?,
+            })
+        })?
+        .collect()
+}
+
+/// Whether an unarchived task has a due time; `None` when the board lacks it.
+pub fn has_due_time(
+    connection: &Connection,
+    board_id: i64,
+    task_id: i64,
+) -> rusqlite::Result<Option<bool>> {
+    connection
+        .query_row(
+            "SELECT json_extract(payload,'$.due_time') IS NOT NULL
+             FROM cardbe_tasks WHERE board_id=?1 AND id=?2",
+            [board_id, task_id],
+            |row| row.get(0),
+        )
+        .optional()
+}
+
 /// Saves the reminder of a task, or returns it to the general setting with
 /// `None`. Returns whether the board has the task.
 pub fn set(
