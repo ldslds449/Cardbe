@@ -19,6 +19,9 @@
   let {
     value = $bindable<Date | undefined>(),
     at_midnight = $bindable<boolean | undefined>(),
+    open = $bindable(false),
+    side = "bottom",
+    disabled = false,
     emptyLabel = m.task_due_none(),
     clearLabel = m.task_due_clear(),
     invalid = false,
@@ -27,6 +30,10 @@
     value?: Date;
     /** The value is a chosen 00:00 rather than a date without a time. */
     at_midnight?: boolean;
+    open?: boolean;
+    /** Beside the trigger, the calendar can use the full height of a short window. */
+    side?: "bottom" | "right";
+    disabled?: boolean;
     emptyLabel?: string;
     clearLabel?: string;
     invalid?: boolean;
@@ -35,8 +42,6 @@
   } = $props();
 
   const DEFAULT_TIME = new Time(9, 0);
-
-  let open = $state(false);
 
   // Exact midnight means "date only"; the value is only written by user
   // actions so opening a form never changes its draft.
@@ -114,6 +119,7 @@
         <Button
           {...props}
           variant="outline"
+          {disabled}
           aria-invalid={invalid || undefined}
           aria-labelledby={
             labelledby ? `${labelledby} ${id}-trigger` : undefined
@@ -138,6 +144,7 @@
     <Popover.Content
       class="w-auto overflow-hidden p-0"
       align="start"
+      {side}
       collisionPadding={8}
     >
       <ScrollArea
@@ -200,6 +207,7 @@
       variant="ghost"
       size="icon"
       class="shrink-0 text-muted-foreground"
+      {disabled}
       aria-label={clearLabel}
       title={clearLabel}
       onclick={() => {

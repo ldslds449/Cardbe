@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   date_from_day_number,
   day_number,
+  days_to_next_monday,
   due_limit,
   is_valid_date_range,
   move_task_dates,
@@ -270,5 +271,21 @@ describe("resize_task_dates", () => {
         day(2026, 9, 18),
       ),
     ).toBeNull();
+  });
+});
+
+describe("days_to_next_monday", () => {
+  it("always reaches a later Monday, a week ahead on Mondays", () => {
+    // 2026-10-19 is a Monday.
+    for (const [date, days] of [
+      [19, 7],
+      [20, 6],
+      [24, 2],
+      [25, 1],
+    ]) {
+      const from = new Date(2026, 9, date, 15, 30);
+      expect(days_to_next_monday(from)).toBe(days);
+      expect(date_from_day_number(day_number(from) + days).getDay()).toBe(1);
+    }
   });
 });

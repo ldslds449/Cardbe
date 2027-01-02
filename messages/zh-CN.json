@@ -2755,5 +2755,7 @@
         "count=*": "{countFormatted} 个周末任务未显示"
       }
     }
-  ]
+  ],
+  "quick_add_due_tomorrow": "明天",
+  "quick_add_due_next_monday": "下周一"
 }

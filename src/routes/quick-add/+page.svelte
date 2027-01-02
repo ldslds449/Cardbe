@@ -33,6 +33,12 @@
   import { Input } from "#lib/components/ui/input/index.js";
   import { Textarea } from "#lib/components/ui/textarea/index.js";
   import * as Select from "#lib/components/ui/select/index.js";
+  import DateTimePicker from "../components/date_time_picker.svelte";
+  import {
+    date_from_day_number,
+    day_number,
+    days_to_next_monday,
+  } from "../utils/task-date-range";
   import {
     priority_label,
     TASK_PRIORITIES,
@@ -82,6 +88,9 @@
   let title = $state("");
   let details = $state("");
   let priority = $state<TaskPriority | "">("");
+  let due_time = $state<Date | undefined>();
+  let due_at_midnight = $state<boolean | undefined>();
+  let due_open = $state(false);
   // Select items cannot use an empty value, so "no priority" gets a sentinel.
   const PRIORITY_NONE = "none";
   let database_ready = $state(false);
@@ -102,6 +111,28 @@
         ? title.trim().length > 0 && column_id.length > 0
         : title.trim().length > 0 || details.trim().length > 0),
   );
+
+  const due_presets = [
+    { label: m.workspace_today, days: () => 0 },
+    { label: m.quick_add_due_tomorrow, days: () => 1 },
+    { label: m.quick_add_due_next_monday, days: days_to_next_monday },
+  ];
+
+  /** Sets a due date without a time, counted from the day it is chosen. */
+  function set_due_preset(days: (today: Date) => number) {
+    const today = new Date();
+    due_time = date_from_day_number(day_number(today) + days(today));
+    due_at_midnight = undefined;
+  }
+
+  function clear_draft() {
+    title = "";
+    details = "";
+    priority = "";
+    due_time = undefined;
+    due_at_midnight = undefined;
+    due_open = false;
+  }
 
   const window_width = 480;
   let resize_frame: number | undefined;
@@ -218,11 +249,13 @@
     };
     const handle_keydown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        // Escape in an open list closes only that list.
+        // Escape in an open list or calendar closes only that.
         if (
           event.defaultPrevented ||
           (event.target instanceof Element &&
-            event.target.closest("[data-slot='select-content']"))
+            event.target.closest(
+              "[data-slot='select-content'], [data-slot='popover-content']",
+            ))
         ) {
           return;
         }
@@ -314,9 +347,7 @@
     }
     try {
       await quick_window.hide();
-      title = "";
-      details = "";
-      priority = "";
+      clear_draft();
     } catch (caught) {
       logger.warn("quick_add.window_hide.failed", caught);
     }
@@ -340,7 +371,8 @@
             description: details.trim(),
             color: "",
             start_time: 0,
-            due_time: null,
+            due_time: due_time?.getTime() ?? null,
+            ...(due_at_midnight ? { due_at_midnight } : {}),
             labels: [],
             items: [],
             recurrence: null,
@@ -362,9 +394,7 @@
         kind: mode,
         boardId: mode === "task" ? Number(selected_board_id) : undefined,
       });
-      title = "";
-      details = "";
-      priority = "";
+      clear_draft();
       await close_quick_window();
     } catch (caught) {
       logger.error(
@@ -545,6 +575,39 @@
               {/each}
             </Select.Content>
           </Select.Root>
+        </div>
+      </div>
+      <div class="grid gap-1.5">
+        <span
+          id="quick-add-due-label"
+          class="text-xs font-medium text-muted-foreground"
+        >
+          {m.explorer_due_label()}
+        </span>
+        <div class="flex items-center justify-between gap-2">
+          <div class="w-52 shrink-0">
+            <DateTimePicker
+              bind:value={due_time}
+              bind:at_midnight={due_at_midnight}
+              bind:open={due_open}
+              side="right"
+              disabled={saving}
+              labelledby="quick-add-due-label"
+            />
+          </div>
+          <div class="flex min-w-0 items-center">
+            {#each due_presets as preset (preset.label)}
+              <Button
+                variant="ghost"
+                size="sm"
+                class="px-2 text-xs text-muted-foreground"
+                disabled={saving}
+                onclick={() => set_due_preset(preset.days)}
+              >
+                {preset.label()}
+              </Button>
+            {/each}
+          </div>
         </div>
       </div>
     {/if}

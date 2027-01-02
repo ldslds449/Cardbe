@@ -42,6 +42,11 @@ export function date_from_day_number(day: number): Date {
   return new Date(utc.getUTCFullYear(), utc.getUTCMonth(), utc.getUTCDate());
 }
 
+/** Days from a date to the Monday after it, at least one. */
+export function days_to_next_monday(date: Date): number {
+  return (8 - date.getDay()) % 7 || 7;
+}
+
 /** First day of the week as `Date.getDay()` numbers it: Sunday or Monday. */
 export type WeekStart = 0 | 1;
 

@@ -3147,5 +3147,7 @@
         "countPlural=*": "{countFormatted} weekend tasks hidden"
       }
     }
-  ]
+  ],
+  "quick_add_due_tomorrow": "Tomorrow",
+  "quick_add_due_next_monday": "Next Mon"
 }
