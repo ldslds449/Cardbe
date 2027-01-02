@@ -1,3 +1,8 @@
+/* Follow the interface font instead of Sonner's own stack. */
+[data-sonner-toaster].toaster {
+  font-family: inherit;
+}
+
 [data-sonner-toaster].toaster [data-sonner-toast][data-styled="true"] {
   padding-left: 46px;
 }

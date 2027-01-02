@@ -11,6 +11,8 @@
   interface SelectItem {
     value: any;
     label: string;
+    /** CSS font family that previews this item. */
+    font_family?: string;
   }
 
   let {
@@ -88,6 +90,11 @@
             <Command.Item
               value={String(item.value)}
               keywords={[item.label]}
+              class={cn(
+                // Long font lists load only the fonts scrolled into view.
+                item.font_family &&
+                  "[contain-intrinsic-size:auto_2rem] [content-visibility:auto]",
+              )}
               onSelect={() => {
                 selected_value = item.value;
                 closeAndFocusTrigger();
@@ -96,7 +103,9 @@
               <CheckIcon
                 class={cn(selected_value !== item.value && "text-transparent")}
               />
-              {item.label}
+              <span class="truncate" style:font-family={item.font_family}>
+                {item.label}
+              </span>
             </Command.Item>
           {/each}
         </Command.Group>

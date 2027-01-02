@@ -1,9 +1,57 @@
 <script lang="ts">
+  import { onMount } from "svelte";
+  import { invoke, isTauri } from "@tauri-apps/api/core";
+  import { toast } from "svelte-sonner";
   import { Button } from "#lib/components/ui/button/index.js";
+  import {
+    parseCommandError,
+    translateCommandError,
+  } from "#lib/command-errors.js";
+  import { getLocale } from "#lib/i18n/index.js";
   import { m } from "#lib/paraglide/messages.js";
+  import { fontState, selectFont } from "#lib/theme/font-manager.svelte.js";
   import { themes } from "#lib/theme/themes.js";
   import { selectTheme, themeState } from "#lib/theme/theme-manager.svelte.js";
+  import { usableFonts } from "#lib/theme/usable-fonts.js";
   import CheckIcon from "@lucide/svelte/icons/check";
+  import Combobox from "../combobox.svelte";
+
+  let installed = $state.raw<string[]>([]);
+  const fonts = $derived.by(() => {
+    // A saved font stays visible even when it is no longer installed.
+    const names = new Set(installed);
+    if (fontState.family) {
+      names.add(fontState.family);
+    }
+    return [
+      {
+        value: null,
+        label: m.font_system(),
+        font_family: "ui-sans-serif, system-ui, sans-serif",
+      },
+      ...[...names]
+        .sort((a, b) => a.localeCompare(b, getLocale()))
+        .map((name) => ({
+          value: name,
+          label: name,
+          // Names never contain quotes or backslashes; see isFontFamily.
+          font_family: `"${name}", ui-sans-serif, system-ui, sans-serif`,
+        })),
+    ];
+  });
+
+  onMount(() => {
+    if (isTauri()) {
+      void invoke<string[]>("list_font_families")
+        .then(usableFonts)
+        .then((names) => (installed = names))
+        .catch((error) =>
+          toast.error(m.font_list_error(), {
+            description: translateCommandError(parseCommandError(error)),
+          }),
+        );
+    }
+  });
 </script>
 
 <fieldset
@@ -56,4 +104,21 @@
       </Button>
     {/each}
   </div>
+</fieldset>
+
+<fieldset
+  class="space-y-3"
+  disabled={!fontState.ready}
+  aria-busy={fontState.saving}
+>
+  <legend class="text-sm font-medium">{m.font_title()}</legend>
+  <p class="text-sm text-muted-foreground">{m.font_description()}</p>
+  <Combobox
+    items={fonts}
+    select_placeholder={m.font_title()}
+    search_placeholder={m.font_search()}
+    bind:selected_value={
+      () => fontState.family, (family) => void selectFont(family)
+    }
+  />
 </fieldset>

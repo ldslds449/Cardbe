@@ -414,6 +414,9 @@ impl Default for IrohNetworkSettings {
 pub struct Settings {
     #[serde(default)]
     pub theme: Option<String>,
+    /// Interface font family; `None` uses the system default.
+    #[serde(default)]
+    pub font_family: Option<String>,
     #[serde(default)]
     pub language: LanguagePreference,
     #[serde(default)]
@@ -511,6 +514,7 @@ impl Default for Settings {
     fn default() -> Self {
         Self {
             theme: None,
+            font_family: None,
             language: LanguagePreference::default(),
             notify_enabled: false,
             notify_reminder_minutes: 0,

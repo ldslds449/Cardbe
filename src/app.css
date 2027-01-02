@@ -8,6 +8,10 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* font-manager sets --app-font to the chosen family; system fonts fill gaps. */
+  --font-sans:
+    var(--app-font, ui-sans-serif), ui-sans-serif, system-ui, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -68,9 +72,7 @@
     @apply border-border outline-ring/50;
   }
   html {
-    font-family:
-      ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji",
-      "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    @apply font-sans;
   }
   body {
     @apply bg-background text-foreground;

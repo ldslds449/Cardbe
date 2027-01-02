@@ -637,6 +637,8 @@ pub fn run() {
             settings::set_iroh_network_settings,
             settings::set_language,
             settings::set_theme,
+            settings::set_font_family,
+            settings::list_font_families,
             settings::set_window_caption_color,
             settings::get_global_shortcuts,
             settings::set_global_shortcut,

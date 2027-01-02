@@ -216,6 +216,107 @@ pub fn set_theme(state: State<'_, SharedAppData>, theme: String) -> Result<(), C
     .map_err(CommandError::from)
 }
 
+/// Uninstalled families stay valid because the interface falls back to system fonts.
+fn valid_font_family(family: &str) -> bool {
+    !family.is_empty()
+        && family.trim() == family
+        && family.chars().count() <= 128
+        && !family
+            .chars()
+            .any(|c| c.is_control() || matches!(c, '"' | '\\'))
+}
+
+#[tauri::command]
+pub fn set_font_family(
+    state: State<'_, SharedAppData>,
+    family: Option<String>,
+) -> Result<(), CommandError> {
+    if family
+        .as_deref()
+        .is_some_and(|name| !valid_font_family(name))
+    {
+        return Err(CommandError::InvalidArgument);
+    }
+    update_stored(&state, |data| {
+        data.settings.font_family = family;
+        Ok(())
+    })
+    .map_err(CommandError::from)
+}
+
+/// Lists installed font families; empty on systems without an implementation.
+#[tauri::command]
+pub async fn list_font_families() -> Result<Vec<String>, CommandError> {
+    tauri::async_runtime::spawn_blocking(installed_font_families)
+        .await
+        .map_err(CommandError::internal)
+}
+
+#[cfg(not(windows))]
+fn installed_font_families() -> Vec<String> {
+    Vec::new()
+}
+
+#[cfg(windows)]
+fn installed_font_families() -> Vec<String> {
+    use std::collections::BTreeSet;
+    use windows_sys::Win32::Foundation::LPARAM;
+    use windows_sys::Win32::Graphics::Gdi::{
+        EnumFontFamiliesExW, GetDC, ReleaseDC, DEFAULT_CHARSET, LOGFONTW, OEM_CHARSET,
+        RASTER_FONTTYPE, SYMBOL_CHARSET, TEXTMETRICW,
+    };
+
+    unsafe extern "system" fn collect(
+        font: *const LOGFONTW,
+        _metrics: *const TEXTMETRICW,
+        font_type: u32,
+        families: LPARAM,
+    ) -> i32 {
+        // SAFETY: GDI passes a valid font, and `families` is the set borrowed by
+        // the enumeration call below for its whole duration.
+        let (font, families) = unsafe { (&*font, &mut *(families as *mut BTreeSet<String>)) };
+        // Bitmap and legacy vector fonts (OEM) cannot be rendered by WebView2.
+        if font_type & RASTER_FONTTYPE == 0
+            && font.lfCharSet != SYMBOL_CHARSET
+            && font.lfCharSet != OEM_CHARSET
+        {
+            let length = font
+                .lfFaceName
+                .iter()
+                .position(|unit| *unit == 0)
+                .unwrap_or(font.lfFaceName.len());
+            let name = String::from_utf16_lossy(&font.lfFaceName[..length]);
+            // "@" marks the vertical-writing variant of the same family.
+            if !name.starts_with('@') && valid_font_family(&name) {
+                families.insert(name);
+            }
+        }
+        1
+    }
+
+    let mut families = BTreeSet::<String>::new();
+    let filter = LOGFONTW {
+        lfCharSet: DEFAULT_CHARSET,
+        ..Default::default()
+    };
+    // SAFETY: the screen DC is released after use, and the callback only runs
+    // during the call, while `filter` and `families` are alive.
+    unsafe {
+        let dc = GetDC(std::ptr::null_mut());
+        if !dc.is_null() {
+            EnumFontFamiliesExW(
+                dc,
+                &filter,
+                Some(collect),
+                std::ptr::from_mut(&mut families) as LPARAM,
+                0,
+            );
+            ReleaseDC(std::ptr::null_mut(), dc);
+        }
+    }
+    families.into_iter().collect()
+}
+
 /// Tints the native title bar with the active theme; unsupported systems keep the
 /// light/dark caption chosen from the window theme.
 #[tauri::command]
@@ -347,6 +448,30 @@ mod theme_tests {
     #[test]
     fn caption_colors_use_colorref_byte_order() {
         assert_eq!(super::colorref([0x12, 0x34, 0x56]), 0x0056_3412);
+    }
+
+    #[test]
+    fn font_family_validation_and_legacy_settings() {
+        for family in ["Segoe UI", "微軟正黑體", "O'Font, Std"] {
+            assert!(super::valid_font_family(family));
+        }
+        let too_long = "a".repeat(129);
+        for family in ["", " Arial", "a\"b", "a\\b", "a\nb", &too_long] {
+            assert!(!super::valid_font_family(family));
+        }
+        let legacy: crate::models::Settings = serde_json::from_str("{}").unwrap();
+        assert_eq!(legacy.font_family, None);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn installed_fonts_are_unique_and_selectable() {
+        let families = super::installed_font_families();
+        assert!(families.iter().any(|name| name == "Arial"));
+        assert!(families.windows(2).all(|pair| pair[0] < pair[1]));
+        assert!(families
+            .iter()
+            .all(|name| !name.starts_with('@') && super::valid_font_family(name)));
     }
 
     #[test]

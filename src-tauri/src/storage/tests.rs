@@ -3965,6 +3965,7 @@ fn replace_all_boards_round_trips_same_logical_ids_and_global_data() {
     second.columns[0].tasks[0].title = "Second task".into();
     let settings = crate::models::Settings {
         theme: Some("morandi-dark-sage".into()),
+        font_family: Some("微軟正黑體".into()),
         iroh_network: crate::models::IrohNetworkSettings {
             enabled: true,
             ..Default::default()
