@@ -2791,10 +2791,17 @@
   "mcp_client_add": "Add app",
   "mcp_client_name_placeholder": "e.g. Claude Code",
   "mcp_client_boards": "Boards it can access",
-  "mcp_client_write": "Allow adding and editing columns; creating, editing, moving, archiving, and restoring tasks; and changing today's plan",
+  "mcp_client_permissions": "Allowed changes",
+  "mcp_client_permissions_hint": "Without any of these, the app can only read.",
+  "mcp_permission_tasks": "Tasks",
+  "mcp_permission_tasks_hint": "Create, edit, check off checklist items, complete, move (also to other boards), archive, and restore tasks",
+  "mcp_permission_daily_plan_hint": "Add, reorder, and remove tasks in today's plan",
+  "mcp_permission_columns": "Columns",
+  "mcp_permission_columns_hint": "Add, edit, and move columns",
+  "mcp_permission_boards": "Boards",
+  "mcp_permission_boards_hint": "Rename boards you own. Adding boards also requires access to all boards.",
   "mcp_client_access": "{access} · {boards}",
   "mcp_client_access_read": "Read only",
-  "mcp_client_access_write": "Can make changes",
   "mcp_client_board_count": [
     {
       "declarations": [
@@ -2819,7 +2826,7 @@
   "mcp_token_unavailable": "This token can't be shown. Regenerate it to get a new one.",
   "mcp_advanced": "Advanced",
   "mcp_client_edit": "Edit app",
-  "mcp_client_edit_description": "Choose which boards this app can access and whether it can make changes.",
+  "mcp_client_edit_description": "Choose which boards this app can access and what it can change.",
   "mcp_client_connect": "Connection settings",
   "mcp_connect_title": "Connect {name}",
   "mcp_connect_description": "Add these settings to the app. Treat them like a password.",

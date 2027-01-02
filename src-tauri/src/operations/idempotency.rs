@@ -1,5 +1,5 @@
 //! Recent creation idempotency keys per caller and tool, so a retried
-//! `task.create` or `column.create` returns what it created instead of a
+//! `task.create`, `column.create` or `board.create` returns what it created instead of a
 //! duplicate. Kept in memory only: keys expire after a day and are forgotten
 //! when Cardbe restarts.
 use super::Caller;

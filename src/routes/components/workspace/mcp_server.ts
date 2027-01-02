@@ -1,10 +1,58 @@
+import { getLocale } from "#lib/i18n/index.js";
+import { m } from "#lib/paraglide/messages.js";
+
+/** Changes an app may make; none makes it read-only. */
+export interface McpPermissions {
+  tasks: boolean;
+  daily_plan: boolean;
+  columns: boolean;
+  boards: boolean;
+}
+
+/** In display order. */
+export const MCP_PERMISSIONS = [
+  {
+    key: "tasks",
+    label: m.mcp_permission_tasks,
+    hint: m.mcp_permission_tasks_hint,
+  },
+  {
+    key: "daily_plan",
+    label: m.daily_plan_title,
+    hint: m.mcp_permission_daily_plan_hint,
+  },
+  {
+    key: "columns",
+    label: m.mcp_permission_columns,
+    hint: m.mcp_permission_columns_hint,
+  },
+  {
+    key: "boards",
+    label: m.mcp_permission_boards,
+    hint: m.mcp_permission_boards_hint,
+  },
+] as const satisfies readonly {
+  key: keyof McpPermissions;
+  label: () => string;
+  hint: () => string;
+}[];
+
+export function permissions_label(permissions: McpPermissions): string {
+  const granted = MCP_PERMISSIONS.filter(({ key }) => permissions[key]);
+  return granted.length === 0
+    ? m.mcp_client_access_read()
+    : new Intl.ListFormat(getLocale(), { type: "conjunction" }).format(
+        granted.map(({ label }) => label()),
+      );
+}
+
 export interface McpClient {
   id: string;
   name: string;
   /** Includes boards added later; `boards` is then empty. */
   all_boards: boolean;
   boards: number[];
-  write: boolean;
+  permissions: McpPermissions;
   created_at: number;
 }
 

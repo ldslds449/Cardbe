@@ -12,7 +12,7 @@ pub struct BoardsState {
     active_board_id: i64,
 }
 
-pub(super) fn board_name(value: String) -> Result<String, DomainError> {
+pub(crate) fn board_name(value: String) -> Result<String, DomainError> {
     let value = value.trim().to_string();
     if value.is_empty() {
         Err(DomainError::BoardNameRequired)

@@ -33,9 +33,12 @@
   import McpActivity from "./mcp_activity.svelte";
   import {
     client_configuration,
+    MCP_PERMISSIONS,
+    permissions_label,
     valid_port,
     type McpClient,
     type McpClientToken,
+    type McpPermissions,
     type McpServer,
   } from "./mcp_server";
 
@@ -48,7 +51,7 @@
     name: string;
     all_boards: boolean;
     boards: number[];
-    write: boolean;
+    permissions: McpPermissions;
   } | null>(null);
   /** Connection details for one client; `token` is null when it can't be shown. */
   let revealed = $state<{
@@ -152,9 +155,7 @@
 
   function access_label(client: McpClient) {
     return m.mcp_client_access({
-      access: client.write
-        ? m.mcp_client_access_write()
-        : m.mcp_client_access_read(),
+      access: permissions_label(client.permissions),
       boards: client.all_boards
         ? m.mcp_client_all_boards_label()
         : m.mcp_client_board_count({
@@ -185,14 +186,20 @@
           boards: client.boards.filter((id) =>
             board.boards.some((item) => item.id === id),
           ),
-          write: client.write,
+          // A copy, so cancelling leaves the listed app unchanged.
+          permissions: { ...client.permissions },
         }
       : {
           id: null,
           name: "",
           all_boards: true,
           boards: board.active_board_id ? [board.active_board_id] : [],
-          write: false,
+          permissions: {
+            tasks: false,
+            daily_plan: false,
+            columns: false,
+            boards: false,
+          },
         };
   }
 
@@ -222,7 +229,7 @@
           name: draft.name,
           allBoards: draft.all_boards,
           boards: draft.boards,
-          write: draft.write,
+          permissions: draft.permissions,
         });
         show(created.server);
         editor = null;
@@ -239,7 +246,7 @@
             name: draft.name,
             allBoards: draft.all_boards,
             boards: draft.boards,
-            write: draft.write,
+            permissions: draft.permissions,
           }),
         );
         editor = null;
@@ -448,7 +455,10 @@
       <p class="truncate text-sm font-medium" title={client.name}>
         {client.name}
       </p>
-      <p class="truncate text-xs text-muted-foreground">
+      <p
+        class="truncate text-xs text-muted-foreground"
+        title={access_label(client)}
+      >
         {access_label(client)}
       </p>
     </div>
@@ -537,79 +547,111 @@
           save_client();
         }}
       >
-        <div class="grid gap-1.5">
-          <label for="mcp-client-name" class="text-xs font-medium">
-            {m.common_name()}
-          </label>
-          <Input
-            id="mcp-client-name"
-            class="h-8"
-            maxlength={100}
-            placeholder={m.mcp_client_name_placeholder()}
-            bind:value={editor.name}
-          />
-        </div>
-        <fieldset class="grid min-w-0 gap-1.5">
-          <legend class="mb-1.5 text-xs font-medium">
-            {m.mcp_client_boards()}
-          </legend>
-          <div class="flex items-center gap-2">
-            <Checkbox
-              id="mcp-client-all-boards"
-              checked={editor.all_boards}
-              onCheckedChange={(checked) => {
-                if (editor) {
-                  editor.all_boards = checked === true;
-                }
-              }}
-            />
-            <label for="mcp-client-all-boards" class="text-sm">
-              {m.mcp_client_all_boards()}
-            </label>
-          </div>
-          {#if !editor.all_boards}
-            <ScrollArea
-              class="[&>[data-slot=scroll-area-viewport]]:max-h-48"
-              orientation="vertical"
-            >
-              <div class="grid gap-1.5 ps-6 pe-3">
-                {#each board.boards as item (item.id)}
-                  <div class="flex min-w-0 items-center gap-2">
-                    <Checkbox
-                      id="mcp-client-board-{item.id}"
-                      checked={editor.boards.includes(item.id)}
-                      onCheckedChange={(checked) =>
-                        toggle_board(item.id, checked === true)
-                      }
-                    />
-                    <label
-                      for="mcp-client-board-{item.id}"
-                      class="min-w-0 truncate text-sm"
-                      title={item.name}
-                    >
-                      {item.name}
-                    </label>
-                  </div>
-                {/each}
+        <ScrollArea
+          class="-mx-1 min-w-0 [&>[data-slot=scroll-area-viewport]]:max-h-[calc(100dvh-15rem)]"
+          orientation="vertical"
+        >
+          <div class="grid min-w-0 gap-4 px-1 pb-1">
+            <div class="grid gap-1.5">
+              <label for="mcp-client-name" class="text-xs font-medium">
+                {m.common_name()}
+              </label>
+              <Input
+                id="mcp-client-name"
+                class="h-8"
+                maxlength={100}
+                placeholder={m.mcp_client_name_placeholder()}
+                bind:value={editor.name}
+              />
+            </div>
+            <fieldset class="grid min-w-0 gap-1.5">
+              <legend class="mb-1.5 text-xs font-medium">
+                {m.mcp_client_boards()}
+              </legend>
+              <div class="flex items-center gap-2">
+                <Checkbox
+                  id="mcp-client-all-boards"
+                  checked={editor.all_boards}
+                  onCheckedChange={(checked) => {
+                    if (editor) {
+                      editor.all_boards = checked === true;
+                    }
+                  }}
+                />
+                <label for="mcp-client-all-boards" class="text-sm">
+                  {m.mcp_client_all_boards()}
+                </label>
               </div>
-            </ScrollArea>
-          {/if}
-        </fieldset>
-        <div class="flex items-start gap-2">
-          <Checkbox
-            id="mcp-client-write"
-            class="mt-0.5"
-            checked={editor.write}
-            onCheckedChange={(checked) => {
-              if (editor) {
-                editor.write = checked === true;
-              }
-            }}
-          />
-          <label for="mcp-client-write" class="text-sm">
-            {m.mcp_client_write()}
-          </label>
-        </div>
+              {#if !editor.all_boards}
+                <ScrollArea
+                  class="[&>[data-slot=scroll-area-viewport]]:max-h-48"
+                  orientation="vertical"
+                >
+                  <div class="grid gap-1.5 ps-6 pe-3">
+                    {#each board.boards as item (item.id)}
+                      <div class="flex min-w-0 items-center gap-2">
+                        <Checkbox
+                          id="mcp-client-board-{item.id}"
+                          checked={editor.boards.includes(item.id)}
+                          onCheckedChange={(checked) =>
+                            toggle_board(item.id, checked === true)
+                          }
+                        />
+                        <label
+                          for="mcp-client-board-{item.id}"
+                          class="min-w-0 truncate text-sm"
+                          title={item.name}
+                        >
+                          {item.name}
+                        </label>
+                      </div>
+                    {/each}
+                  </div>
+                </ScrollArea>
+              {/if}
+            </fieldset>
+            <fieldset
+              class="grid min-w-0 gap-2.5"
+              aria-describedby="mcp-client-permissions-hint"
+            >
+              <legend class="mb-1 text-xs font-medium">
+                {m.mcp_client_permissions()}
+              </legend>
+              <p
+                id="mcp-client-permissions-hint"
+                class="text-xs text-muted-foreground"
+              >
+                {m.mcp_client_permissions_hint()}
+              </p>
+              {#each MCP_PERMISSIONS as { key, label, hint } (key)}
+                <div class="flex items-start gap-2">
+                  <Checkbox
+                    id="mcp-client-permission-{key}"
+                    class="mt-0.5"
+                    checked={editor.permissions[key]}
+                    aria-describedby="mcp-client-permission-{key}-hint"
+                    onCheckedChange={(checked) => {
+                      if (editor) {
+                        editor.permissions[key] = checked === true;
+                      }
+                    }}
+                  />
+                  <div class="grid min-w-0 gap-0.5">
+                    <label for="mcp-client-permission-{key}" class="text-sm">
+                      {label()}
+                    </label>
+                    <p
+                      id="mcp-client-permission-{key}-hint"
+                      class="text-xs text-muted-foreground"
+                    >
+                      {hint()}
+                    </p>
+                  </div>
+                </div>
+              {/each}
+            </fieldset>
+          </div>
+        </ScrollArea>
         <Dialog.Footer>
           <Button
             type="button"

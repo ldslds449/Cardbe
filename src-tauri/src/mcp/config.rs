@@ -1,7 +1,10 @@
 //! Device-local MCP server settings and client grants. They live outside
 //! `Settings`, board synchronization, backups and Undo; tokens are stored only
 //! as SHA-256 digests here and as values in the OS keyring.
-use crate::{errors::DomainError, operations::Grants};
+use crate::{
+    errors::DomainError,
+    operations::{Grants, Permissions},
+};
 use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
 use rusqlite::{Connection, OptionalExtension};
 use serde::{Deserialize, Serialize};
@@ -53,20 +56,53 @@ impl Default for McpConfig {
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq, Eq)]
+#[serde(from = "StoredClient")]
 pub struct McpClient {
     pub id: String,
     pub name: String,
     /// Hex SHA-256 of the access token.
     pub token_hash: String,
-    /// Includes boards created later. Older settings default to the
-    /// selected boards only.
-    #[serde(default)]
+    /// Includes boards created later.
     pub all_boards: bool,
-    #[serde(default)]
     pub boards: BTreeSet<i64>,
-    #[serde(default)]
-    pub write: bool,
+    pub permissions: Permissions,
     pub created_at: i64,
+}
+
+/// Saved clients, including those from older versions.
+#[derive(Deserialize)]
+struct StoredClient {
+    id: String,
+    name: String,
+    token_hash: String,
+    /// Older settings default to the selected boards only.
+    #[serde(default)]
+    all_boards: bool,
+    #[serde(default)]
+    boards: BTreeSet<i64>,
+    permissions: Option<Permissions>,
+    /// Replaced by `permissions`; it allowed changing tasks and columns.
+    #[serde(default)]
+    write: bool,
+    created_at: i64,
+}
+
+impl From<StoredClient> for McpClient {
+    fn from(stored: StoredClient) -> Self {
+        Self {
+            id: stored.id,
+            name: stored.name,
+            token_hash: stored.token_hash,
+            all_boards: stored.all_boards,
+            boards: stored.boards,
+            permissions: stored.permissions.unwrap_or(Permissions {
+                tasks: stored.write,
+                columns: stored.write,
+                ..Permissions::default()
+            }),
+            created_at: stored.created_at,
+        }
+    }
 }
 
 impl McpClient {
@@ -74,7 +110,7 @@ impl McpClient {
         Grants {
             all_boards: self.all_boards,
             boards: self.boards.clone(),
-            write: self.write,
+            permissions: self.permissions,
         }
     }
 }
@@ -223,7 +259,10 @@ mod tests {
                 token_hash: token_hash("token"),
                 all_boards: true,
                 boards: [1, 2].into(),
-                write: true,
+                permissions: Permissions {
+                    daily_plan: true,
+                    ..Permissions::default()
+                },
                 created_at: 1,
             }],
             ..McpConfig::default()
@@ -237,6 +276,34 @@ mod tests {
         .unwrap();
         assert!(!legacy.all_boards && legacy.grants().allows(1, crate::operations::Access::Read));
         assert!(!legacy.grants().allows(2, crate::operations::Access::Read));
+        // `write` became separate permissions; upgrading adds no new ones, and
+        // explicit permissions win even when none is granted.
+        let stored = |fields: &str| {
+            let value = format!(
+                r#"{{"clients":[{{"id":"c","name":"n","token_hash":"h","created_at":1{fields}}}]}}"#
+            );
+            connection
+                .execute(
+                    "UPDATE cardbe_global_metadata SET value=?2 WHERE key=?1",
+                    [METADATA_KEY, value.as_str()],
+                )
+                .unwrap();
+            let config = load(&connection).unwrap();
+            save(&connection, &config).unwrap();
+            assert_eq!(load(&connection).unwrap(), config);
+            config.clients[0].permissions
+        };
+        assert_eq!(
+            stored(r#","write":true"#),
+            Permissions {
+                tasks: true,
+                columns: true,
+                ..Permissions::default()
+            }
+        );
+        for none in ["", r#","write":false"#, r#","write":true,"permissions":{}"#] {
+            assert_eq!(stored(none), Permissions::default(), "{none}");
+        }
         connection
             .execute(
                 "UPDATE cardbe_global_metadata SET value='not json' WHERE key=?1",

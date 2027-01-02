@@ -5,6 +5,7 @@ use crate::{
         server::{self, Activity, Status},
         McpServer,
     },
+    operations::Permissions,
     plugins::manager::secret_namespace_for_path,
     state::{lock_app, AppData, SharedAppData},
 };
@@ -18,7 +19,7 @@ pub struct McpClientView {
     name: String,
     all_boards: bool,
     boards: Vec<i64>,
-    write: bool,
+    permissions: Permissions,
     created_at: i64,
 }
 
@@ -59,7 +60,7 @@ fn view(config: &McpConfig, server: &McpServer) -> McpServerView {
                 name: client.name.clone(),
                 all_boards: client.all_boards,
                 boards: client.boards.iter().copied().collect(),
-                write: client.write,
+                permissions: client.permissions,
                 created_at: client.created_at,
             })
             .collect(),
@@ -194,7 +195,7 @@ pub fn create_mcp_client(
     name: String,
     all_boards: bool,
     boards: Vec<i64>,
-    write: bool,
+    permissions: Permissions,
 ) -> Result<McpClientToken, CommandError> {
     let name = config::client_name(&name)?;
     let token = config::generate_token();
@@ -209,7 +210,7 @@ pub fn create_mcp_client(
             token_hash: config::token_hash(&token),
             all_boards,
             boards: granted_boards(guard, all_boards, boards)?,
-            write,
+            permissions,
             created_at: crate::plugins::types::now(),
         });
         Ok(())
@@ -231,7 +232,7 @@ pub fn update_mcp_client(
     name: String,
     all_boards: bool,
     boards: Vec<i64>,
-    write: bool,
+    permissions: Permissions,
 ) -> Result<McpServerView, CommandError> {
     let name = config::client_name(&name)?;
     let config = update(&state, &server, |config, guard| {
@@ -240,7 +241,7 @@ pub fn update_mcp_client(
         client.name = name;
         client.all_boards = all_boards;
         client.boards = boards;
-        client.write = write;
+        client.permissions = permissions;
         Ok(())
     })?;
     Ok(view(&config, &server))

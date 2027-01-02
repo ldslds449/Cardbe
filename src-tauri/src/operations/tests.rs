@@ -7,6 +7,7 @@ use std::sync::Mutex;
 pub(crate) struct TestHost {
     pub app: SharedAppData,
     pub changed: Mutex<Vec<i64>>,
+    pub list_changes: Mutex<Vec<i64>>,
     pub plan_changes: Mutex<usize>,
     pub board_id: i64,
     pub other_board_id: i64,
@@ -36,6 +37,9 @@ impl OperationHost for TestHost {
     }
     fn board_changed(&self, board_id: i64) {
         self.changed.lock().unwrap().push(board_id);
+    }
+    fn board_list_changed(&self, board_id: i64) {
+        self.list_changes.lock().unwrap().push(board_id);
     }
     fn daily_plan_changed(&self) {
         *self.plan_changes.lock().unwrap() += 1;
@@ -113,6 +117,7 @@ impl TestHost {
         Self {
             app: Mutex::new(app),
             changed: Mutex::new(Vec::new()),
+            list_changes: Mutex::new(Vec::new()),
             plan_changes: Mutex::new(0),
             board_id,
             other_board_id,
@@ -122,6 +127,14 @@ impl TestHost {
     }
 }
 
+pub(crate) const ALL_PERMISSIONS: Permissions = Permissions {
+    tasks: true,
+    daily_plan: true,
+    columns: true,
+    boards: true,
+};
+
+/// `write` grants every permission.
 pub(crate) fn context(client: &str, boards: &[i64], write: bool) -> OperationContext {
     OperationContext::new(
         Caller::Mcp {
@@ -130,7 +143,11 @@ pub(crate) fn context(client: &str, boards: &[i64], write: bool) -> OperationCon
         Grants {
             all_boards: false,
             boards: boards.iter().copied().collect(),
-            write,
+            permissions: if write {
+                ALL_PERMISSIONS
+            } else {
+                Permissions::default()
+            },
         },
     )
 }
@@ -701,6 +718,253 @@ fn setting_the_daily_plan_reorders_and_removes_but_keeps_hidden_tasks() {
     .is_ok());
 }
 
+fn all_boards(client: &str) -> OperationContext {
+    let mut context = context(client, &[], true);
+    context.grants.all_boards = true;
+    context
+}
+
+#[test]
+fn boards_are_created_once_only_for_clients_with_all_boards() {
+    let host = TestHost::new();
+    let create = |context: &OperationContext, arguments: serde_json::Value| {
+        call(&host, context, "board.create", arguments)
+    };
+    // A client limited to selected boards could not reach the new board.
+    let limited = context("limited", &[host.board_id, host.other_board_id], true);
+    assert!(visible(&limited.grants).all(|operation| operation.name != "board.create"));
+    assert!(matches!(
+        create(&limited, json!({"name": "No"})),
+        Err(OperationError::UnknownOperation)
+    ));
+    let mut reader = all_boards("reader");
+    reader.grants.permissions = Permissions::default();
+    assert!(matches!(
+        create(&reader, json!({"name": "No"})),
+        Err(OperationError::UnknownOperation)
+    ));
+
+    let writer = all_boards("writer");
+    let first = create(
+        &writer,
+        json!({"name": "  專案 🚀 ", "idempotency_key": "k"}),
+    )
+    .unwrap();
+    assert_eq!(first["board"]["name"], "專案 🚀");
+    assert_eq!(first["board"]["role"], "owner");
+    assert_eq!(first["board"]["writable"], true);
+    let id = first["board"]["id"].as_i64().unwrap();
+    let again = create(
+        &writer,
+        json!({"name": "  專案 🚀 ", "idempotency_key": "k"}),
+    )
+    .unwrap();
+    assert_eq!(again, first);
+    assert!(matches!(
+        create(&writer, json!({"name": "Else", "idempotency_key": "k"})),
+        Err(OperationError::InvalidInput)
+    ));
+    assert_eq!(
+        domain(create(&writer, json!({"name": "  "})).unwrap_err())["code"],
+        "BOARD_NAME_REQUIRED"
+    );
+    assert!(matches!(
+        create(&writer, json!({"name": "x".repeat(4097)})),
+        Err(OperationError::InvalidInput)
+    ));
+    assert_eq!(*host.list_changes.lock().unwrap(), vec![id]);
+    {
+        let app = host.app.lock().unwrap();
+        // The open board stays open, and the in-memory list has the new one.
+        assert_eq!(app.active_board_id, host.board_id);
+        assert_eq!(app.boards.iter().filter(|board| board.id == id).count(), 1);
+        assert_eq!(app.boards.len(), 3);
+    }
+    let column = call(
+        &host,
+        &writer,
+        "column.create",
+        json!({"board_id": id, "name": "Todo"}),
+    )
+    .unwrap();
+    call(
+        &host,
+        &writer,
+        "task.create",
+        json!({"board_id": id, "column_id": column["column"]["id"], "title": "First"}),
+    )
+    .unwrap();
+}
+
+#[test]
+fn only_owned_granted_boards_can_be_renamed() {
+    let host = TestHost::new();
+    let writer = context("writer", &[host.board_id], true);
+    let rename = |context: &OperationContext, board_id: i64, name: &str| {
+        call(
+            &host,
+            context,
+            "board.rename",
+            json!({"board_id": board_id, "name": name}),
+        )
+    };
+    let renamed = rename(&writer, host.board_id, " 工作 ").unwrap();
+    assert_eq!(renamed["board"]["name"], "工作");
+    let listed = call(&host, &writer, "board.list", json!({})).unwrap();
+    assert_eq!(listed["boards"][0], renamed["board"]);
+    assert!(host
+        .app
+        .lock()
+        .unwrap()
+        .boards
+        .iter()
+        .any(|board| board.id == host.board_id && board.name == "工作"));
+    // The same name again saves nothing.
+    rename(&writer, host.board_id, "工作").unwrap();
+    assert_eq!(*host.list_changes.lock().unwrap(), vec![host.board_id]);
+
+    assert_eq!(
+        domain(rename(&writer, host.board_id, " ").unwrap_err())["code"],
+        "BOARD_NAME_REQUIRED"
+    );
+    assert!(matches!(
+        rename(&writer, host.other_board_id, "No"),
+        Err(OperationError::PermissionDenied)
+    ));
+    assert_eq!(
+        domain(rename(&all_boards("all"), 9999, "No").unwrap_err())["code"],
+        "BOARD_NOT_FOUND"
+    );
+    // Editors of a shared board may change its tasks but not its name.
+    host.app
+        .lock()
+        .unwrap()
+        .database
+        .set_shared_board(host.board_id, BoardRole::Editor, SyncStatus::Synced, 1)
+        .unwrap();
+    assert!(matches!(
+        rename(&writer, host.board_id, "No"),
+        Err(OperationError::PermissionDenied)
+    ));
+    assert_eq!(host.list_changes.lock().unwrap().len(), 1);
+}
+
+#[test]
+fn transferring_a_task_needs_both_boards_and_returns_its_new_id() {
+    let host = TestHost::new();
+    let (board, other) = (host.board_id, host.other_board_id);
+    let both = context("both", &[board, other], true);
+    let transfer = |context: &OperationContext, arguments: serde_json::Value| {
+        call(&host, context, "task.transfer", arguments)
+    };
+    let arguments = json!({"board_id": board, "task_id": 10,
+                           "target_board_id": other, "target_column_id": 1});
+
+    // Nothing moves unless both boards are granted and writable.
+    for boards in [[board], [other]] {
+        assert!(matches!(
+            transfer(&context("one", &boards, true), arguments.clone()),
+            Err(OperationError::PermissionDenied)
+        ));
+    }
+    for viewer in [board, other] {
+        let role = |role| {
+            host.app
+                .lock()
+                .unwrap()
+                .database
+                .set_shared_board(viewer, role, SyncStatus::Local, 0)
+                .unwrap()
+        };
+        role(BoardRole::Viewer);
+        assert!(matches!(
+            transfer(&both, arguments.clone()),
+            Err(OperationError::PermissionDenied)
+        ));
+        role(BoardRole::Owner);
+    }
+    assert!(matches!(
+        transfer(
+            &both,
+            json!({"board_id": board, "task_id": 10,
+                   "target_board_id": board, "target_column_id": 2})
+        ),
+        Err(OperationError::InvalidInput)
+    ));
+    for (field, value, code) in [
+        ("task_id", 999, "TASK_NOT_FOUND"),
+        ("target_column_id", 99, "COLUMN_NOT_FOUND"),
+    ] {
+        let mut arguments = arguments.clone();
+        arguments[field] = json!(value);
+        assert_eq!(
+            domain(transfer(&both, arguments).unwrap_err())["code"],
+            code
+        );
+    }
+    assert!(host.changed.lock().unwrap().is_empty());
+
+    host.app
+        .lock()
+        .unwrap()
+        .undo_history
+        .push_back(StoredData::default().into());
+    let before = call(
+        &host,
+        &both,
+        "task.get",
+        json!({"board_id": board, "task_id": 10}),
+    )
+    .unwrap();
+    let moved = transfer(&both, arguments.clone()).unwrap();
+    let id = moved["task"]["id"].as_i64().unwrap();
+    let mut expected = before["task"].clone();
+    expected["id"] = json!(id);
+    expected["board_id"] = json!(other);
+    expected["column_id"] = json!(1);
+    assert_eq!(moved["task"], expected);
+    assert_eq!(
+        call(
+            &host,
+            &both,
+            "task.get",
+            json!({"board_id": other, "task_id": id})
+        )
+        .unwrap(),
+        moved
+    );
+    {
+        // The open source board is updated and older snapshots are dropped.
+        let app = host.app.lock().unwrap();
+        assert!(app.stored.columns[0].tasks.iter().all(|task| task.id != 10));
+        assert!(app.undo_history.is_empty());
+        let count = |id| {
+            app.boards
+                .iter()
+                .find(|board| board.id == id)
+                .unwrap()
+                .task_count
+        };
+        assert_eq!((count(board), count(other)), (1, 1));
+    }
+    assert_eq!(*host.changed.lock().unwrap(), vec![board, other]);
+    // A retry cannot move it twice.
+    assert_eq!(
+        domain(transfer(&both, arguments).unwrap_err())["code"],
+        "TASK_NOT_FOUND"
+    );
+
+    // Moving into the open board installs it there as well.
+    let back = transfer(
+        &both,
+        json!({"board_id": other, "task_id": id,
+               "target_board_id": board, "target_column_id": 2}),
+    )
+    .unwrap();
+    let app = host.app.lock().unwrap();
+    assert_eq!(json!(app.stored.columns[1].tasks[0].id), back["task"]["id"]);
+}
+
 #[test]
 fn moves_respect_custom_order_and_search_finds_unicode_text() {
     let host = TestHost::new();
@@ -949,6 +1213,134 @@ fn callers_see_only_their_own_boards() {
 }
 
 #[test]
+fn each_permission_offers_only_its_own_tools() {
+    let host = TestHost::new();
+    let none = Permissions::default();
+    let reads = [
+        "board.list",
+        "column.list",
+        "label.list",
+        "task.list",
+        "task.search",
+        "task.get",
+        "daily_plan.get",
+    ];
+    let cases: [(Permissions, &[&str]); 5] = [
+        (none, &[]),
+        (
+            Permissions {
+                tasks: true,
+                ..none
+            },
+            &[
+                "task.create",
+                "task.update",
+                "task.check_item",
+                "task.move",
+                "task.transfer",
+                "task.archive",
+                "task.restore",
+                "task.complete",
+                "task.reopen",
+            ],
+        ),
+        (
+            Permissions {
+                daily_plan: true,
+                ..none
+            },
+            &["daily_plan.add", "daily_plan.set"],
+        ),
+        (
+            Permissions {
+                columns: true,
+                ..none
+            },
+            &["column.create", "column.update", "column.move"],
+        ),
+        (
+            Permissions {
+                boards: true,
+                ..none
+            },
+            &["board.create", "board.rename"],
+        ),
+    ];
+    for (permissions, writes) in cases {
+        let mut context = all_boards("one");
+        context.grants.permissions = permissions;
+        let names: BTreeSet<_> = visible(&context.grants).map(|o| o.name).collect();
+        assert_eq!(names, reads.iter().chain(writes).copied().collect());
+        for operation in OPERATIONS.iter().filter(|o| !names.contains(o.name)) {
+            assert!(matches!(
+                call(&host, &context, operation.name, json!({})),
+                Err(OperationError::UnknownOperation)
+            ));
+        }
+    }
+}
+
+#[test]
+fn writable_reflects_the_permissions_that_apply_to_the_board_role() {
+    let host = TestHost::new();
+    let none = Permissions::default();
+    let board = |role, permissions| {
+        let guard = host.app.lock().unwrap();
+        let mut board = guard
+            .database
+            .boards()
+            .unwrap()
+            .into_iter()
+            .find(|board| board.id == host.board_id)
+            .unwrap();
+        board.shared_role = role;
+        let mut context = context("one", &[host.board_id], false);
+        context.grants.permissions = permissions;
+        handlers::visible_board(board, &context.grants).writable
+    };
+    use crate::models::BoardRole::{Editor, Owner, Viewer};
+    for (permissions, owner, editor) in [
+        (none, false, false),
+        (
+            Permissions {
+                daily_plan: true,
+                ..none
+            },
+            false,
+            false,
+        ),
+        (
+            Permissions {
+                boards: true,
+                ..none
+            },
+            true,
+            false,
+        ),
+        (
+            Permissions {
+                columns: true,
+                ..none
+            },
+            true,
+            true,
+        ),
+        (
+            Permissions {
+                tasks: true,
+                ..none
+            },
+            true,
+            true,
+        ),
+    ] {
+        assert_eq!(board(Owner, permissions), owner, "{permissions:?}");
+        assert_eq!(board(Editor, permissions), editor, "{permissions:?}");
+        assert!(!board(Viewer, permissions));
+    }
+}
+
+#[test]
 fn all_board_grants_cover_boards_created_later() {
     let host = TestHost::new();
     let mut all = context("all", &[], false);
@@ -1137,8 +1529,11 @@ fn read_only_shared_boards_reject_board_writes_but_can_be_planned() {
         ),
         Err(OperationError::UnknownOperation)
     ));
+    // Planning needs only its own permission.
+    let mut planner = context("planner", &[host.board_id], false);
+    planner.grants.permissions.daily_plan = true;
     assert_eq!(
-        call(&host, &writer, "daily_plan.add", plan).unwrap()["added"],
+        call(&host, &planner, "daily_plan.add", plan).unwrap()["added"],
         1
     );
     let empty = call(&host, &writer, "daily_plan.set", json!({"tasks": []})).unwrap();
@@ -1269,7 +1664,7 @@ fn task_search_filters_across_granted_boards() {
         Grants {
             all_boards: true,
             boards: Default::default(),
-            write: false,
+            permissions: Permissions::default(),
         },
     );
     assert_eq!(

@@ -1,13 +1,17 @@
 use super::*;
 use crate::{
     mcp::config::{token_hash, McpClient},
-    operations::tests::TestHost,
+    operations::{
+        tests::{TestHost, ALL_PERMISSIONS},
+        Permissions,
+    },
 };
 use serde_json::{json, Value};
 
 const PROTOCOL: &str = "2025-06-18";
 const WRITER: &str = "cardbe_mcp_writer-token";
 const READER: &str = "cardbe_mcp_reader-token";
+const PLANNER: &str = "cardbe_mcp_planner-token";
 
 struct Fixture {
     host: Arc<TestHost>,
@@ -27,7 +31,7 @@ impl Fixture {
                 token_hash: token_hash(WRITER),
                 all_boards: false,
                 boards: [board].into(),
-                write: true,
+                permissions: ALL_PERMISSIONS,
                 created_at: 0,
             },
             McpClient {
@@ -36,7 +40,19 @@ impl Fixture {
                 token_hash: token_hash(READER),
                 all_boards: false,
                 boards: [board].into(),
-                write: false,
+                permissions: Permissions::default(),
+                created_at: 0,
+            },
+            McpClient {
+                id: "planner".into(),
+                name: "Planner".into(),
+                token_hash: token_hash(PLANNER),
+                all_boards: false,
+                boards: [board].into(),
+                permissions: Permissions {
+                    daily_plan: true,
+                    ..Permissions::default()
+                },
                 created_at: 0,
             },
         ]);
@@ -113,7 +129,9 @@ async fn clients_initialize_list_tools_and_create_and_read_tasks() {
 
     let listed = fixture.rpc(port, WRITER, "tools/list", json!({})).await;
     let tools = listed["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), operations::OPERATIONS.len());
+    // This client is limited to selected boards, so it cannot create boards.
+    assert_eq!(tools.len(), operations::OPERATIONS.len() - 1);
+    assert!(tools.iter().all(|tool| tool["name"] != "board_create"));
     let create = tools
         .iter()
         .find(|tool| tool["name"] == "task_create")
@@ -173,6 +191,26 @@ async fn read_only_clients_are_not_offered_or_allowed_writes() {
         .call(
             port,
             READER,
+            "task_create",
+            json!({"board_id": fixture.host.board_id, "column_id": 1, "title": "No"}),
+        )
+        .await;
+    assert_eq!(denied["error"]["code"], -32602);
+
+    // One permission offers its own write tools only.
+    let listed = fixture.rpc(port, PLANNER, "tools/list", json!({})).await;
+    let writes: Vec<_> = listed["result"]["tools"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|tool| tool["annotations"]["readOnlyHint"] == false)
+        .map(|tool| tool["name"].as_str().unwrap())
+        .collect();
+    assert_eq!(writes, ["daily_plan_add", "daily_plan_set"]);
+    let denied = fixture
+        .call(
+            port,
+            PLANNER,
             "task_create",
             json!({"board_id": fixture.host.board_id, "column_id": 1, "title": "No"}),
         )

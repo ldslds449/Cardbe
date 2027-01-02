@@ -7,7 +7,11 @@ import {
   overwriteGetLocale,
 } from "#lib/paraglide/runtime.js";
 import { translateCommandError } from "#lib/command-errors.js";
-import { client_configuration, valid_port } from "./mcp_server";
+import {
+  client_configuration,
+  permissions_label,
+  valid_port,
+} from "./mcp_server";
 
 describe("MCP server settings", () => {
   const originalGetLocale = runtimeGetLocale;
@@ -38,6 +42,25 @@ describe("MCP server settings", () => {
       url: "http://127.0.0.1:8765/mcp",
       headers: { Authorization: "Bearer cardbe_mcp_secret" },
     });
+  });
+
+  it("names the granted permissions in both languages", () => {
+    const none = {
+      tasks: false,
+      daily_plan: false,
+      columns: false,
+      boards: false,
+    };
+    const all = { tasks: true, daily_plan: true, columns: true, boards: true };
+    expect(permissions_label(none)).toBe("Read only");
+    expect(permissions_label({ ...none, tasks: true })).toBe("Tasks");
+    expect(permissions_label(all)).toBe(
+      "Tasks, Today's plan, Columns, and Boards",
+    );
+    applyLanguagePreference("zh-TW");
+    expect(permissions_label(none)).toBe("唯讀");
+    expect(permissions_label({ ...none, daily_plan: true })).toBe("今天要做");
+    expect(permissions_label(all)).toBe("任務、今天要做、欄位和看板");
   });
 
   it("localizes counts, states and errors in both languages", () => {

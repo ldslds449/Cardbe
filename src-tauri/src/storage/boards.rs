@@ -1,5 +1,13 @@
 use super::*;
 
+/// Both boards after tasks moved between them.
+pub struct Transfer {
+    pub source: StoredData,
+    pub target: StoredData,
+    /// New IDs of the moved tasks, in source board order.
+    pub ids: Vec<i64>,
+}
+
 impl Database {
     pub fn active_board_id(&self) -> i64 {
         self.active_board_id
@@ -291,6 +299,20 @@ impl Database {
         target_id: i64,
         column_id: i64,
     ) -> StorageResult<StoredData> {
+        Ok(self
+            .transfer_tasks(source_id, task_ids, target_id, column_id)?
+            .source)
+    }
+
+    /// Like [`Self::move_tasks_to_board`], also returning the target board and
+    /// the IDs the tasks received there.
+    pub fn transfer_tasks(
+        &mut self,
+        source_id: i64,
+        task_ids: &[i64],
+        target_id: i64,
+        column_id: i64,
+    ) -> StorageResult<Transfer> {
         if !self.board_exists(source_id)? || !self.board_exists(target_id)? {
             return Err(DomainError::BoardNotFound.into());
         }
@@ -334,7 +356,7 @@ impl Database {
         crate::completion::reconcile(&before_target, &mut target, now)?;
         target.keep_pinned_tasks_first();
         let tx = self.connection.transaction()?;
-        for (from, to) in moved_ids {
+        for &(from, to) in &moved_ids {
             crate::task_reminders::transfer(&tx, (source_id, from), (target_id, to))?;
         }
         for (id, before, after) in [
@@ -372,7 +394,11 @@ impl Database {
         }
         tx.commit()?;
         self.positions = self.load_board_positions(self.active_board_id)?;
-        Ok(source)
+        Ok(Transfer {
+            source,
+            target,
+            ids: moved_ids.into_iter().map(|(_, id)| id).collect(),
+        })
     }
 
     pub fn replace_board_as_local_edit(

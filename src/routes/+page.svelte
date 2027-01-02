@@ -1067,6 +1067,11 @@
       (event) => {
         // Device requests arrive like any other write.
         void refresh_device_requests();
+        // A board was created or renamed outside this window.
+        if (event.payload.kind === "board") {
+          void board.get_boards();
+          return;
+        }
         if (
           event.payload.kind !== "task" ||
           !Number.isInteger(event.payload.boardId)

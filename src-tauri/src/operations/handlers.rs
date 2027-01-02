@@ -1,7 +1,7 @@
 //! Registry operations. Reads use one read-only SQLite snapshot per call,
 //! outside the application lock; writes go through `board_write::commit`.
 use super::{
-    board_write::{commit, commit_then},
+    board_write::{self, commit, commit_then},
     columns,
     dto::{self, present},
     idempotency::{self, Recorded},
@@ -10,6 +10,7 @@ use super::{
 use crate::{
     board_mutations as mutation,
     commands::archive::{archive_task_in, unarchive_task_in},
+    commands::boards::board_name,
     commands::daily_plan,
     commands::task_explorer::MAX_LABEL_FILTERS,
     completion,
@@ -55,6 +56,42 @@ pub struct BoardInput {
     pub board_id: i64,
 }
 
+pub(super) fn visible_board(board: models::Board, grants: &Grants) -> dto::Board {
+    dto::Board {
+        writable: match board.shared_role {
+            models::BoardRole::Viewer => false,
+            role => {
+                grants.allows(board.id, Access::Tasks)
+                    || grants.allows(board.id, Access::Columns)
+                    || (role == models::BoardRole::Owner && grants.allows(board.id, Access::Boards))
+            }
+        },
+        id: board.id,
+        name: board.name,
+        task_count: board.task_count,
+        role: board.shared_role.into(),
+        is_shared: board.is_shared,
+    }
+}
+
+fn find_board(database: &Database, board_id: i64) -> Result<models::Board, DomainError> {
+    database
+        .boards()
+        .map_err(DomainError::repository)?
+        .into_iter()
+        .find(|board| board.id == board_id)
+        .ok_or(DomainError::BoardNotFound)
+}
+
+/// Like the app's own names, trimmed and not empty; bounded like column names.
+fn valid_board_name(name: String) -> Result<String, DomainError> {
+    let name = board_name(name)?;
+    if name.len() > 4096 {
+        return Err(DomainError::InvalidArgument);
+    }
+    Ok(name)
+}
+
 pub struct ListBoards;
 impl Operation for ListBoards {
     const NAME: &'static str = "board.list";
@@ -78,19 +115,136 @@ impl Operation for ListBoards {
         let boards: Vec<_> = all
             .into_iter()
             .filter(|board| context.grants.allows(board.id, Access::Read))
-            .map(|board| dto::Board {
-                writable: context.grants.allows(board.id, Access::Write)
-                    && board.shared_role != models::BoardRole::Viewer,
-                id: board.id,
-                name: board.name,
-                task_count: board.task_count,
-                role: board.shared_role.into(),
-                is_shared: board.is_shared,
-            })
+            .map(|board| visible_board(board, &context.grants))
             .collect();
         Ok(dto::BoardList {
             hidden_board_count: total - boards.len(),
             boards,
+        })
+    }
+}
+
+#[derive(Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct CreateBoardInput {
+    pub name: String,
+    /// Retrying with the same key and arguments returns the board the first
+    /// call created instead of creating another. Keys (1 to 128 bytes) are
+    /// remembered for a day while Cardbe runs; other arguments with a used
+    /// key are rejected.
+    #[serde(default, skip_serializing)]
+    pub idempotency_key: Option<String>,
+}
+
+pub struct CreateBoard;
+impl Operation for CreateBoard {
+    const NAME: &'static str = "board.create";
+    const DESCRIPTION: &'static str = "Create an empty board at the end of the board list, without opening it. Add columns with column_create before adding tasks.";
+    const ACCESS: Access = Access::Boards;
+    const ALL_BOARDS: bool = true;
+    type Input = CreateBoardInput;
+    type Output = dto::BoardResult;
+    /// The board does not exist yet; `ALL_BOARDS` covers it once created.
+    fn board(_: &CreateBoardInput) -> Option<i64> {
+        None
+    }
+    fn run(
+        host: &dyn OperationHost,
+        context: &OperationContext,
+        mut input: CreateBoardInput,
+    ) -> Result<dto::BoardResult, DomainError> {
+        let Some(key) = input.idempotency_key.take() else {
+            return create_board(host, context, input).map(|(result, _)| result);
+        };
+        let fingerprint = idempotency::fingerprint(&input)?;
+        match host
+            .creations()?
+            .once(&context.caller, Self::NAME, &key, 0, fingerprint, || {
+                create_board(host, context, input)
+            })? {
+            Recorded::New(result) => Ok(result),
+            Recorded::Existing { id, .. } => {
+                let database = Database::open_search_reader(database_path(host)?)
+                    .map_err(DomainError::repository)?;
+                Ok(dto::BoardResult {
+                    board: visible_board(find_board(&database, id)?, &context.grants),
+                })
+            }
+        }
+    }
+}
+
+fn create_board(
+    host: &dyn OperationHost,
+    context: &OperationContext,
+    input: CreateBoardInput,
+) -> Result<(dto::BoardResult, i64), DomainError> {
+    let name = valid_board_name(input.name)?;
+    let board = {
+        let mut guard = lock_app(host.app_data()?)?;
+        let board = guard
+            .database
+            .create_board(&name)
+            .map_err(DomainError::repository)?;
+        guard.boards.push(board.clone());
+        board
+    };
+    let id = board.id;
+    host.board_list_changed(id);
+    Ok((
+        dto::BoardResult {
+            board: visible_board(board, &context.grants),
+        },
+        id,
+    ))
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct RenameBoardInput {
+    pub board_id: i64,
+    pub name: String,
+}
+
+pub struct RenameBoard;
+impl Operation for RenameBoard {
+    const NAME: &'static str = "board.rename";
+    const DESCRIPTION: &'static str =
+        "Rename a board. Only boards this device owns (role owner) can be renamed.";
+    const ACCESS: Access = Access::Boards;
+    type Input = RenameBoardInput;
+    type Output = dto::BoardResult;
+    fn board(input: &RenameBoardInput) -> Option<i64> {
+        Some(input.board_id)
+    }
+    fn run(
+        host: &dyn OperationHost,
+        context: &OperationContext,
+        input: RenameBoardInput,
+    ) -> Result<dto::BoardResult, DomainError> {
+        let name = valid_board_name(input.name)?;
+        let (board, changed) = {
+            let mut guard = lock_app(host.app_data()?)?;
+            let board = find_board(&guard.database, input.board_id)?;
+            if board.shared_role != models::BoardRole::Owner {
+                return Err(DomainError::PermissionDenied);
+            }
+            if board.name == name {
+                (board, false)
+            } else {
+                guard
+                    .database
+                    .rename_board(input.board_id, &name)
+                    .map_err(DomainError::repository)?;
+                board_write::refresh_boards(&mut guard);
+                (find_board(&guard.database, input.board_id)?, true)
+            }
+        };
+        if changed {
+            host.board_list_changed(input.board_id);
+        }
+        Ok(dto::BoardResult {
+            board: visible_board(board, &context.grants),
         })
     }
 }
@@ -168,7 +322,7 @@ impl Operation for CreateColumn {
     const NAME: &'static str = "column.create";
     const DESCRIPTION: &'static str =
         "Create a manually ordered column, at the end or before another column.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::Columns;
     type Input = CreateColumnInput;
     type Output = dto::ColumnResult;
     fn board(input: &CreateColumnInput) -> Option<i64> {
@@ -247,7 +401,7 @@ impl Operation for UpdateColumn {
     const NAME: &'static str = "column.update";
     const DESCRIPTION: &'static str =
         "Rename, recolor, or re-sort a column, or make it the board's done column.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::Columns;
     type Input = UpdateColumnInput;
     type Output = dto::ColumnResult;
     fn board(input: &UpdateColumnInput) -> Option<i64> {
@@ -301,7 +455,7 @@ impl Operation for MoveColumn {
     const NAME: &'static str = "column.move";
     const DESCRIPTION: &'static str =
         "Move a column before another column or to the end; returns the new order.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::Columns;
     type Input = MoveColumnInput;
     type Output = dto::ColumnList;
     fn board(input: &MoveColumnInput) -> Option<i64> {
@@ -623,7 +777,7 @@ pub struct CreateTask;
 impl Operation for CreateTask {
     const NAME: &'static str = "task.create";
     const DESCRIPTION: &'static str = "Create a task at the end of a column.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::Tasks;
     type Input = CreateTaskInput;
     type Output = dto::TaskResult;
     fn board(input: &CreateTaskInput) -> Option<i64> {
@@ -739,7 +893,7 @@ pub struct UpdateTask;
 impl Operation for UpdateTask {
     const NAME: &'static str = "task.update";
     const DESCRIPTION: &'static str = "Change fields of an active task.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::Tasks;
     type Input = UpdateTaskInput;
     type Output = dto::TaskResult;
     fn board(input: &UpdateTaskInput) -> Option<i64> {
@@ -817,7 +971,7 @@ pub struct CheckTaskItem;
 impl Operation for CheckTaskItem {
     const NAME: &'static str = "task.check_item";
     const DESCRIPTION: &'static str = "Check or uncheck one checklist item of an active task, leaving the rest of the checklist unchanged. An item the task does not have is an invalid argument.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::Tasks;
     type Input = CheckTaskItemInput;
     type Output = dto::TaskResult;
     fn board(input: &CheckTaskItemInput) -> Option<i64> {
@@ -855,7 +1009,7 @@ pub struct MoveTask;
 impl Operation for MoveTask {
     const NAME: &'static str = "task.move";
     const DESCRIPTION: &'static str = "Move an active task to a position in a column.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::Tasks;
     type Input = MoveTaskInput;
     type Output = dto::TaskResult;
     fn board(input: &MoveTaskInput) -> Option<i64> {
@@ -878,6 +1032,52 @@ impl Operation for MoveTask {
 
 #[derive(Deserialize, JsonSchema)]
 #[serde(deny_unknown_fields)]
+pub struct TransferTaskInput {
+    pub board_id: i64,
+    pub task_id: i64,
+    /// A different board that receives the task.
+    pub target_board_id: i64,
+    /// Column of the target board that receives the task at its end.
+    pub target_column_id: i64,
+}
+
+pub struct TransferTask;
+impl Operation for TransferTask {
+    const NAME: &'static str = "task.transfer";
+    const DESCRIPTION: &'static str = "Move an active task to the end of a column on another board. The result has the task's new ID; the old ID stops working, and the task no longer waits on or blocks tasks of the old board or stays in the daily plan. Use task_move within a board.";
+    const ACCESS: Access = Access::Tasks;
+    type Input = TransferTaskInput;
+    type Output = dto::TaskResult;
+    /// The source; `run` checks the target board.
+    fn board(input: &TransferTaskInput) -> Option<i64> {
+        Some(input.board_id)
+    }
+    fn run(
+        host: &dyn OperationHost,
+        context: &OperationContext,
+        input: TransferTaskInput,
+    ) -> Result<dto::TaskResult, DomainError> {
+        if !context.grants.allows(input.target_board_id, Self::ACCESS) {
+            return Err(DomainError::PermissionDenied);
+        }
+        if input.board_id == input.target_board_id {
+            return Err(DomainError::InvalidArgument);
+        }
+        let (target, id) = board_write::transfer(
+            host,
+            input.board_id,
+            input.task_id,
+            input.target_board_id,
+            input.target_column_id,
+        )?;
+        Ok(dto::TaskResult {
+            task: active_task(&target, input.target_board_id, id)?,
+        })
+    }
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
 pub struct TaskInput {
     pub board_id: i64,
     pub task_id: i64,
@@ -887,7 +1087,7 @@ pub struct ArchiveTask;
 impl Operation for ArchiveTask {
     const NAME: &'static str = "task.archive";
     const DESCRIPTION: &'static str = "Archive an active task; task.restore brings it back. A recurring task that is not done is replaced by its next occurrence; a done one already left it when completed.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::Tasks;
     type Input = TaskInput;
     type Output = dto::ArchiveResult;
     fn board(input: &TaskInput) -> Option<i64> {
@@ -928,7 +1128,7 @@ pub struct RestoreTask;
 impl Operation for RestoreTask {
     const NAME: &'static str = "task.restore";
     const DESCRIPTION: &'static str = "Restore an archived task to the end of a column.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::Tasks;
     type Input = RestoreTaskInput;
     type Output = dto::TaskResult;
     fn board(input: &RestoreTaskInput) -> Option<i64> {
@@ -953,7 +1153,7 @@ pub struct CompleteTask;
 impl Operation for CompleteTask {
     const NAME: &'static str = "task.complete";
     const DESCRIPTION: &'static str = "Complete an active task by moving it to the end of the board's done column, or by archiving it when the board has none. A recurring task continues with its next occurrence.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::Tasks;
     type Input = TaskInput;
     type Output = dto::TaskResult;
     fn board(input: &TaskInput) -> Option<i64> {
@@ -999,7 +1199,7 @@ pub struct ReopenTask;
 impl Operation for ReopenTask {
     const NAME: &'static str = "task.reopen";
     const DESCRIPTION: &'static str = "Reopen a completed task: move it out of the done column, or restore it from the archive, to the end of another column.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::Tasks;
     type Input = ReopenTaskInput;
     type Output = dto::TaskResult;
     fn board(input: &ReopenTaskInput) -> Option<i64> {
@@ -1080,7 +1280,7 @@ pub struct AddToDailyPlan;
 impl Operation for AddToDailyPlan {
     const NAME: &'static str = "daily_plan.add";
     const DESCRIPTION: &'static str = "Add active tasks of one board to the end of the user's daily plan, which holds up to 100 tasks. Tasks already planned are skipped; if any task cannot be added, none are.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::DailyPlan;
     type Input = AddToDailyPlanInput;
     type Output = dto::DailyPlanAddResult;
     fn board(input: &AddToDailyPlanInput) -> Option<i64> {
@@ -1116,7 +1316,7 @@ pub struct SetDailyPlan;
 impl Operation for SetDailyPlan {
     const NAME: &'static str = "daily_plan.set";
     const DESCRIPTION: &'static str = "Replace the user's daily plan with active tasks in the given order, to reorder it or remove tasks. Call daily_plan_get first and include every task to keep; use daily_plan_add to only add tasks. Planned tasks on boards this client may not access are kept.";
-    const ACCESS: Access = Access::Write;
+    const ACCESS: Access = Access::DailyPlan;
     type Input = SetDailyPlanInput;
     type Output = dto::DailyPlan;
     /// Tasks may span boards, so `run` checks each one.
@@ -1131,7 +1331,7 @@ impl Operation for SetDailyPlan {
         if input
             .tasks
             .iter()
-            .any(|task| !context.grants.allows(task.board_id, Access::Write))
+            .any(|task| !context.grants.allows(task.board_id, Self::ACCESS))
         {
             return Err(DomainError::PermissionDenied);
         }

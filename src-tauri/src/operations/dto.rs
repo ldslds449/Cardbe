@@ -30,8 +30,14 @@ pub struct Board {
     /// This device's role; shared boards may be read-only.
     pub role: BoardRole,
     pub is_shared: bool,
-    /// Whether this caller may change the board.
+    /// Whether this caller may change the board's tasks, columns or name; the
+    /// available tools show which. The daily plan does not count.
     pub writable: bool,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
+pub struct BoardResult {
+    pub board: Board,
 }
 
 #[derive(Debug, Serialize, JsonSchema)]

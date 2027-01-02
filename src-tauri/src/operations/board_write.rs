@@ -93,8 +93,43 @@ fn commit_locked<T, R>(
         database.positions = positions;
     }
     crate::plugins::manager::install_committed(guard, board_id, after, true);
+    refresh_boards(guard);
+    Ok((result, true))
+}
+
+/// Moves one task to another board and returns that board with the task's new
+/// ID. The open board's Undo history is cleared when it is either of them.
+pub(super) fn transfer(
+    host: &dyn OperationHost,
+    source_id: i64,
+    task_id: i64,
+    target_id: i64,
+    column_id: i64,
+) -> Result<(StoredData, i64), DomainError> {
+    let (target, id) = {
+        let mut guard = lock_app(host.app_data()?)?;
+        let moved = guard
+            .database
+            .transfer_tasks(source_id, &[task_id], target_id, column_id)
+            .map_err(DomainError::repository)?;
+        let id = *moved.ids.first().ok_or(DomainError::TaskNotFound)?;
+        crate::plugins::manager::install_committed(&mut guard, source_id, moved.source, true);
+        crate::plugins::manager::install_committed(
+            &mut guard,
+            target_id,
+            moved.target.clone(),
+            true,
+        );
+        refresh_boards(&mut guard);
+        (moved.target, id)
+    };
+    host.board_changed(source_id);
+    host.board_changed(target_id);
+    Ok((target, id))
+}
+
+pub(super) fn refresh_boards(guard: &mut AppData) {
     if let Ok(boards) = guard.database.boards() {
         guard.boards = boards;
     }
-    Ok((result, true))
 }
