@@ -22,7 +22,7 @@ use crate::{
 };
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
-use std::path::PathBuf;
+use std::{collections::HashSet, path::PathBuf};
 
 fn database_path(host: &dyn OperationHost) -> Result<PathBuf, DomainError> {
     Ok(lock_app(host.app_data()?)?.database.path().to_path_buf())
@@ -731,46 +731,90 @@ impl Operation for GetTask {
     }
 }
 
-#[derive(Deserialize, Serialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct CreateTaskInput {
-    pub board_id: i64,
-    pub column_id: i64,
-    pub title: String,
-    /// Markdown.
-    #[serde(default)]
-    pub description: String,
-    #[serde(default)]
-    pub color: String,
-    #[serde(default)]
-    pub pinned: bool,
-    #[serde(default)]
-    pub labels: Vec<String>,
-    #[serde(default)]
-    pub items: Vec<dto::TaskItemInput>,
-    /// Unix epoch milliseconds.
-    #[serde(default)]
-    pub start_time: Option<u64>,
-    /// Unix epoch milliseconds; local midnight means the whole day.
-    #[serde(default)]
-    pub due_time: Option<u64>,
-    #[serde(default)]
-    pub start_at_midnight: bool,
-    #[serde(default)]
-    pub due_at_midnight: bool,
-    #[serde(default)]
-    pub recurrence: Option<dto::Recurrence>,
-    #[serde(default)]
-    pub priority: Option<dto::TaskPriority>,
-    /// Active tasks of the same board to wait on, at most 50.
-    #[serde(default)]
-    pub blocked_by: Vec<i64>,
-    /// Retrying with the same key and arguments returns the task the first
-    /// call created instead of creating another. Keys (1 to 128 bytes) are
-    /// remembered for a day while Cardbe runs; other arguments with a used
-    /// key are rejected.
-    #[serde(default, skip_serializing)]
-    pub idempotency_key: Option<String>,
+/// Defines an input with every field a new task can have, plus its own, as
+/// `serde(flatten)` cannot reject unknown fields.
+macro_rules! new_task_input {
+    ($(#[$meta:meta])* pub struct $name:ident { $($own:tt)* }) => {
+        $(#[$meta])*
+        #[derive(Deserialize, Serialize, JsonSchema)]
+        #[serde(deny_unknown_fields)]
+        pub struct $name {
+            $($own)*
+            pub title: String,
+            /// Markdown.
+            #[serde(default)]
+            pub description: String,
+            #[serde(default)]
+            pub color: String,
+            #[serde(default)]
+            pub pinned: bool,
+            #[serde(default)]
+            pub labels: Vec<String>,
+            #[serde(default)]
+            pub items: Vec<dto::TaskItemInput>,
+            /// Unix epoch milliseconds.
+            #[serde(default)]
+            pub start_time: Option<u64>,
+            /// Unix epoch milliseconds; local midnight means the whole day.
+            #[serde(default)]
+            pub due_time: Option<u64>,
+            #[serde(default)]
+            pub start_at_midnight: bool,
+            #[serde(default)]
+            pub due_at_midnight: bool,
+            #[serde(default)]
+            pub recurrence: Option<dto::Recurrence>,
+            #[serde(default)]
+            pub priority: Option<dto::TaskPriority>,
+            /// Active tasks of the same board to wait on, at most 50.
+            #[serde(default)]
+            pub blocked_by: Vec<i64>,
+        }
+
+        impl $name {
+            fn into_task(self) -> models::Task {
+                models::Task {
+                    title: self.title,
+                    description: self.description,
+                    color: self.color,
+                    pinned: self.pinned,
+                    labels: self.labels,
+                    items: dto::items(self.items),
+                    start_time: self.start_time.map_or(0, u128::from),
+                    due_time: self.due_time.map(u128::from),
+                    start_at_midnight: self.start_at_midnight,
+                    due_at_midnight: self.due_at_midnight,
+                    recurrence: self.recurrence.map(models::Recurrence::from),
+                    priority: self.priority.map(models::TaskPriority::from),
+                    blocked_by: self.blocked_by,
+                    ..models::Task::default()
+                }
+            }
+        }
+    };
+}
+
+new_task_input! {
+    pub struct CreateTaskInput {
+        pub board_id: i64,
+        pub column_id: i64,
+        /// Retrying with the same key and arguments returns the task the first
+        /// call created instead of creating another. Keys (1 to 128 bytes) are
+        /// remembered for a day while Cardbe runs; other arguments with a used
+        /// key are rejected.
+        #[serde(default, skip_serializing)]
+        pub idempotency_key: Option<String>,
+    }
+}
+
+new_task_input! {
+    pub struct BatchNewTask {
+        pub column_id: i64,
+        /// Other tasks of this batch to wait on, as zero-based positions in
+        /// `tasks`, together with `blocked_by`.
+        #[serde(default)]
+        pub blocked_by_indexes: Vec<usize>,
+    }
 }
 
 pub struct CreateTask;
@@ -821,30 +865,16 @@ fn create_task(
     host: &dyn OperationHost,
     input: CreateTaskInput,
 ) -> Result<(dto::TaskResult, i64), DomainError> {
-    let task = models::Task {
-        title: input.title,
-        description: input.description,
-        color: input.color,
-        pinned: input.pinned,
-        labels: input.labels,
-        items: dto::items(input.items),
-        start_time: input.start_time.map_or(0, u128::from),
-        due_time: input.due_time.map(u128::from),
-        start_at_midnight: input.start_at_midnight,
-        due_at_midnight: input.due_at_midnight,
-        recurrence: input.recurrence.map(models::Recurrence::from),
-        priority: input.priority.map(models::TaskPriority::from),
-        blocked_by: input.blocked_by,
-        ..models::Task::default()
-    };
+    let (board_id, column_id) = (input.board_id, input.column_id);
+    let task = input.into_task();
     commit_then(
         host,
-        input.board_id,
-        |data| tasks::create_task(data, input.column_id, task, now()),
+        board_id,
+        |data| tasks::create_task(data, column_id, task, now()),
         |data, id| {
             Ok((
                 dto::TaskResult {
-                    task: active_task(data, input.board_id, id)?,
+                    task: active_task(data, board_id, id)?,
                 },
                 id,
             ))
@@ -852,41 +882,113 @@ fn create_task(
     )
 }
 
-/// Omitted fields keep their values; `null` clears an optional field.
-#[derive(Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
-pub struct UpdateTaskInput {
-    pub board_id: i64,
-    pub task_id: i64,
-    #[serde(default)]
-    pub title: Option<String>,
-    #[serde(default)]
-    pub description: Option<String>,
-    #[serde(default)]
-    pub color: Option<String>,
-    #[serde(default)]
-    pub pinned: Option<bool>,
-    #[serde(default)]
-    pub labels: Option<Vec<String>>,
-    /// Replaces the whole checklist; keep `id` to preserve an existing item.
-    #[serde(default)]
-    pub items: Option<Vec<dto::TaskItemInput>>,
-    #[serde(default, deserialize_with = "present")]
-    pub start_time: Option<Option<u64>>,
-    #[serde(default, deserialize_with = "present")]
-    pub due_time: Option<Option<u64>>,
-    #[serde(default)]
-    pub start_at_midnight: Option<bool>,
-    #[serde(default)]
-    pub due_at_midnight: Option<bool>,
-    #[serde(default, deserialize_with = "present")]
-    pub recurrence: Option<Option<dto::Recurrence>>,
-    #[serde(default, deserialize_with = "present")]
-    pub priority: Option<Option<dto::TaskPriority>>,
-    /// Replaces the tasks this one waits on: active tasks of the same board,
-    /// at most 50, never one that already waits on this task.
-    #[serde(default)]
-    pub blocked_by: Option<Vec<i64>>,
+/// Defines an input with every editable task field, plus its own.
+macro_rules! task_changes_input {
+    ($(#[$meta:meta])* pub struct $name:ident { $($own:tt)* }) => {
+        $(#[$meta])*
+        /// Omitted fields keep their values; `null` clears an optional field.
+        #[derive(Deserialize, JsonSchema)]
+        #[serde(deny_unknown_fields)]
+        pub struct $name {
+            $($own)*
+            #[serde(default)]
+            pub title: Option<String>,
+            #[serde(default)]
+            pub description: Option<String>,
+            #[serde(default)]
+            pub color: Option<String>,
+            #[serde(default)]
+            pub pinned: Option<bool>,
+            #[serde(default)]
+            pub labels: Option<Vec<String>>,
+            /// Replaces the whole checklist; keep `id` to preserve an existing item.
+            #[serde(default)]
+            pub items: Option<Vec<dto::TaskItemInput>>,
+            #[serde(default, deserialize_with = "present")]
+            pub start_time: Option<Option<u64>>,
+            #[serde(default, deserialize_with = "present")]
+            pub due_time: Option<Option<u64>>,
+            #[serde(default)]
+            pub start_at_midnight: Option<bool>,
+            #[serde(default)]
+            pub due_at_midnight: Option<bool>,
+            #[serde(default, deserialize_with = "present")]
+            pub recurrence: Option<Option<dto::Recurrence>>,
+            #[serde(default, deserialize_with = "present")]
+            pub priority: Option<Option<dto::TaskPriority>>,
+            /// Replaces the tasks this one waits on: active tasks of the same board,
+            /// at most 50, never one that already waits on this task.
+            #[serde(default)]
+            pub blocked_by: Option<Vec<i64>>,
+        }
+
+        impl $name {
+            fn apply(self, task: &mut models::Task) {
+                if let Some(title) = self.title {
+                    task.title = title;
+                }
+                if let Some(description) = self.description {
+                    task.description = description;
+                }
+                if let Some(color) = self.color {
+                    task.color = color;
+                }
+                if let Some(pinned) = self.pinned {
+                    task.pinned = pinned;
+                }
+                if let Some(labels) = self.labels {
+                    task.labels = labels;
+                }
+                if let Some(items) = self.items {
+                    task.items = dto::items(items);
+                }
+                if let Some(start_time) = self.start_time {
+                    task.start_time = start_time.map_or(0, u128::from);
+                }
+                if let Some(due_time) = self.due_time {
+                    task.due_time = due_time.map(u128::from);
+                }
+                if let Some(flag) = self.start_at_midnight {
+                    task.start_at_midnight = flag;
+                }
+                if let Some(flag) = self.due_at_midnight {
+                    task.due_at_midnight = flag;
+                }
+                if let Some(recurrence) = self.recurrence {
+                    task.recurrence = recurrence.map(models::Recurrence::from);
+                }
+                if let Some(priority) = self.priority {
+                    task.priority = priority.map(models::TaskPriority::from);
+                }
+                if let Some(blocked_by) = self.blocked_by {
+                    task.blocked_by = blocked_by;
+                }
+            }
+        }
+    };
+}
+
+task_changes_input! {
+    pub struct UpdateTaskInput {
+        pub board_id: i64,
+        pub task_id: i64,
+    }
+}
+
+task_changes_input! {
+    pub struct BatchTaskChanges {
+        pub task_id: i64,
+    }
+}
+
+/// An active task as callers see it, ready for `tasks::update_task`.
+fn editable_task(data: &StoredData, task_id: i64) -> Result<models::Task, DomainError> {
+    let (column, index) = mutation::task_position(data, task_id)?;
+    let mut task = data.columns[column].tasks[index].clone();
+    // Callers see a legacy creation time as no start; the update keeps it.
+    task.start_time = tasks::external_times(&task).0;
+    task.created_time = 0;
+    Ok(task)
 }
 
 pub struct UpdateTask;
@@ -904,55 +1006,151 @@ impl Operation for UpdateTask {
         _: &OperationContext,
         input: UpdateTaskInput,
     ) -> Result<dto::TaskResult, DomainError> {
-        commit(host, input.board_id, |data| {
-            let (column, index) = mutation::task_position(data, input.task_id)?;
-            let mut task = data.columns[column].tasks[index].clone();
-            // Callers see a legacy creation time as no start; the update keeps it.
-            task.start_time = tasks::external_times(&task).0;
-            task.created_time = 0;
-            if let Some(title) = input.title {
-                task.title = title;
-            }
-            if let Some(description) = input.description {
-                task.description = description;
-            }
-            if let Some(color) = input.color {
-                task.color = color;
-            }
-            if let Some(pinned) = input.pinned {
-                task.pinned = pinned;
-            }
-            if let Some(labels) = input.labels {
-                task.labels = labels;
-            }
-            if let Some(items) = input.items {
-                task.items = dto::items(items);
-            }
-            if let Some(start_time) = input.start_time {
-                task.start_time = start_time.map_or(0, u128::from);
-            }
-            if let Some(due_time) = input.due_time {
-                task.due_time = due_time.map(u128::from);
-            }
-            if let Some(flag) = input.start_at_midnight {
-                task.start_at_midnight = flag;
-            }
-            if let Some(flag) = input.due_at_midnight {
-                task.due_at_midnight = flag;
-            }
-            if let Some(recurrence) = input.recurrence {
-                task.recurrence = recurrence.map(models::Recurrence::from);
-            }
-            if let Some(priority) = input.priority {
-                task.priority = priority.map(models::TaskPriority::from);
-            }
-            if let Some(blocked_by) = input.blocked_by {
-                task.blocked_by = blocked_by;
-            }
-            tasks::update_task(data, input.task_id, task)?;
-            active_task(data, input.board_id, input.task_id)
+        let board_id = input.board_id;
+        commit(host, board_id, |data| {
+            let task_id = input.task_id;
+            let mut task = editable_task(data, task_id)?;
+            input.apply(&mut task);
+            tasks::update_task(data, task_id, task)?;
+            active_task(data, board_id, task_id)
         })
         .map(|task| dto::TaskResult { task })
+    }
+}
+
+/// Tasks in one batch call, which succeeds or fails as a whole.
+const MAX_BATCH_TASKS: usize = 50;
+
+fn valid_batch<T>(tasks: &[T]) -> Result<(), DomainError> {
+    if tasks.is_empty() || tasks.len() > MAX_BATCH_TASKS {
+        return Err(DomainError::InvalidArgument);
+    }
+    Ok(())
+}
+
+#[derive(Deserialize, Serialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct BatchCreateTasksInput {
+    pub board_id: i64,
+    /// 1 to 50 tasks, added to the end of their columns in this order.
+    pub tasks: Vec<BatchNewTask>,
+    /// Retrying with the same key and arguments returns the IDs of the tasks
+    /// the first call created instead of creating more; see task_create.
+    #[serde(default, skip_serializing)]
+    pub idempotency_key: Option<String>,
+}
+
+pub struct BatchCreateTasks;
+impl Operation for BatchCreateTasks {
+    const NAME: &'static str = "task.batch_create";
+    const DESCRIPTION: &'static str = "Create up to 50 tasks on one board at once, for example a whole project; blocked_by_indexes lets them wait on each other. Returns their IDs in order. If any task is invalid none are created, and the error's index is its zero-based position in tasks.";
+    const ACCESS: Access = Access::Tasks;
+    type Input = BatchCreateTasksInput;
+    type Output = dto::TaskIds;
+    fn board(input: &BatchCreateTasksInput) -> Option<i64> {
+        Some(input.board_id)
+    }
+    fn run(
+        host: &dyn OperationHost,
+        context: &OperationContext,
+        mut input: BatchCreateTasksInput,
+    ) -> Result<dto::TaskIds, DomainError> {
+        valid_batch(&input.tasks)?;
+        let Some(key) = input.idempotency_key.take() else {
+            return create_tasks(host, input).map(|task_ids| dto::TaskIds { task_ids });
+        };
+        let fingerprint = idempotency::fingerprint(&input)?;
+        let task_ids = match host.creations()?.once_batch(
+            &context.caller,
+            Self::NAME,
+            &key,
+            input.board_id,
+            fingerprint,
+            || create_tasks(host, input).map(|ids| (ids.clone(), ids)),
+        )? {
+            Recorded::New(ids) | Recorded::Existing { id: ids, .. } => ids,
+        };
+        Ok(dto::TaskIds { task_ids })
+    }
+}
+
+fn create_tasks(
+    host: &dyn OperationHost,
+    input: BatchCreateTasksInput,
+) -> Result<Vec<i64>, DomainError> {
+    let now = now();
+    commit(host, input.board_id, |data| {
+        let mut waits = Vec::with_capacity(input.tasks.len());
+        let ids = tasks::each(input.tasks, |_, mut task| {
+            waits.push(std::mem::take(&mut task.blocked_by_indexes));
+            tasks::create_task(data, task.column_id, task.into_task(), now)
+        })?;
+        // Tasks may wait on later ones, so link them once all exist.
+        tasks::each(waits, |index, indexes| {
+            if indexes.is_empty() {
+                return Ok(());
+            }
+            let (column, position) = mutation::task_position(data, ids[index])?;
+            let mut blocked_by = data.columns[column].tasks[position].blocked_by.clone();
+            for other in indexes {
+                blocked_by.push(*ids.get(other).ok_or(DomainError::InvalidArgument)?);
+            }
+            mutation::set_task_blocked_by(data, ids[index], blocked_by)
+        })?;
+        Ok(ids)
+    })
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields)]
+pub struct BatchUpdateTasksInput {
+    pub board_id: i64,
+    /// 1 to 50 different active tasks, each with its own changes.
+    pub tasks: Vec<BatchTaskChanges>,
+}
+
+pub struct BatchUpdateTasks;
+impl Operation for BatchUpdateTasks {
+    const NAME: &'static str = "task.batch_update";
+    const DESCRIPTION: &'static str = "Change fields of up to 50 active tasks of one board at once, each with the same fields as task_update; labels replace a task's labels. Cardbe cannot undo this, so make sure which tasks the user means first. If any change is invalid none are saved, and the error's index is its zero-based position in tasks.";
+    const ACCESS: Access = Access::Tasks;
+    type Input = BatchUpdateTasksInput;
+    type Output = dto::TaskIds;
+    fn board(input: &BatchUpdateTasksInput) -> Option<i64> {
+        Some(input.board_id)
+    }
+    fn run(
+        host: &dyn OperationHost,
+        _: &OperationContext,
+        input: BatchUpdateTasksInput,
+    ) -> Result<dto::TaskIds, DomainError> {
+        valid_batch(&input.tasks)?;
+        commit(host, input.board_id, |data| {
+            let mut seen = HashSet::new();
+            let changed = tasks::each(input.tasks, |_, mut changes| {
+                let task_id = changes.task_id;
+                if !seen.insert(task_id) {
+                    return Err(DomainError::InvalidArgument);
+                }
+                let mut task = editable_task(data, task_id)?;
+                let blocked_by = changes.blocked_by.take();
+                changes.apply(&mut task);
+                // Only drop relationships for now: new ones are checked against
+                // the whole batch, whatever the order of its tasks.
+                if let Some(next) = &blocked_by {
+                    task.blocked_by.retain(|id| next.contains(id));
+                }
+                tasks::update_task(data, task_id, task)?;
+                Ok((task_id, blocked_by))
+            })?;
+            let task_ids = tasks::each(changed, |_, (task_id, blocked_by)| {
+                if let Some(blocked_by) = blocked_by {
+                    mutation::set_task_blocked_by(data, task_id, blocked_by)?;
+                }
+                Ok(task_id)
+            })?;
+            Ok(dto::TaskIds { task_ids })
+        })
     }
 }
 

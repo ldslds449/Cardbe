@@ -1235,6 +1235,8 @@ fn each_permission_offers_only_its_own_tools() {
             &[
                 "task.create",
                 "task.update",
+                "task.batch_create",
+                "task.batch_update",
                 "task.check_item",
                 "task.move",
                 "task.transfer",
@@ -1850,6 +1852,205 @@ fn columns_update_only_given_fields_and_move_in_place() {
     )
     .unwrap();
     assert_eq!(tasks["tasks"].as_array().unwrap().len(), 2);
+}
+
+/// The failed item and its public code.
+fn batch_error(result: Result<serde_json::Value, OperationError>) -> (usize, serde_json::Value) {
+    match result.unwrap_err() {
+        OperationError::BatchItem { index, error } => match *error {
+            OperationError::InvalidInput => (index, json!("INVALID_ARGUMENT")),
+            error => (index, domain(error)["code"].clone()),
+        },
+        other => panic!("expected a batch item error, got {other:?}"),
+    }
+}
+
+fn stored_board(host: &TestHost) -> StoredData {
+    let guard = host.app.lock().unwrap();
+    guard.database.read_board_complete(host.board_id).unwrap()
+}
+
+#[test]
+fn batches_create_linked_tasks_together_or_not_at_all() {
+    let host = TestHost::new();
+    let writer = context("writer", &[host.board_id], true);
+    let create = |context: &OperationContext, mut arguments: serde_json::Value| {
+        arguments["board_id"] = json!(host.board_id);
+        call(&host, context, "task.batch_create", arguments)
+    };
+    let project = json!({"idempotency_key": "project", "tasks": [
+        {"column_id": 1, "title": "測試 🧪", "blocked_by": [10], "blocked_by_indexes": [1]},
+        {"column_id": 1, "title": "開發", "labels": ["Dev"], "priority": "high",
+         "items": [{"text": "API"}]},
+        {"column_id": 2, "title": "Done already"},
+    ]});
+    let created = create(&writer, project.clone()).unwrap();
+    let ids: Vec<i64> = serde_json::from_value(created["task_ids"].clone()).unwrap();
+    assert_eq!(ids.len(), 3);
+    assert_eq!(*host.changed.lock().unwrap(), vec![host.board_id]);
+    let stored = stored_board(&host);
+    let column =
+        |index: usize| -> Vec<i64> { stored.columns[index].tasks.iter().map(|t| t.id).collect() };
+    assert_eq!(column(0), vec![10, 11, ids[0], ids[1]]);
+    assert_eq!(column(1), vec![ids[2]]);
+    // A task may wait on a later one of the batch and on existing tasks.
+    let first = &stored.columns[0].tasks[2];
+    assert_eq!(first.blocked_by, vec![10, ids[1]]);
+    assert!(first.created_time > 0);
+    let second = &stored.columns[0].tasks[3];
+    assert_eq!((second.labels[0].as_str(), second.items.len()), ("Dev", 1));
+
+    // A retry returns the same tasks; the key cannot be reused for others.
+    assert_eq!(create(&writer, project.clone()).unwrap(), created);
+    let mut other = project;
+    other["tasks"][0]["title"] = json!("Else");
+    assert!(matches!(
+        create(&writer, other),
+        Err(OperationError::InvalidInput)
+    ));
+
+    let ok = json!({"column_id": 1, "title": "Fine"});
+    let waits =
+        |on: serde_json::Value| json!({"column_id": 1, "title": "W", "blocked_by_indexes": on});
+    for (tasks, failed, code) in [
+        (
+            json!([ok, {"column_id": 1, "title": " "}]),
+            1,
+            "INVALID_ARGUMENT",
+        ),
+        (
+            json!([ok, ok, {"column_id": 99, "title": "x"}]),
+            2,
+            "COLUMN_NOT_FOUND",
+        ),
+        (
+            json!([ok, {"column_id": 1, "title": "x", "blocked_by": [999]}]),
+            1,
+            "INVALID_ARGUMENT",
+        ),
+        (json!([ok, waits(json!([2]))]), 1, "INVALID_ARGUMENT"),
+        (json!([ok, waits(json!([1]))]), 1, "INVALID_ARGUMENT"),
+        (json!([ok, waits(json!([0, 0]))]), 1, "INVALID_ARGUMENT"),
+        // A cycle within the batch.
+        (
+            json!([waits(json!([1])), waits(json!([0]))]),
+            1,
+            "INVALID_ARGUMENT",
+        ),
+    ] {
+        assert_eq!(
+            batch_error(create(&writer, json!({"tasks": tasks}))),
+            (failed, json!(code)),
+            "{tasks}"
+        );
+    }
+    for tasks in [
+        json!([]),
+        json!(vec![ok.clone(); 51]),
+        json!([{"column_id": 1, "title": "x", "board_id": 1}]),
+    ] {
+        assert!(matches!(
+            create(&writer, json!({"tasks": tasks})),
+            Err(OperationError::InvalidInput)
+        ));
+    }
+    let reader = context("reader", &[host.board_id], false);
+    assert!(matches!(
+        create(&reader, json!({"tasks": [ok]})),
+        Err(OperationError::UnknownOperation)
+    ));
+    let elsewhere = context("elsewhere", &[host.other_board_id], true);
+    assert!(matches!(
+        create(&elsewhere, json!({"tasks": [ok]})),
+        Err(OperationError::PermissionDenied)
+    ));
+    // Nothing of the failed batches was saved or announced.
+    assert_eq!(stored_board(&host), stored);
+    assert_eq!(host.changed.lock().unwrap().len(), 1);
+    create(&writer, json!({"tasks": vec![ok; 50]})).unwrap();
+}
+
+#[test]
+fn batches_update_each_task_together_or_not_at_all() {
+    let host = TestHost::new();
+    let writer = context("writer", &[host.board_id], true);
+    let update = |tasks: serde_json::Value| {
+        call(
+            &host,
+            &writer,
+            "task.batch_update",
+            json!({"board_id": host.board_id, "tasks": tasks}),
+        )
+    };
+    let due = 1_800_000_000_000_u64;
+    let updated = update(json!([
+        {"task_id": 11, "due_time": due, "labels": ["Later"], "blocked_by": [10]},
+        {"task_id": 10, "priority": "urgent", "due_time": due},
+    ]))
+    .unwrap();
+    assert_eq!(updated["task_ids"], json!([11, 10]));
+    assert_eq!(*host.changed.lock().unwrap(), vec![host.board_id]);
+    let stored = stored_board(&host);
+    let [report, legacy] = &stored.columns[0].tasks[..] else {
+        panic!("unexpected tasks");
+    };
+    assert_eq!(report.priority, Some(crate::models::TaskPriority::Urgent));
+    assert_eq!(report.description, "季度報告");
+    assert_eq!(legacy.labels, vec!["Later"]);
+    assert_eq!(legacy.blocked_by, vec![10]);
+    // The legacy creation time is kept and not read as a start.
+    assert_eq!(legacy.created_time, 1_600_000_000_000);
+
+    for (tasks, failed, code) in [
+        (
+            json!([{"task_id": 10, "title": "x"}, {"task_id": 999}]),
+            1,
+            "TASK_NOT_FOUND",
+        ),
+        (
+            json!([{"task_id": 10, "title": "x"}, {"task_id": 10}]),
+            1,
+            "INVALID_ARGUMENT",
+        ),
+        (
+            json!([{"task_id": 10, "title": "x"}, {"task_id": 11, "title": ""}]),
+            1,
+            "INVALID_ARGUMENT",
+        ),
+        (
+            json!([{"task_id": 11, "title": "x"}, {"task_id": 10, "blocked_by": [11]}]),
+            1,
+            "INVALID_ARGUMENT",
+        ),
+    ] {
+        assert_eq!(
+            batch_error(update(tasks.clone())),
+            (failed, json!(code)),
+            "{tasks}"
+        );
+    }
+    for tasks in [
+        json!([]),
+        json!(vec![json!({"task_id": 10}); 51]),
+        json!([{"task_id": 10, "unknown": 1}]),
+    ] {
+        assert!(matches!(update(tasks), Err(OperationError::InvalidInput)));
+    }
+    assert_eq!(stored_board(&host), stored);
+    // Unchanged tasks save nothing and notify no one.
+    update(json!([{"task_id": 10}, {"task_id": 11, "blocked_by": [10]}])).unwrap();
+    assert_eq!(host.changed.lock().unwrap().len(), 1);
+
+    // Reversing a relationship works whichever task comes first; null clears.
+    update(json!([
+        {"task_id": 10, "blocked_by": [11], "due_time": null},
+        {"task_id": 11, "blocked_by": []},
+    ]))
+    .unwrap();
+    let stored = stored_board(&host);
+    assert_eq!(stored.columns[0].tasks[0].blocked_by, vec![11]);
+    assert_eq!(stored.columns[0].tasks[0].due_time, None);
+    assert!(stored.columns[0].tasks[1].blocked_by.is_empty());
 }
 
 #[test]

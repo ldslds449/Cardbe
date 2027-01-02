@@ -138,6 +138,11 @@ pub enum OperationError {
     InvalidInput,
     PermissionDenied,
     Domain(DomainError),
+    /// One item of a batch failed and nothing was saved.
+    BatchItem {
+        index: usize,
+        error: Box<OperationError>,
+    },
 }
 
 impl From<DomainError> for OperationError {
@@ -145,6 +150,10 @@ impl From<DomainError> for OperationError {
         match error {
             DomainError::InvalidArgument => Self::InvalidInput,
             DomainError::PermissionDenied => Self::PermissionDenied,
+            DomainError::BatchItem { index, source } => Self::BatchItem {
+                index,
+                error: Box::new((*source).into()),
+            },
             error => Self::Domain(error),
         }
     }
@@ -216,7 +225,7 @@ fn execute<O: Operation>(
     serde_json::to_value(output).map_err(|error| DomainError::Internal(error.to_string()).into())
 }
 
-pub static OPERATIONS: [OperationSpec; 23] = [
+pub static OPERATIONS: [OperationSpec; 25] = [
     spec::<handlers::ListBoards>(),
     spec::<handlers::CreateBoard>(),
     spec::<handlers::RenameBoard>(),
@@ -230,6 +239,8 @@ pub static OPERATIONS: [OperationSpec; 23] = [
     spec::<handlers::GetTask>(),
     spec::<handlers::CreateTask>(),
     spec::<handlers::UpdateTask>(),
+    spec::<handlers::BatchCreateTasks>(),
+    spec::<handlers::BatchUpdateTasks>(),
     spec::<handlers::CheckTaskItem>(),
     spec::<handlers::MoveTask>(),
     spec::<handlers::TransferTask>(),

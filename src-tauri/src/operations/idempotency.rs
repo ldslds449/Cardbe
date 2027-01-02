@@ -1,6 +1,5 @@
 //! Recent creation idempotency keys per caller and tool, so a retried
-//! `task.create`, `column.create` or `board.create` returns what it created instead of a
-//! duplicate. Kept in memory only: keys expire after a day and are forgotten
+//! creation returns what it created instead of a duplicate. Kept in memory only: keys expire after a day and are forgotten
 //! when Cardbe restarts.
 use super::Caller;
 use crate::errors::DomainError;
@@ -17,14 +16,14 @@ const MAX_KEY_BYTES: usize = 128;
 
 struct Created {
     board_id: i64,
-    id: i64,
+    ids: Vec<i64>,
     fingerprint: [u8; 32],
     at: Instant,
 }
 
-pub enum Recorded<R> {
+pub enum Recorded<R, I = i64> {
     New(R),
-    Existing { board_id: i64, id: i64 },
+    Existing { board_id: i64, id: I },
 }
 
 /// Keys are scoped to the caller and the tool, so one key used with two tools
@@ -53,6 +52,28 @@ impl Creations {
         fingerprint: [u8; 32],
         create: impl FnOnce() -> Result<(R, i64), DomainError>,
     ) -> Result<Recorded<R>, DomainError> {
+        let recorded = self.once_batch(caller, tool, key, board_id, fingerprint, || {
+            create().map(|(result, id)| (result, vec![id]))
+        })?;
+        Ok(match recorded {
+            Recorded::New(result) => Recorded::New(result),
+            Recorded::Existing { board_id, id } => Recorded::Existing {
+                board_id,
+                id: id[0],
+            },
+        })
+    }
+
+    /// Like `once`, for a call that creates several entities together.
+    pub fn once_batch<R>(
+        &self,
+        caller: &Caller,
+        tool: &'static str,
+        key: &str,
+        board_id: i64,
+        fingerprint: [u8; 32],
+        create: impl FnOnce() -> Result<(R, Vec<i64>), DomainError>,
+    ) -> Result<Recorded<R, Vec<i64>>, DomainError> {
         if key.is_empty() || key.len() > MAX_KEY_BYTES || key.chars().any(char::is_control) {
             return Err(DomainError::InvalidArgument);
         }
@@ -69,10 +90,10 @@ impl Creations {
             }
             return Ok(Recorded::Existing {
                 board_id: entry.board_id,
-                id: entry.id,
+                id: entry.ids.clone(),
             });
         }
-        let (result, id) = create()?;
+        let (result, ids) = create()?;
         if created.len() >= MAX_KEYS {
             if let Some(oldest) = created
                 .iter()
@@ -86,7 +107,7 @@ impl Creations {
             key,
             Created {
                 board_id,
-                id,
+                ids,
                 fingerprint,
                 at: now,
             },

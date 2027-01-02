@@ -31,7 +31,9 @@ pub enum DomainError {
     FlowTabNotFound,
     LastFlowTabRequired,
     InvalidArgument,
-    NetworkSettingsInvalid { field: NetworkSettingsField },
+    NetworkSettingsInvalid {
+        field: NetworkSettingsField,
+    },
     InviteNotFound,
     InviteInvalid,
     InviteAlreadyJoined,
@@ -45,6 +47,11 @@ pub enum DomainError {
     McpPortUnavailable,
     McpClientNotFound,
     DailyPlanFull,
+    /// An item of a batch failed, so nothing was saved; `index` is zero-based.
+    BatchItem {
+        index: usize,
+        source: Box<DomainError>,
+    },
     Internal(String),
 }
 
@@ -61,6 +68,12 @@ impl From<String> for DomainError {
 }
 
 impl DomainError {
+    pub fn batch_item(index: usize, source: Self) -> Self {
+        Self::BatchItem {
+            index,
+            source: Box::new(source),
+        }
+    }
     pub fn repository(source: Box<dyn std::error::Error>) -> Self {
         match source.downcast::<Self>() {
             Ok(error) => *error,
@@ -106,6 +119,7 @@ impl fmt::Display for DomainError {
             Self::McpPortUnavailable => f.write_str("MCP server port is unavailable"),
             Self::McpClientNotFound => f.write_str("MCP client not found"),
             Self::DailyPlanFull => f.write_str("Daily plan is full"),
+            Self::BatchItem { index, source } => write!(f, "Batch item {index}: {source}"),
             Self::Internal(source) => f.write_str(source),
         }
     }
@@ -328,6 +342,7 @@ impl From<DomainError> for CommandError {
             DomainError::McpPortUnavailable => Self::McpPortUnavailable,
             DomainError::McpClientNotFound => Self::McpClientNotFound,
             DomainError::DailyPlanFull => Self::DailyPlanFull,
+            DomainError::BatchItem { source, .. } => (*source).into(),
             DomainError::Internal(source) => Self::internal(source),
         }
     }

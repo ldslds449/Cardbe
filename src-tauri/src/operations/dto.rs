@@ -424,6 +424,12 @@ pub struct TaskResult {
 }
 
 #[derive(Debug, Serialize, JsonSchema)]
+pub struct TaskIds {
+    /// In the order of the given `tasks`.
+    pub task_ids: Vec<i64>,
+}
+
+#[derive(Debug, Serialize, JsonSchema)]
 pub struct TaskPage {
     pub tasks: Vec<Task>,
     pub offset: u32,

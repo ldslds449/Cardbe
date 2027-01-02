@@ -197,6 +197,23 @@ fn public_error(error: CommandError) -> Value {
     serde_json::to_value(error).unwrap_or_default()
 }
 
+/// Input errors are tool results too, so the model can correct its call; a
+/// failed batch item adds its `index`.
+fn operation_error(error: OperationError) -> Value {
+    match error {
+        OperationError::UnknownOperation | OperationError::InvalidInput => {
+            public_error(CommandError::InvalidArgument)
+        }
+        OperationError::PermissionDenied => public_error(CommandError::PermissionDenied),
+        OperationError::Domain(error) => public_error(error.into()),
+        OperationError::BatchItem { index, error } => {
+            let mut value = operation_error(*error);
+            value["index"] = index.into();
+            value
+        }
+    }
+}
+
 impl ServerHandler for Handler {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
@@ -257,12 +274,7 @@ impl ServerHandler for Handler {
             Err(OperationError::UnknownOperation) => {
                 return Err(ErrorData::invalid_params("Unknown tool", None))
             }
-            // Input errors are tool results so the model can correct its call.
-            Err(OperationError::InvalidInput) => Err(public_error(CommandError::InvalidArgument)),
-            Err(OperationError::PermissionDenied) => {
-                Err(public_error(CommandError::PermissionDenied))
-            }
-            Err(OperationError::Domain(error)) => Err(public_error(error.into())),
+            Err(error) => Err(operation_error(error)),
         };
         self.shared.record(Activity {
             at: chrono::Utc::now().timestamp_millis(),

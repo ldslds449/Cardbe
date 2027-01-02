@@ -267,6 +267,22 @@ async fn unknown_tools_are_protocol_errors_and_bad_arguments_are_tool_errors() {
         json!({"code": "TASK_NOT_FOUND"})
     );
 
+    // A failed batch names the task to correct.
+    let batch = fixture
+        .call(
+            port,
+            WRITER,
+            "task_batch_update",
+            json!({"board_id": fixture.host.board_id,
+                   "tasks": [{"task_id": 10, "title": "x"}, {"task_id": 999}]}),
+        )
+        .await;
+    assert_eq!(batch["result"]["isError"], true);
+    assert_eq!(
+        batch["result"]["structuredContent"],
+        json!({"code": "TASK_NOT_FOUND", "index": 1})
+    );
+
     let malformed = fixture
         .http
         .post(endpoint(port))
@@ -296,6 +312,12 @@ async fn unknown_tools_are_protocol_errors_and_bad_arguments_are_tool_errors() {
     assert_eq!(
         summary,
         vec![
+            (
+                "writer",
+                "task_batch_update",
+                Some(fixture.host.board_id),
+                Some("TASK_NOT_FOUND")
+            ),
             (
                 "writer",
                 "task_get",

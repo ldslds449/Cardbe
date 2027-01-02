@@ -99,6 +99,20 @@ pub(crate) fn update_task(
     mutation::update_task(data, task_id, task)
 }
 
+/// Runs `change` for each item and names the first that fails by position.
+pub(crate) fn each<T, R>(
+    items: impl IntoIterator<Item = T>,
+    mut change: impl FnMut(usize, T) -> Result<R, DomainError>,
+) -> Result<Vec<R>, DomainError> {
+    items
+        .into_iter()
+        .enumerate()
+        .map(|(index, item)| {
+            change(index, item).map_err(|error| DomainError::batch_item(index, error))
+        })
+        .collect()
+}
+
 /// Sets rather than toggles, so a stale caller cannot flip an item the other way.
 pub(crate) fn set_item_completed(
     data: &mut StoredData,
